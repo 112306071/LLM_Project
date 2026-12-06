@@ -1,0 +1,145 @@
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+/** 完整真相檔：只存在後端（或加密後的 sealed）。 */
+export interface CaseFile {
+  id: string;
+  difficulty: Difficulty;
+  /** 例：'1930 年代上海洋房' */
+  theme: string;
+  publicInfo: PublicInfo;
+  truth: Truth;
+  suspects: Suspect[];
+  clues: Clue[];
+  /** 英文描述，給生圖模型使用；portraits 的 key 為 suspectId。 */
+  imagePrompts: { scene: string; portraits: Record<string, string> };
+  meta: {
+    createdAt: string;
+    models: { big: string; small: string };
+    attempts: number;
+    verification?: VerificationResult;
+  };
+}
+
+export interface PublicInfo {
+  title: string;
+  /** 地點與年代 */
+  setting: string;
+  victim: { name: string; age: number; description: string };
+  /** 何時、何處、被誰發現 */
+  discovery: string;
+  /** 公開的死因（可以不完整） */
+  causeOfDeath: string;
+  /** 給玩家的案情簡報，150～300 字 */
+  briefing: string;
+}
+
+export interface TimelineEvent {
+  /** HH:MM */
+  time: string;
+  event: string;
+  actorIds: string[];
+}
+
+export interface KeyContradiction {
+  id: string;
+  /** 例：管家說燈一直開著，但 20:50 廚房跳電 */
+  description: string;
+  /** 說謊的人 */
+  suspectId: string;
+  /** 戳破這個謊需要的證物 */
+  clueIds: string[];
+}
+
+export interface Truth {
+  culpritId: string;
+  /** 只有 hard */
+  accompliceId?: string;
+  motive: string;
+  method: string;
+  /** 依時間排序 */
+  timeline: TimelineEvent[];
+  keyContradictions: KeyContradiction[];
+}
+
+export interface Lie {
+  /** 他會說的謊 */
+  claim: string;
+  /** 實際情況 */
+  truth: string;
+  /** 出示哪些證物會戳破 */
+  breaksOnClueIds: string[];
+  /** 被戳破時的反應，例：改口說記錯時間 */
+  reactionWhenBroken: string;
+}
+
+export interface Suspect {
+  /** 英文 slug，例：'butler' */
+  id: string;
+  name: string;
+  age: number;
+  occupation: string;
+  relationToVictim: string;
+  personality: string;
+  /** 例：拘謹、用敬語、被逼問會轉移話題 */
+  speechStyle: string;
+  /** 他對外的說法（含不在場證明） */
+  publicStory: string;
+  /** 他當晚實際做了什麼（只有他自己知道） */
+  actualActions: string[];
+  /** 他目擊或知道的、關於別人的事實 */
+  knows: string[];
+  /** 無辜者也可能有秘密 */
+  secret?: { content: string; revealWhen: string };
+  lies: Lie[];
+  isCulprit: boolean;
+  isAccomplice: boolean;
+}
+
+export interface Clue {
+  /** 'c1', 'c2'… */
+  id: string;
+  /** 例：'配電箱紀錄' */
+  name: string;
+  description: string;
+  initiallyAvailable: boolean;
+  /** 例：問女傭當晚是否停電 */
+  unlock?: { suspectId: string; condition: string };
+  isRedHerring: boolean;
+  /** 誤導線索指向誰 */
+  pointsToSuspectId?: string;
+}
+
+export type PublicSuspect = Pick<
+  Suspect,
+  'id' | 'name' | 'age' | 'occupation' | 'relationToVictim'
+>;
+export type PublicClue = Pick<Clue, 'id' | 'name' | 'description'>;
+
+/** 前端看得到的部分，由 toPublicCase(caseFile) 產生。 */
+export interface PublicCase {
+  id: string;
+  difficulty: Difficulty;
+  publicInfo: PublicInfo;
+  suspects: PublicSuspect[];
+  initialClues: PublicClue[];
+}
+
+/** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */
+export interface CaseSummary {
+  id: string;
+  difficulty: Difficulty;
+  title: string;
+  setting: string;
+  victimName: string;
+}
+
+export interface StructuralResult {
+  passed: boolean;
+  errors: string[];
+}
+
+export interface VerificationResult {
+  solvable: { passed: boolean; answer: string; reasoning: string };
+  notTrivial: { passed: boolean; guessedCulpritId: string; confidence: number };
+  structural: StructuralResult;
+}

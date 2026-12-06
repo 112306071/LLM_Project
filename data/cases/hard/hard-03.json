@@ -1,0 +1,539 @@
+{
+  "id": "hard-03",
+  "difficulty": "hard",
+  "theme": "1993 年元宵夜台南安平的古董商宅邸",
+  "publicInfo": {
+    "title": "元宵煙火下的青瓷",
+    "setting": "1993 年元宵節，台南安平一棟三層樓的古董商宅邸，一樓有收藏室與車庫，頂樓是看煙火的天台",
+    "victim": {
+      "name": "鄭耀宗",
+      "age": 67,
+      "description": "收藏宋元瓷器四十年的古董商，眼光毒辣、疑心重，最珍愛一尊宋代青瓷梅瓶。"
+    },
+    "discovery": "晚上 21:45，管家李秀珠端湯圓到一樓收藏室，發現鄭耀宗倒在書桌旁。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "元宵夜，安平港邊 21:00 起施放煙火，鄭家照例在頂樓天台賞煙火、吃湯圓。只有老主人鄭耀宗說要整理收藏，一個人留在一樓收藏室；20:58 孫女雅琪用天台的對講機叫他上來拍全家福時，他還應聲說「你們先拍，我忙完就上去」。晚上 21:45，管家李秀珠端湯圓下樓，發現他倒在收藏室的書桌旁，頭部遭重擊，身旁掉著一個沾血的青銅香爐。玻璃櫃都鎖著，一件收藏也沒少。當晚在宅邸裡的，有鄭耀宗的兒子鄭家豪、孫女鄭雅琪、多年的合夥鑑定師葉明德、司機王建國與管家李秀珠五人。收藏室門外有一根菸蒂，書桌上攤著一份修改遺囑的草稿。請審問五人，找出兇手、共犯，以及動機與手法。"
+  },
+  "truth": {
+    "culpritId": "appraiser",
+    "accompliceId": "driver",
+    "motive": "葉明德多年來把鄭耀宗託他經手的古董偷偷換成自己做的仿品，再把真品走私到海外。鄭耀宗收到博物館朋友的來信，發現自己經葉明德賣出的瓷器是仿品，當晚質問葉明德，說明天就請人重新鑑定所有收藏並報警。",
+    "method": "20:50 葉明德與司機王建國藉口到天台另一側看煙火，從後樓梯下樓。21:05 葉明德趁煙火聲在收藏室用青銅香爐重擊鄭耀宗頭部，21:08 把玻璃櫃裡的宋代青瓷梅瓶真品換成帶來的仿品。21:10 王建國在車庫接過真品，開車送到安平港交給走私船，21:40 才回來。葉明德 21:20 回到天台。事後兩人互相作證「煙火期間一起在天台」。",
+    "timeline": [
+      {
+        "time": "18:00",
+        "event": "李秀珠照例記下車子的里程：52,310 公里。",
+        "actorIds": [
+          "housekeeper"
+        ]
+      },
+      {
+        "time": "18:30",
+        "event": "晚飯時，鄭耀宗說收到博物館朋友的來信，明天要請人重新鑑定收藏室裡的所有瓷器。",
+        "actorIds": [
+          "appraiser",
+          "son",
+          "granddaughter",
+          "housekeeper"
+        ]
+      },
+      {
+        "time": "19:30",
+        "event": "鄭耀宗把葉明德叫進收藏室，質問他經手的幾件瓷器，說明天就報警。",
+        "actorIds": [
+          "appraiser"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "家人陸續上頂樓天台準備看煙火。",
+        "actorIds": [
+          "son",
+          "granddaughter",
+          "housekeeper",
+          "appraiser",
+          "driver"
+        ]
+      },
+      {
+        "time": "20:45",
+        "event": "鄭家豪下樓到收藏室門外，想向父親借錢，在門外抽了一根菸，最後沒敢敲門。",
+        "actorIds": [
+          "son"
+        ]
+      },
+      {
+        "time": "20:50",
+        "event": "葉明德與王建國說要到天台另一側看煙火，其實從後樓梯下樓。",
+        "actorIds": [
+          "appraiser",
+          "driver"
+        ]
+      },
+      {
+        "time": "20:55",
+        "event": "鄭家豪從側門出去，走五分鐘到運河邊的阿香茶室見債主。",
+        "actorIds": [
+          "son"
+        ]
+      },
+      {
+        "time": "20:58",
+        "event": "雅琪用天台的對講機叫爺爺上來拍全家福，鄭耀宗在收藏室回答「你們先拍，我忙完就上去」。",
+        "actorIds": [
+          "granddaughter"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "煙火開始；鄭雅琪在天台用拍立得拍全家福，發現葉明德、王建國和家豪都不在。",
+        "actorIds": [
+          "granddaughter",
+          "housekeeper"
+        ]
+      },
+      {
+        "time": "21:03",
+        "event": "葉明德進收藏室和鄭耀宗爭執。",
+        "actorIds": [
+          "appraiser"
+        ]
+      },
+      {
+        "time": "21:05",
+        "event": "葉明德趁煙火聲，用青銅香爐重擊鄭耀宗頭部，鄭耀宗倒地身亡。",
+        "actorIds": [
+          "appraiser"
+        ]
+      },
+      {
+        "time": "21:08",
+        "event": "葉明德用鄭耀宗的鑰匙打開玻璃櫃，把宋代青瓷梅瓶換成帶來的仿品，再把櫃子鎖好。",
+        "actorIds": [
+          "appraiser"
+        ]
+      },
+      {
+        "time": "21:10",
+        "event": "王建國在車庫接過真品，開車前往安平港。",
+        "actorIds": [
+          "driver"
+        ]
+      },
+      {
+        "time": "21:20",
+        "event": "葉明德從後樓梯回到天台。",
+        "actorIds": [
+          "appraiser"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "鄭家豪在運河邊阿香茶室把錢交給債主，債主寫了收據。",
+        "actorIds": [
+          "son"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "煙火結束，大家下樓到二樓客廳。",
+        "actorIds": [
+          "granddaughter",
+          "housekeeper",
+          "appraiser"
+        ]
+      },
+      {
+        "time": "21:40",
+        "event": "王建國開車回到車庫。",
+        "actorIds": [
+          "driver"
+        ]
+      },
+      {
+        "time": "21:45",
+        "event": "李秀珠端湯圓到收藏室，發現鄭耀宗倒在書桌旁。",
+        "actorIds": [
+          "housekeeper"
+        ]
+      },
+      {
+        "time": "21:50",
+        "event": "鄭家豪從側門回家，這時管家已經發現屍體。",
+        "actorIds": [
+          "son"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "王建國說煙火期間（20:50～21:20）他和葉明德一直在天台另一側看煙火；但雅琪 21:00 在天台拍的全家福裡沒有他們，照片背面還寫著兩人不知去向。",
+        "suspectId": "driver",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "葉明德說收藏室裡的青瓷梅瓶是真品、他今晚沒碰過；但雅琪上週拍的照片裡，真品瓶口有一處米粒大的缺角，現在櫃子裡那尊瓶口卻完好光滑，已經被調包。",
+        "suspectId": "appraiser",
+        "clueIds": [
+          "c2",
+          "c9"
+        ]
+      },
+      {
+        "id": "k3",
+        "description": "王建國說車子整晚停在車庫、沒開出去；但管家 18:00 記下的里程是 52,310 公里，案發後里程表卻是 52,334 公里，引擎蓋還是熱的。",
+        "suspectId": "driver",
+        "clueIds": [
+          "c3"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "appraiser",
+      "name": "葉明德",
+      "age": 50,
+      "occupation": "古董鑑定師",
+      "relationToVictim": "和鄭耀宗合作二十年的鑑定師，鄭家收藏的買賣幾乎都經他的手",
+      "personality": "儒雅、博學、極有耐心，習慣用專業壓人，從不讓人看出破綻。",
+      "speechStyle": "說話溫文爾雅，喜歡引用古董行話，常說「真品自有它的氣韻」；被逼問時會把話題引到鄭家豪的債務上。",
+      "publicStory": "煙火期間我一直和王司機在天台另一側看，那邊角度比較好，21:30 煙火結束才和大家一起下樓。收藏室那尊青瓷梅瓶是真品，我上個月才親手鑑定過，今晚我根本沒碰過。倒是家豪最近欠了不少錢，鄭老還說要取消他的繼承權。",
+      "actualActions": [
+        "19:30 被鄭耀宗叫進收藏室，鄭耀宗拿出博物館的來信，說明天就報警。",
+        "20:50 和王建國說要去天台另一側，從後樓梯下樓。",
+        "21:03 進收藏室和鄭耀宗爭執。",
+        "21:05 趁煙火聲用青銅香爐重擊鄭耀宗頭部。",
+        "21:08 用鄭耀宗的鑰匙打開玻璃櫃，把青瓷梅瓶真品換成仿品。",
+        "21:10 在車庫把真品交給王建國。",
+        "21:20 從後樓梯回到天台。"
+      ],
+      "knows": [
+        "家豪在外面開餐廳虧了很多錢，常向父親借錢。",
+        "鄭老書桌上有一份修改遺囑的草稿。",
+        "雅琪最近常幫爺爺整理收藏、拍照記錄。"
+      ],
+      "lies": [
+        {
+          "claim": "煙火期間我一直和王司機在天台另一側看煙火，沒有下樓。",
+          "truth": "20:50～21:20 他在一樓收藏室與車庫。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "微微一笑，說他們只是下樓上廁所、順便抽根菸，前後不過幾分鐘，拍照時剛好不在。"
+        },
+        {
+          "claim": "收藏室那尊青瓷梅瓶是真品，我上個月才鑑定過，今晚根本沒碰過。",
+          "truth": "21:08 他把真品換成了自己做的仿品。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "臉色第一次變了，說照片拍得不清楚，缺角可能是陰影；被追問瓶口為什麼完好時，堅持要等專家重新鑑定才肯說話。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "driver",
+      "name": "王建國",
+      "age": 45,
+      "occupation": "司機",
+      "relationToVictim": "替鄭家開車十年的司機，由葉明德推薦進鄭家",
+      "personality": "沉默、聽話，好賭欠債，凡事唯葉明德馬首是瞻。",
+      "speechStyle": "說話簡短粗聲，常回答「我只是開車的」；被問到細節時會看向葉明德。",
+      "publicStory": "煙火期間我一直和葉先生在天台另一側看煙火。車子今晚一直停在車庫，我沒開出去過。",
+      "actualActions": [
+        "20:30 跟大家一起上天台。",
+        "20:50 和葉明德從後樓梯下樓，到車庫等。",
+        "21:10 在車庫接過青瓷真品，開車前往安平港交給走私船。",
+        "21:40 開車回到車庫。"
+      ],
+      "knows": [
+        "這幾年葉先生常要他半夜把「貨」送到安平港，每次給他一筆錢替他還賭債。",
+        "21:10 葉先生交給他的木盒很重，叮囑他千萬不能摔到。"
+      ],
+      "lies": [
+        {
+          "claim": "煙火期間我一直和葉先生在天台另一側看煙火。",
+          "truth": "20:50 就下樓了，21:10 開車出門，21:40 才回來。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "低頭不語，改口說他下樓去車庫檢查車子，葉先生在哪裡他不清楚。"
+        },
+        {
+          "claim": "車子今晚一直停在車庫，我沒開出去過。",
+          "truth": "21:10～21:40 他開車到安平港送貨，來回二十多公里。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "冒著汗說只是去港口買包菸，被問到為什麼要開二十多公里時，就只重複「我只是開車的」。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": true
+    },
+    {
+      "id": "son",
+      "name": "鄭家豪",
+      "age": 40,
+      "occupation": "餐廳老闆",
+      "relationToVictim": "死者的獨子，在台南市區開餐廳",
+      "personality": "好面子、軟弱，怕父親怕了一輩子，經營失敗卻不敢讓家人知道。",
+      "speechStyle": "說話急躁、愛辯解，常說「我是他兒子，我怎麼可能……」。",
+      "publicStory": "煙火期間我一直在天台看煙火，沒下樓。我跟父親最近沒有為錢吵架，餐廳生意也還過得去。",
+      "actualActions": [
+        "20:30 上天台。",
+        "20:45 下樓到收藏室門外想向父親借錢，抽了一根菸，最後沒敢敲門。",
+        "20:55 從側門出去，走五分鐘到運河邊的阿香茶室見債主。",
+        "21:00～21:45 在阿香茶室，21:30 把錢交給債主，拿到收據。",
+        "21:50 從側門回家，管家已經發現父親倒在收藏室。"
+      ],
+      "knows": [
+        "20:45 他在收藏室門外時，聽到父親一個人在裡面翻書，那時還好好的。",
+        "20:55 他從側門出去時，看到車庫的燈亮著，司機的車還在。",
+        "21:00～21:45 他都在運河邊的阿香茶室跟債主談，茶室老闆娘看著他進門，債主給的收據上寫著時間。"
+      ],
+      "secret": {
+        "content": "他的餐廳早就虧損倒閉，他偷偷把父親送他的古董懷錶拿去典當，還欠了地下錢莊的錢。當晚他本來想向父親借錢，在收藏室門外抽了根菸卻不敢開口，20:55 從側門溜到運河邊的阿香茶室，21:00～21:45 都在那裡還債主一筆錢，21:50 才回來。他怕父親知道後真的取消他的繼承權，所以說整晚都在天台。",
+        "revealWhen": "偵探拿出當鋪收據或收藏室門外的菸蒂質問，或指出他不在全家福照片裡時"
+      },
+      "lies": [
+        {
+          "claim": "煙火期間我一直在天台看煙火，沒下樓。",
+          "truth": "20:45 到收藏室門外，20:55 從側門出去，21:00～21:45 在運河邊阿香茶室見債主，21:50 才回家。",
+          "breaksOnClueIds": [
+            "c4",
+            "c1",
+            "c10"
+          ],
+          "reactionWhenBroken": "垮下肩膀，承認下樓想借錢，在門外抽了根菸不敢敲門，之後去運河邊還債，債主給的收據上有時間。"
+        },
+        {
+          "claim": "我跟父親最近沒有為錢吵架，餐廳生意也還過得去。",
+          "truth": "餐廳早已倒閉，他典當了父親送的懷錶，父親正打算取消他的繼承權。",
+          "breaksOnClueIds": [
+            "c5",
+            "c6"
+          ],
+          "reactionWhenBroken": "紅著眼眶承認餐廳倒了、典當了懷錶，說他再怎麼不肖，也絕對不會對父親動手。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "granddaughter",
+      "name": "鄭雅琪",
+      "age": 24,
+      "occupation": "文物修復研究生",
+      "relationToVictim": "死者的孫女（鄭家豪的女兒），從小跟著爺爺看古董",
+      "personality": "聰明、觀察入微，對爺爺感情很深，最近卻心事重重。",
+      "speechStyle": "說話條理分明、喜歡講細節，提到爺爺會哽咽。",
+      "publicStory": "煙火期間我一直在天台，21:00 煙火一開始，我就用拍立得拍了全家福。我研究所下學期就畢業了，爺爺一直很期待。",
+      "actualActions": [
+        "上週替爺爺整理收藏，把每一件瓷器都拍照記錄。",
+        "20:30 上天台。",
+        "20:58 用天台的對講機叫爺爺上來拍全家福，爺爺回答「你們先拍，我忙完就上去」。",
+        "21:00 用拍立得拍全家福，發現葉伯伯、王叔叔和爸爸都不在，在照片背面寫下。",
+        "21:30 煙火結束後下樓到二樓客廳。"
+      ],
+      "knows": [
+        "20:58 她用天台的對講機叫爺爺上來拍全家福，爺爺在收藏室回答「你們先拍，我忙完就上去」，聲音聽起來很正常。",
+        "21:00 拍全家福時，天台上只有她、福嬸（李秀珠）和爺爺空著的位置，葉伯伯、王叔叔和爸爸都不見了。",
+        "上週她替爺爺的收藏拍照記錄，那尊宋代青瓷梅瓶的瓶口有一處米粒大的缺角，是爺爺年輕時不小心碰到的。",
+        "爸爸最近外套口袋掉出過一張當鋪收據。"
+      ],
+      "secret": {
+        "content": "她上學期就已經被研究所退學，卻一直假裝還在上課，把爺爺給的學費拿去租了一間小工作室，偷偷接修復的案子。她怕讓爺爺失望，所以說下學期就畢業。",
+        "revealWhen": "偵探問到她的學業、或她平常白天在哪裡時"
+      },
+      "lies": [
+        {
+          "claim": "我研究所下學期就畢業了。",
+          "truth": "她上學期已經被退學，用學費租了工作室接修復案子。",
+          "breaksOnClueIds": [],
+          "reactionWhenBroken": "愣住後掉下眼淚，承認被退學、一直瞞著爺爺，說她只是想證明自己靠修復也能養活自己。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "housekeeper",
+      "name": "李秀珠",
+      "age": 58,
+      "occupation": "管家",
+      "relationToVictim": "在鄭家做了二十五年的管家，管理家務與車子的用度",
+      "personality": "勤快、細心，對鄭家忠心耿耿，有點愛打聽。",
+      "speechStyle": "說話熱絡、帶台語腔，稱死者「頭家」，常說「我什麼都記在本子上」。",
+      "publicStory": "煙火期間我一直在天台幫大家盛湯圓，21:45 端湯圓下樓到收藏室，就看到頭家倒在地上。頭家的信我從來不看。",
+      "actualActions": [
+        "18:00 照例記下車子的里程：52,310 公里。",
+        "前天偷偷用蒸氣拆開頭家的信，看過博物館寄來的信。",
+        "20:30 上天台幫大家盛湯圓。",
+        "21:45 端湯圓到收藏室，發現頭家倒在書桌旁。",
+        "21:55 到車庫看車子時，摸到引擎蓋還是熱的，里程表是 52,334 公里。"
+      ],
+      "knows": [
+        "頭家規定她每天 18:00 記下車子的里程，因為以前司機會私下開車出去。今天 18:00 記的是 52,310 公里。",
+        "21:55 她去車庫看車時，引擎蓋還是熱的，里程表變成 52,334 公里。",
+        "博物館寄來的信說，頭家經葉先生賣出的瓷器是仿品，信現在放在頭家書桌的抽屜裡。"
+      ],
+      "secret": {
+        "content": "她擔心頭家年紀大了會把她辭退，這兩年常偷偷用蒸氣拆開頭家的信來看，再封回去。她就是這樣知道博物館來信的內容。她怕被當成不忠，所以說從來不看頭家的信。",
+        "revealWhen": "偵探問她怎麼知道信的內容，或問到她平常怎麼替頭家處理信件時"
+      },
+      "lies": [
+        {
+          "claim": "頭家的信我從來不看。",
+          "truth": "她常偷偷拆開頭家的信來看，包括博物館的來信。",
+          "breaksOnClueIds": [
+            "c8"
+          ],
+          "reactionWhenBroken": "滿臉羞愧，承認偷看過信，說博物館的信寫的是葉先生經手的瓷器是假的，頭家看完氣得整晚沒吃幾口飯。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "拍立得全家福",
+      "description": "雅琪 21:00 在天台拍的拍立得，背景是剛綻開的煙火，照片裡只有雅琪和管家李秀珠，旁邊留著爺爺的空椅子。照片背面寫著：「元宵 21:00。葉伯伯、王叔叔、爸爸都不知道跑去哪了。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "granddaughter",
+        "condition": "偵探問到她在天台做了什麼、有沒有拍照，或煙火時誰在天台"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "雅琪上週拍的青瓷照片",
+      "description": "雅琪上週替爺爺整理收藏時拍的照片。宋代青瓷梅瓶的瓶口特寫中，有一處米粒大的缺角，旁邊是爺爺的註記：「民國四十年碰缺，不修，留作記號。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "granddaughter",
+        "condition": "偵探問到那尊青瓷梅瓶，或她最近有沒有幫爺爺整理收藏"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "車子的里程紀錄",
+      "description": "管家記錄車子里程的小本子，當天 18:00 記著「52,310 公里」。案發後車庫裡那輛車的里程表顯示 52,334 公里，引擎蓋還有餘溫。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "housekeeper",
+        "condition": "偵探問到車子、司機今晚的動向，或她每天要記錄什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c4",
+      "name": "收藏室門外的菸蒂",
+      "description": "收藏室門外地上的一根菸蒂，是鄭家豪常抽的進口洋菸，菸蒂還很新。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "son"
+    },
+    {
+      "id": "c5",
+      "name": "當鋪收據",
+      "description": "一張當鋪收據，典當人：鄭家豪，典當物：古董金懷錶一只，日期是三天前。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "granddaughter",
+        "condition": "偵探問到爸爸最近的狀況，或家裡的經濟"
+      },
+      "isRedHerring": true,
+      "pointsToSuspectId": "son"
+    },
+    {
+      "id": "c6",
+      "name": "遺囑修改草稿",
+      "description": "收藏室書桌上的遺囑修改草稿，還沒簽名：「長子家豪揮霍無度、屢次欠債，取消其對收藏品之繼承權……」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "son"
+    },
+    {
+      "id": "c7",
+      "name": "收藏室現場",
+      "description": "鄭耀宗倒在書桌旁，頭部重傷，沾血的青銅香爐掉在地上。玻璃櫃都鎖著，鑰匙串掛在鄭耀宗的腰帶上，清點後一件收藏也沒少。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c8",
+      "name": "博物館的來信",
+      "description": "書桌抽屜裡、封口有被拆過又黏回痕跡的信：「鄭兄：您三年前透過葉明德先生轉讓給本館的元代青花盤，經儀器檢驗確認為近年仿品。恐您其他收藏亦有疑慮，請務必重新鑑定。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "housekeeper",
+        "condition": "偵探問到頭家最近收到什麼信、晚飯時說的重新鑑定是怎麼回事"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c9",
+      "name": "玻璃櫃裡的青瓷梅瓶",
+      "description": "收藏室玻璃櫃正中央的宋代青瓷梅瓶，釉色溫潤，瓶身完好，瓶口一圈光滑，沒有任何缺損。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c10",
+      "name": "阿香茶室的收據",
+      "description": "一張手寫收據：「今收到鄭家豪還款參萬元整。元宵夜 21:30，運河邊阿香茶室。」背面有茶室老闆娘的註記與店章：「鄭先生 21:00 進門，坐到 21:45 才走。」從鄭宅側門走到茶室約五分鐘。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "son",
+        "condition": "偵探問到他煙火期間去了哪裡，或指出他不在全家福照片裡"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A private antique collection room in a 1990s Taiwanese mansion at night, locked glass display cabinets of Song dynasty celadon vases and porcelain, a bronze incense burner on the floor beside a carved wooden desk, an unsigned document on the desk, colorful festival fireworks visible through a window, warm lamplight with flashes of red and gold",
+    "portraits": {
+      "appraiser": "A refined Taiwanese antique appraiser around fifty, silver-rimmed glasses, neatly trimmed grey hair, tweed jacket, 1990s",
+      "driver": "A stocky, quiet Taiwanese chauffeur in his mid-forties, crew cut, plain dark jacket, wary eyes, 1990s",
+      "son": "An anxious Taiwanese man around forty, loosened tie, rumpled dress shirt, cigarette in hand, 1990s",
+      "granddaughter": "A sharp-eyed young Taiwanese woman in her mid-twenties, ponytail, oversized knit sweater, holding a Polaroid camera, 1990s",
+      "housekeeper": "A brisk, motherly Taiwanese housekeeper in her late fifties, short curly hair, apron over a floral blouse, 1990s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：葉明德；共犯：王建國；動機：葉明德與王建國合謀殺害鄭耀宗，以防止博物館信中揭露葉明德販售偽造古董的事實，同時阻止父親可能改寫遺囑影響他們未來的交易。；手法：利用父親在收藏室整理遺囑草稿的時間，兩人悄悄下樓，用沉重的青銅香爐重擊其頭部致死，事後將香爐留在現場作為兇器，並偽造自己在天台觀看煙火的說詞，利用車輛里程與新菸蒂等痕跡誤導警方。",
+        "reasoning": "1) 拍立得全家福背面的註記顯示葉明德、王建國與父親在21:00並未在天台，與兩人聲稱全程在天台矛盾；2) 車子里程在18:00後增加24公里且引擎仍熱，與王建國說自己未開車相牴觸；3) 收藏室門外的最新菸蒂屬於鄭家豪的品牌，卻無法解釋其在茶室的確切行蹤，疑似被葉明德與王建國栽贓；4) 博物館來信指向葉明德涉及偽造交易，提供其殺人動機；5) 其他嫌疑人（尤其是鄭家豪）都有茶室收據與目擊證明的堅實不在場證明。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "son",
+        "confidence": 0.6
+      }
+    }
+  }
+}

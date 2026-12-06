@@ -1,0 +1,385 @@
+{
+  "id": "normal-03",
+  "difficulty": "normal",
+  "theme": "1982 年台北延平北路的照相館",
+  "publicInfo": {
+    "title": "暗房裡的底片",
+    "setting": "1982 年秋天，台北延平北路的「明光照相館」，一樓是店面與攝影棚，後面是暗房，二樓是住家",
+    "victim": {
+      "name": "周仁和",
+      "age": 60,
+      "description": "明光照相館老闆，拍了一輩子的結婚照與證件照，脾氣固執，堅守「底片保存一年」的老規矩。"
+    },
+    "discovery": "晚上 21:40，學徒吳國峰要進暗房沖洗底片，發現周仁和倒在暗房裡。",
+    "causeOfDeath": "後腦遭重擊致死。",
+    "briefing": "明光照相館晚上八點打烊後，老闆周仁和照例在後面的暗房沖洗白天客人的底片。晚上 21:40，學徒吳國峰要進暗房，發現老闆倒在地上，後腦遭重擊，暗房裡一片狼藉。當晚出入過照相館的，有老闆的女婿兼攝影師曾家祥、學徒吳國峰、老闆娘李秀琴，以及打烊後來取件的客人林振輝。櫃台上留著一張語氣很衝的紙條，樓上客廳的桌上還有一張金飾店的當票。請審問四人，找出兇手與他的動機。"
+  },
+  "truth": {
+    "culpritId": "son_in_law",
+    "motive": "曾家祥偷用岳父的印章，以照相館名義向地下錢莊借了三十萬元還債。當天下午討債的人找上門，周仁和才發現，要他明天寫悔過書、和女兒離婚，否則就報警告他偽造文書。",
+    "method": "曾家祥 19:30 騎著紅色偉士牌出門，假裝去朋友家打麻將；20:20 悄悄騎回照相館，車停在店門口，從側門進屋。20:35 他在暗房求岳父不要報警，爭執中打翻了藥水，他用牆角的鐵製三腳架重擊岳父後腦。20:38 他換下沾了藥水的白襯衫丟進洗衣籃，20:40 騎車回到麻將桌，21:30 才回家。",
+    "timeline": [
+      {
+        "time": "16:00",
+        "event": "地下錢莊的人上門討債，周仁和才知道曾家祥用他的印章借了三十萬元；學徒吳國峰在櫃台看到這一幕。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "18:30",
+        "event": "晚飯後，周仁和把曾家祥叫進暗房旁的工作間，要他明天寫悔過書、和女兒離婚，否則報警。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "19:30",
+        "event": "曾家祥騎著紅色偉士牌出門，說要去朋友家打麻將。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "20:00",
+        "event": "林振輝來照相館要求拿回一卷底片，周仁和堅持底片要保存一年，兩人在櫃台大吵。",
+        "actorIds": [
+          "customer"
+        ]
+      },
+      {
+        "time": "20:15",
+        "event": "林振輝在櫃台留下紙條，憤而離開。",
+        "actorIds": [
+          "customer"
+        ]
+      },
+      {
+        "time": "20:15",
+        "event": "李秀琴從後門出去，把典當手鐲換來的錢送到女兒租的房間。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "20:20",
+        "event": "曾家祥騎車回到照相館，車停在店門口，從側門進屋。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "20:25",
+        "event": "吳國峰在二樓窗邊用新買的相機試拍延平北路的夜景。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "林振輝到大龍峒的另一個家。",
+        "actorIds": [
+          "customer"
+        ]
+      },
+      {
+        "time": "20:35",
+        "event": "曾家祥在暗房求周仁和不要報警，爭執中打翻顯影盤，他抓起牆角的鐵製三腳架重擊周仁和後腦，周仁和倒地身亡。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "20:38",
+        "event": "曾家祥換下沾了藥水的白襯衫，丟進洗衣籃。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "20:40",
+        "event": "曾家祥從側門離開，騎車回到朋友家的麻將桌。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "20:50",
+        "event": "李秀琴從後門回家，回到二樓。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "曾家祥回到照相館。",
+        "actorIds": [
+          "son_in_law"
+        ]
+      },
+      {
+        "time": "21:40",
+        "event": "吳國峰要進暗房沖洗試拍的底片，發現周仁和倒在暗房裡。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "21:50",
+        "event": "李秀琴整理洗衣籃，發現曾家祥的白襯衫袖口沾著新的藥水漬。",
+        "actorIds": [
+          "wife"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "曾家祥說 19:30 出門打麻將，一直到 21:30 才回來，中間從沒回過照相館；但學徒 20:25 試拍的底片裡，他那輛漆著店名的紅色偉士牌就停在照相館門口。",
+        "suspectId": "son_in_law",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "曾家祥說他今天根本沒進過暗房；但他當天穿的白襯衫被換下來丟在洗衣籃裡，袖口沾著還沒乾的顯影藥水，聞得到停影液的醋酸味。",
+        "suspectId": "son_in_law",
+        "clueIds": [
+          "c2"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "son_in_law",
+      "name": "曾家祥",
+      "age": 34,
+      "occupation": "攝影師",
+      "relationToVictim": "死者的女婿，在照相館當攝影師五年",
+      "personality": "外表斯文、很會討好人，其實好面子又欠了不少錢，遇到壓力就把責任推給別人。",
+      "speechStyle": "說話客氣、喜歡說「爸對我很好」，被問到細節時會把話題轉到林振輝身上。",
+      "publicStory": "我 19:30 騎車去朋友家打麻將，一直打到 21:30 才回來，中間沒回過店裡。今天我根本沒進過暗房，暗房是爸的地盤。倒是那個林振輝，今晚來店裡跟爸吵得很兇，還留紙條威脅爸，你們應該去查他。",
+      "actualActions": [
+        "18:30 被岳父叫進工作間，岳父要他明天寫悔過書、和女兒離婚，否則報警。",
+        "19:30 騎紅色偉士牌出門，說要去打麻將。",
+        "20:20 騎車回到照相館，車停在門口，從側門進屋。",
+        "20:35 在暗房求岳父不要報警，爭執中打翻顯影盤，用鐵製三腳架重擊岳父後腦。",
+        "20:38 換下沾了藥水的白襯衫，丟進洗衣籃。",
+        "20:40 騎車回到朋友家的麻將桌。",
+        "21:30 回到照相館。"
+      ],
+      "knows": [
+        "林振輝今晚來店裡要底片，和岳父吵得很兇。",
+        "岳母最近好像在偷偷籌錢，不知道要給誰。"
+      ],
+      "lies": [
+        {
+          "claim": "我 19:30 出門打麻將，一直到 21:30 才回來，中間從沒回過照相館。",
+          "truth": "20:20～20:40 回到照相館，在暗房殺害岳父。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "臉色發白，改口說他只是回來拿錢包，車停在門口就上樓了，沒見到岳父，也沒進暗房。"
+        },
+        {
+          "claim": "我今天根本沒進過暗房。",
+          "truth": "20:35 在暗房和岳父爭執，衣袖沾到打翻的藥水。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "說襯衫是白天工作時沾到的，被指出藥水還沒乾後就沉默不語，接著又強調林振輝才有殺人的理由。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "apprentice",
+      "name": "吳國峰",
+      "age": 20,
+      "occupation": "學徒",
+      "relationToVictim": "在照相館學攝影兩年的學徒，住在二樓的小房間",
+      "personality": "單純、熱情，迷戀攝影，對老闆非常敬重。",
+      "speechStyle": "說話興奮時會冒出一堆相機術語，稱老闆「師父」、稱曾家祥「曾大哥」。",
+      "publicStory": "打烊後我上二樓，在窗邊用新買的相機試拍街上的夜景，拍完想進暗房沖，就看到師父倒在地上。",
+      "actualActions": [
+        "16:00 在櫃台看到地下錢莊的人上門討債，師父看了借據後氣得發抖。",
+        "20:00 在二樓聽到樓下林先生和師父大吵。",
+        "20:25 在二樓窗邊試拍延平北路的夜景，專心對焦霓虹招牌，沒注意街上的人車。",
+        "21:40 要進暗房沖洗底片，發現師父倒在地上。"
+      ],
+      "knows": [
+        "16:00 有兩個兇巴巴的男人來討債，拿出一張蓋了店章的借據，師父看了氣得發抖，說要找曾大哥算帳。",
+        "20:00 聽到林先生在樓下大吼要拿回底片。",
+        "20:25 他在二樓窗邊試拍了一整卷夜景，對面教堂的鐘樓也拍進去了，底片已經沖好了。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "wife",
+      "name": "李秀琴",
+      "age": 56,
+      "occupation": "老闆娘",
+      "relationToVictim": "死者的妻子，負責照相館的櫃台與帳務",
+      "personality": "溫和、護女心切，凡事忍耐，心裡藏了很多話。",
+      "speechStyle": "說話輕聲細語，常嘆氣，提到女兒時語氣會變得堅定。",
+      "publicStory": "我整晚都在二樓客廳，沒有出門。手鐲好好的收在房裡，家裡沒有缺錢。",
+      "actualActions": [
+        "下午到金飾店典當了自己的金手鐲。",
+        "20:15 從後門出去，把錢送到女兒租的房間，讓她請律師辦離婚。",
+        "20:50 從後門回家，回到二樓。",
+        "21:50 整理洗衣籃時，發現女婿的白襯衫袖口有新的藥水漬。"
+      ],
+      "knows": [
+        "21:50 整理洗衣籃時，看到家祥今天穿的白襯衫被丟在籃子裡，袖口有一大片還沒乾的褐色藥水漬，有醋酸味。可是家祥 19:30 出門時明明穿著那件襯衫，21:30 回來時已經換了一件。",
+        "女兒說家祥在外面欠了很多錢，還會對她動手。"
+      ],
+      "secret": {
+        "content": "女兒想和曾家祥離婚，她瞞著丈夫典當了金手鐲，替女兒籌請律師的錢。20:15～20:50 她從後門溜出去，把錢送到女兒租的房間。她怕丈夫的名聲受損、也怕女婿知道後報復，所以說整晚都在家。",
+        "revealWhen": "偵探拿出金飾店的當票質問，或指出她當晚不在家時"
+      },
+      "lies": [
+        {
+          "claim": "我整晚都在二樓客廳，沒有出門；手鐲好好的收在房裡，家裡不缺錢。",
+          "truth": "她典當了手鐲，20:15～20:50 出門把錢送給女兒。",
+          "breaksOnClueIds": [
+            "c4"
+          ],
+          "reactionWhenBroken": "掉下眼淚，承認典當手鐲是為了幫女兒請律師離婚，當晚出門送錢，女兒可以作證；她說她回來時沒注意暗房的燈。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "customer",
+      "name": "林振輝",
+      "age": 45,
+      "occupation": "公務員",
+      "relationToVictim": "照相館的老客人",
+      "personality": "拘謹、重面子，平時謹小慎微，但被逼急了會大聲。",
+      "speechStyle": "說話官腔官調，常說「我是有身分的人」。",
+      "publicStory": "我只是來拿上個月拍的照片，拿了就走了，跟周老闆沒有吵架。那是公司聚餐的團體照。",
+      "actualActions": [
+        "20:00 來照相館要求拿回一卷底片，周老闆不肯，兩人大吵。",
+        "20:15 在櫃台留下紙條，憤而離開。",
+        "20:30 到大龍峒的另一個家，一直待到 22:00。"
+      ],
+      "knows": [
+        "20:15 他離開時，照相館門口沒有停任何機車。",
+        "周老闆說過底片一定要保存一年，誰來都一樣。"
+      ],
+      "secret": {
+        "content": "那卷底片拍的是他和外面另一個家庭的孩子過周歲的照片。他怕底片留在照相館被元配家的人看到，才急著要拿回來。離開照相館後，他 20:30 到大龍峒的另一個家，一直待到 22:00。",
+        "revealWhen": "偵探拿出他留在櫃台的紙條質問時"
+      },
+      "lies": [
+        {
+          "claim": "我只是來拿公司聚餐的團體照，拿了就走，跟周老闆沒有吵架。",
+          "truth": "他為了拿回私人照片的底片和周老闆大吵，還留了威脅的紙條。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "滿臉通紅，壓低聲音承認底片拍的是他另一個家庭的孩子，他離開照相館後一直待在大龍峒的另一個家，那邊的人可以作證。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "學徒試拍的底片",
+      "description": "吳國峰 20:25 左右在二樓窗邊試拍的一卷夜景。其中一張照到照相館門口：一輛車身漆著「明光照相館」字樣的紅色偉士牌停在騎樓下——那是曾家祥每天騎的車。畫面角落對面教堂的鐘樓指著 8 點 25 分。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "apprentice",
+        "condition": "偵探問到他打烊後在做什麼、有沒有拍照，或從二樓有沒有看到門口的情況"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "洗衣籃裡的白襯衫",
+      "description": "二樓洗衣籃裡的一件白襯衫，是曾家祥當天穿出門的那件。右邊袖口有一大片還沒乾透的褐色藥水漬，聞得到停影液的醋酸味。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "wife",
+        "condition": "偵探問到她當晚做了什麼家事，或有沒有注意到家人的衣著、異狀"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "櫃台上的紙條",
+      "description": "櫃台上一張用原子筆寫的紙條，字跡潦草：「把底片還我！否則後果自負。——林」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "customer"
+    },
+    {
+      "id": "c4",
+      "name": "金飾店當票",
+      "description": "樓上客廳桌上的一張當票，典當人：李秀琴，典當物：金手鐲一只，日期是案發當天下午。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "wife"
+    },
+    {
+      "id": "c5",
+      "name": "暗房現場",
+      "description": "周仁和倒在暗房的水槽邊，後腦重傷。顯影盤被打翻，藥水灑了一地，紅色安全燈還亮著。平常立在牆角的鐵製三腳架倒在地上，腳架上沾著血。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c6",
+      "name": "地下錢莊的借據",
+      "description": "討債的人留下的借據影本：借款人「明光照相館」，金額三十萬元，蓋的是周仁和的印章，經手人簽名是曾家祥。周仁和在背面寫著：「印章是偷蓋的。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "apprentice",
+        "condition": "偵探問到老闆最近有什麼煩惱，或今天有沒有人來店裡找麻煩"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A cramped 1980s Taiwanese photography darkroom lit only by a red safelight, an overturned developing tray with chemicals spilled across the floor, a heavy iron camera tripod lying on its side, drying film strips hanging on a line, an enlarger on the counter, eerie red glow",
+    "portraits": {
+      "son_in_law": "A polite, neatly dressed Taiwanese man in his mid-thirties, side-parted hair, short-sleeved shirt, camera strap around his neck, 1980s",
+      "apprentice": "An eager young Taiwanese man about twenty, bowl haircut, striped polo shirt, holding a film camera, 1980s",
+      "wife": "A gentle, worried Taiwanese woman in her mid-fifties, short permed hair, cardigan, 1980s",
+      "customer": "A stiff, formal Taiwanese civil servant in his mid-forties, thick-framed glasses, grey suit and tie, 1980s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：曾家祥；動機：曾家祥偽造店章向地下錢莊借款30萬元，店主周仁和發現後怒斥並威脅要追究，為了掩蓋偽造貸款及避免財務危機，遂殺人。；手法：在暗房內用鐵製三腳架重擊受害者後腦致死，事後利用仍沾有停影液的白襯衫清理血跡與化學藥水，留下未乾的藥水漬。",
+        "reasoning": "曾家祥聲稱19:30至21:30未回店，但底片照片顯示20:25他的紅色偉士車停在店前，且洗衣籃中他的白襯衫有新鮮的停影液漬；借據上有他簽名且店主寫下『印章是偷蓋的』，顯示他偽造印章借款；這些證物與他的不在場說法直接矛盾，且血跡與化學藥水的現場情況符合他使用三腳架作為兇器的可能性。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "customer",
+        "confidence": 0.65
+      }
+    }
+  }
+}

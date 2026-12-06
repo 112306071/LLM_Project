@@ -1,0 +1,676 @@
+# 《審問室》AI 推理劇場 — 規格書
+
+> 版本 v1.2 · 2026-12-06
+> 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.2 變更（2026-12-06）**
+
+- 精選案件改為每種難度 4 份（共 12 份）：原有 3 份保留，各難度再加 1 份現代背景的案件。
+
+**v1.1 變更（2026-12-05）**
+
+- 小模型改用 `qwen/qwen3.8-27b`（原定模型已下架）。
+- 案件來源分兩種：**精選案件**（Claude 手寫，每種難度 3 份）與 **AI 隨機生成**；選完難度後進入「選關卡」畫面由玩家挑選。取代原本的「備用案件自動遞補」。
+- 劇本管線：大綱同時產出關鍵證物草稿與解鎖條件；嫌疑人改為每次請求補 1 位；誤導證物與守密者的謊言接成閉環。
+- 額度：每分鐘限流 → 等待並顯示倒數；Groq 每日額度用完 → 改用 Google Gemini（AI Studio 免費方案）接力。
+- 結案新增「推理回顧」：哪些矛盾抓到了、漏了哪些證物、被哪些誤導線索牽著走。
+
+---
+
+## 0. 一句話
+
+每局是一宗**保證有解、又不會一眼看穿**的命案：可以挑選精選案件，或由生成式 AI 即時寫出新案件；玩家用自然語言審問 AI 扮演的嫌疑人，從證詞與證物的矛盾中找出兇手。
+
+**核心設計原則**
+
+1. **先固定真相，再演出。** 劇本（真相檔）一次生成並驗證後就不再改變；角色只能依真相檔回答。
+2. **最少知識。** 每位嫌疑人的 AI 只拿到「自己知道的事」；完整真相永遠不離開伺服器（或只以加密形式離開）。
+3. **大模型想，小模型演。** 劇本生成、驗證、結案判定用大模型；審問對話用小模型（速度快、免費額度多）。
+4. **全部免費。** 只用免費方案的服務，不加任何付費依賴。
+
+---
+
+## 1. 範圍
+
+### 1.1 MVP（必做）
+
+- 三種難度（簡單／普通／困難）的劇本分段生成與雙向驗證
+- 選關卡：選難度後列出該難度的精選案件，以及「AI 隨機生成」選項
+- 案情簡報畫面（含 1 張 AI 生成的案發現場圖）
+- 審問室：切換嫌疑人、自由提問、提問次數限制、出示證物質問
+- 證物清單與證物解鎖、玩家筆記
+- 指認兇手、真相揭曉（完整時間線）、評分 S～C、推理回顧
+- 精選案件：每種難度 4 份（共 12 份，其中各 1 份為現代背景），由 Claude 依本規格手寫，並通過結構檢查與 AI 驗證（有解／不太簡單）
+- 部署到 Vercel
+
+### 1.2 加分功能（MVP 完成後再挑）
+
+- 嫌疑人頭像、被戳破時的表情變化
+- 線索板：拖曳連線證物與證詞，標出矛盾
+- 案件主題選擇（民初台北、校園、太空站…）
+- 嫌疑人語音（TTS）與語音提問（Groq Whisper）
+- 排行榜、案件分享碼
+- 選關卡畫面標示「已破案」（記在 localStorage）
+
+### 1.3 不做
+
+- 帳號系統、資料庫、多人連線
+- 任何付費 API
+
+---
+
+## 2. 技術選型
+
+| 層級 | 技術 | 備註 |
+| --- | --- | --- |
+| 框架 | Next.js（App Router，最新穩定版）＋ TypeScript | 前後端同一個專案 |
+| 樣式 | Tailwind CSS | |
+| 狀態管理 | Zustand（＋ persist 到 localStorage） | |
+| 資料驗證 | Zod | **所有 LLM 回傳的 JSON 一律用 Zod 驗證** |
+| LLM | Groq API（OpenAI 相容格式） | 大模型：`openai/gpt-oss-120b`；小模型：`qwen/qwen3.8-27b`（原定的 `llama-3.1-8b-instant` 已從 Groq 下架，2026-12-05 改）。模型名稱一律從環境變數讀 |
+| LLM 接力 | Google Gemini API（AI Studio 免費方案，OpenAI 相容端點） | 只在 Groq **每日**額度用完時使用（見附錄 A）。模型名稱同樣從環境變數讀，接上時依實際可用的免費模型決定 |
+| 生圖 | Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell` | 備援：Pollinations.ai（實作時再確認其當下的 API 規則） |
+| 測試 | Vitest | 純邏輯（評分、加密、schema、結構檢查）要有單元測試 |
+| 部署 | Vercel 免費方案 | |
+
+### 2.1 免費額度（2026-09 前後的公開資料，以各服務主控台為準）
+
+| 服務 | 免費上限 | 本專案用途 |
+| --- | --- | --- |
+| Groq `openai/gpt-oss-120b` | 30 次/分、1,000 次/天、8K tokens/分、200K tokens/天 | 生成、驗證、結案判定、提示 |
+| Groq `qwen/qwen3.8-27b` | 1,000 次/天、8K tokens/分（2026-12-05 由 API 回應標頭實測） | 嫌疑人對話 |
+| Google Gemini（AI Studio 免費方案） | 2026-12-05 主控台：`gemini-3.5-flash`（主控台顯示為 Gemini 3.6 Flash）**5 次/分、20 次/天**；3.5／3.1 Flash Lite 15 次/分、500 次/天；Gemma 4 31B 30 次/分、14,400 次/天、16K tokens/分；Pro 系列 0。Flash 一局約 6～7 次呼叫、約 1.5 分鐘 | Groq 每日額度用完時接力（Flash 一天約 2 局；審問由 3.1 Flash Lite 接力） |
+| Cloudflare Workers AI | 10,000 neurons/天 | 現場圖、頭像 |
+
+**大模型每分鐘只有 8K tokens**，所以劇本必須分段生成，每段的輸入＋輸出都要控制在約 6K tokens 以內。額度以帳號（組織）為單位，多開 key 沒有用。
+
+實測補充（2026-12-05）：
+
+- Groq 判斷每分鐘額度時，`max_tokens` 會**全額**計入請求量，所以 `max_tokens` 只設實際用量的約 2 倍。
+- 額度是**每個模型分開**計算；每日額度是**滾動 24 小時**，不是半夜歸零。
+- Gemini 免費方案的輸入可能被 Google 用於改進產品；本專案不含個資，可接受。
+
+### 2.2 環境變數（`.env.local`，並提供 `.env.example`）
+
+```
+GROQ_API_KEY=
+GROQ_MODEL_BIG=openai/gpt-oss-120b
+GROQ_MODEL_SMALL=qwen/qwen3.8-27b
+CF_ACCOUNT_ID=
+CF_API_TOKEN=
+CF_IMAGE_MODEL=@cf/black-forest-labs/flux-1-schnell
+IMAGE_FALLBACK=pollinations        # pollinations | none
+CASE_SECRET=                       # 32 bytes 的隨機字串，用來加密真相檔
+GEMINI_API_KEY=                    # Google AI Studio 金鑰（接力用）
+GEMINI_MODEL_BIG=
+GEMINI_MODEL_SMALL=
+```
+
+---
+
+## 3. 系統架構
+
+```
+瀏覽器（Next.js 前端）
+  │  只拿得到：公開案情、已解鎖證物、角色回覆、加密的案件封包 sealed
+  ▼
+後端 API Routes（app/api/**）
+  ├─ 案件清單：列出精選案件的公開摘要；依編號載入（data/cases/）
+  ├─ 劇本管線：outline → suspects（每位一個請求）→ clues → verify
+  ├─ 審問：解開 sealed → 只取該嫌疑人資料組 prompt → 小模型 → 洩密檢查
+  ├─ 結案：比對答案 → 大模型判定動機/手法 → 回傳揭曉內容與分數
+  └─ 生圖：依案件內的英文 image prompt 呼叫 Cloudflare
+  ▼
+外部服務：Groq（大/小模型）→ 每日額度用完時改用 Gemini、Cloudflare Workers AI
+```
+
+### 3.1 真相檔如何保密：加密封包（sealed case）
+
+Vercel 的 serverless 沒有持久的檔案系統，我們也不用資料庫，所以採用**無狀態加密封包**：
+
+- 後端把完整的 `CaseFile` JSON 用 **AES-256-GCM**（金鑰 = `CASE_SECRET`）加密，轉成 base64url 字串，稱為 `sealed`。
+- 前端只負責保存並在每次請求時帶上 `sealed`，**無法解密**，也就看不到答案。
+- 後端每次收到請求時解密 `sealed`，取需要的部分使用。
+- 實作在 `lib/case/seal.ts`：`seal(caseFile): string`、`unseal(sealed): CaseFile`（解密失敗或 schema 不符時丟錯，API 回 400）。
+
+### 3.2 為什麼劇本管線要拆成多個請求
+
+1. Groq 大模型每分鐘有 token 上限，一次生成整份劇本容易超過。
+2. Vercel 免費方案的函式有執行時間上限，每一步拆開比較安全。
+3. 前端可以顯示進度（「正在安排嫌疑人…」），等待感比較好。
+
+管線由**前端依序呼叫**，每一步都傳入上一步回傳的 `draftSealed`（草稿也加密）。
+
+---
+
+## 4. 難度設計
+
+**三種難度都要真正推理，簡單版的兇手也會說謊、不會自己露餡。** 差別在「要找到幾處矛盾才能定罪」與「干擾有多少」。
+
+| 參數（`DifficultyConfig`） | easy 簡單 | normal 普通 | hard 困難 |
+| --- | --- | --- | --- |
+| `suspectCount` 嫌疑人數 | 4 | 4 | 5 |
+| `keyContradictions` 關鍵矛盾數 | 1（要把證物和證詞對照才看得出來） | 2 | 3（分散在不同人的證詞） |
+| `redHerrings` 誤導線索數 | 1 | 2 | 3，且集中指向同一位無辜者 |
+| `secretHolders` 有秘密會隱瞞的無辜者 | 1 | 2 | 全部無辜者 |
+| `culpritStyle` 兇手說謊方式 | 不在場證明有一處漏洞 | 說謊，並把嫌疑推給別人 | 有共犯，兩人互相作證的假時間線 |
+| `hasAccomplice` 共犯 | 否 | 否 | 是 |
+| `maxQuestions` 提問次數 | 30 | 20 | 12 |
+| `hints` 提示次數 / 扣分 | 3 / 0 | 2 / 每次 −10 | 0 |
+| `accuseRequires` 結案要回答 | 兇手＋關鍵證物 | 兇手＋動機 | 兇手＋動機＋手法 |
+
+**簡單版範例（作為生成品質的基準）：** 管家說自己 20:30～21:30「一直在廚房收拾，燈都開著」；證物「配電箱紀錄」顯示廚房 20:50 跳電，但這份證物要問女傭當晚狀況才會解鎖。玩家必須自己把兩者對起來；直接問「你是兇手嗎？」，管家只會否認。
+
+難度設定放在 `lib/case/difficulty.ts`，是一個 `Record<Difficulty, DifficultyConfig>` 常數，會注入生成 prompt，也用於結構檢查與遊戲規則。
+
+---
+
+## 5. 資料模型（`lib/case/types.ts` ＋ 對應 Zod schema 在 `lib/case/schemas.ts`）
+
+```ts
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+/** 完整真相檔：只存在後端（或加密後的 sealed）。 */
+export interface CaseFile {
+  id: string;                    // nanoid
+  difficulty: Difficulty;
+  theme: string;                 // 例：'1930 年代上海洋房'
+  publicInfo: PublicInfo;
+  truth: Truth;
+  suspects: Suspect[];
+  clues: Clue[];
+  imagePrompts: { scene: string; portraits: Record<string, string> }; // 英文
+  meta: { createdAt: string; models: { big: string; small: string }; attempts: number; verification?: VerificationResult };
+}
+
+export interface PublicInfo {
+  title: string;                 // 例：'陳家大宅的最後一杯茶'
+  setting: string;               // 地點與年代
+  victim: { name: string; age: number; description: string };
+  discovery: string;             // 何時、何處、被誰發現
+  causeOfDeath: string;          // 公開的死因（可以不完整）
+  briefing: string;              // 給玩家的案情簡報，150～300 字
+}
+
+export interface Truth {
+  culpritId: string;
+  accompliceId?: string;         // 只有 hard
+  motive: string;
+  method: string;
+  timeline: { time: string; event: string; actorIds: string[] }[];   // 依時間排序
+  keyContradictions: {
+    id: string;
+    description: string;         // 例：管家說燈一直開著，但 20:50 廚房跳電
+    suspectId: string;           // 說謊的人
+    clueIds: string[];           // 戳破這個謊需要的證物
+  }[];
+}
+
+export interface Suspect {
+  id: string;                    // 英文 slug，例：'butler'
+  name: string;
+  age: number;
+  occupation: string;
+  relationToVictim: string;
+  personality: string;
+  speechStyle: string;           // 例：拘謹、用敬語、被逼問會轉移話題
+  publicStory: string;           // 他對外的說法（含不在場證明）
+  actualActions: string[];       // 他當晚實際做了什麼（只有他自己知道）
+  knows: string[];               // 他目擊或知道的、關於別人的事實
+  secret?: { content: string; revealWhen: string };   // 無辜者也可能有秘密
+  lies: {
+    claim: string;               // 他會說的謊
+    truth: string;               // 實際情況
+    breaksOnClueIds: string[];   // 出示哪些證物會戳破
+    reactionWhenBroken: string;  // 被戳破時的反應，例：改口說記錯時間
+  }[];
+  isCulprit: boolean;
+  isAccomplice: boolean;
+}
+
+export interface Clue {
+  id: string;                    // 'c1', 'c2'…
+  name: string;                  // 例：'配電箱紀錄'
+  description: string;
+  initiallyAvailable: boolean;
+  unlock?: { suspectId: string; condition: string };  // 例：問女傭當晚是否停電
+  isRedHerring: boolean;
+  pointsToSuspectId?: string;    // 誤導線索指向誰
+}
+
+/** 前端看得到的部分，由 toPublicCase(caseFile) 產生。 */
+export interface PublicCase {
+  id: string;
+  difficulty: Difficulty;
+  publicInfo: PublicInfo;
+  suspects: Pick<Suspect, 'id' | 'name' | 'age' | 'occupation' | 'relationToVictim'>[];
+  initialClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+}
+
+export interface VerificationResult {
+  solvable: { passed: boolean; answer: string; reasoning: string };
+  notTrivial: { passed: boolean; guessedCulpritId: string; confidence: number };
+  structural: { passed: boolean; errors: string[] };
+}
+```
+
+### 5.1 前端遊戲狀態（Zustand，persist 到 localStorage）
+
+```ts
+export type Phase = 'home' | 'selecting' | 'generating' | 'briefing' | 'investigating' | 'accusing' | 'revealed';
+
+export interface GameState {
+  phase: Phase;
+  difficulty?: Difficulty;
+  caseSource?: 'curated' | 'ai';   // 精選案件或 AI 生成
+  sealed?: string;
+  publicCase?: PublicCase;
+  questionsLeft: number;
+  hintsLeft: number;
+  hintsUsed: number;
+  unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+  conversations: Record<string, ChatMessage[]>;   // key = suspectId
+  notes: string;
+  activeSuspectId?: string;
+  result?: AccuseResult;
+  sceneImage?: string;           // data URL；過大時不 persist
+}
+
+export interface ChatMessage {
+  role: 'player' | 'suspect' | 'system';
+  content: string;
+  presentedClueId?: string;
+  brokeLie?: boolean;            // 嫌疑人回覆時記錄，供推理回顧使用
+  at: number;
+}
+```
+
+> 提問次數由前端計算。這是課堂專案，不防作弊；但**答案判定一定在後端**。
+
+---
+
+## 6. API 規格（`app/api/**/route.ts`，全部 `POST`、JSON）
+
+所有回應失敗時格式：`{ error: { code: string; message: string } }`。
+`code` 至少包含：`BAD_REQUEST`、`INVALID_SEALED`、`RATE_LIMITED`（附 `retryAfterSec`）、`LLM_INVALID_OUTPUT`、`INTERNAL`。
+
+### 6.1 精選案件
+
+精選案件存在 `data/cases/<difficulty>/<caseId>.json`（每種難度 4 份，只有後端讀取），格式就是 `CaseFile`，`meta.verification` 記錄驗證結果。
+
+| 端點 | 輸入 | 輸出 |
+| --- | --- | --- |
+| `/api/case/list` | `{ difficulty }` | `{ cases: CaseSummary[] }` |
+| `/api/case/load` | `{ caseId }` | `{ sealed, publicCase }` |
+
+```ts
+/** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */
+export interface CaseSummary { id: string; difficulty: Difficulty; title: string; setting: string; victimName: string }
+```
+
+### 6.2 劇本管線（AI 隨機生成）
+
+| 端點 | 輸入 | 輸出 | 模型 |
+| --- | --- | --- | --- |
+| `/api/case/outline` | `{ difficulty, theme?, feedback?: string[] }` | `{ draftSealed }` | 大 |
+| `/api/case/suspects` | `{ draftSealed }` | `{ draftSealed, done: boolean }` | 大（**每次請求補齊 1 位**，前端重複呼叫到 `done`） |
+| `/api/case/clues` | `{ draftSealed }` | `{ draftSealed }` | 大 |
+| `/api/case/verify` | `{ draftSealed }` | 通過：`{ passed: true, sealed, publicCase }`；不通過：`{ passed: false, feedback: string[] }` | 程式檢查＋大模型 ×2 |
+
+**前端流程（`lib/game/generateCase.ts`）：**
+
+```
+attempt = 1..3:
+  outline(difficulty, feedback) → suspects（重複到 done）→ clues → verify
+  passed → 進入 briefing
+  failed → feedback = verify.feedback，重來
+任一步回 RATE_LIMITED：
+  retryAfterSec ≤ 60（每分鐘限流）→ 顯示倒數，時間到重試同一步（每步最多 5 次）
+  其他（Groq 與 Gemini 都用完）→ 停止，顯示「AI 額度用完了，請改選精選案件」並回到選關卡
+3 次都沒通過驗證 → 同樣提示改選精選案件
+```
+
+**`outline` 產出**：`theme`、`publicInfo`、`truth`（含 timeline 與 keyContradictions）、每位嫌疑人的 `id/name/age/occupation/relationToVictim`、一句話角色定位與 `hasSecret` 建議、**關鍵證物草稿**（`id/name/gist/initiallyAvailable/unlockFromId/unlockCondition`）、誤導線索的目標 `redHerringTargetId`。有秘密的人選由程式依難度決定（誤導目標優先）。
+**`suspects` 產出**：一次補齊一位嫌疑人的其餘欄位，prompt 會附上**已完成的其他嫌疑人**的說法與目擊，必須與它們及 `truth.timeline` 一致。
+**`clues` 產出**：關鍵證物的完整描述、規定數量的誤導證物（都能用誤導目標的秘密解釋）、1～2 個補充證物（至少 1 個初始公開）與 `imagePrompts`。程式會把誤導證物接到誤導目標那些無法被戳破的謊言上，形成閉環。
+
+### 6.3 驗證（`lib/case/pipeline/verify.ts`）
+
+依序執行，任一步失敗就回傳 `feedback`（說明失敗原因，供下一輪生成參考）。精選案件也要跑同一套驗證（`npm run verify:case`），結果寫入 `meta.verification`：
+
+1. **結構檢查（純程式，不呼叫 LLM）**
+   - 嫌疑人數、keyContradictions 數、誤導線索數、有秘密的人數符合 `DifficultyConfig`
+   - `culpritId`、`accompliceId`、所有 `suspectId`、`clueIds` 都指向存在的項目
+   - 每個未初始公開的證物都有 `unlock`，且 `unlock.suspectId` 存在
+   - 兇手至少有 1 個 `lies`，且其 `breaksOnClueIds` 非空
+   - timeline 依時間排序
+2. **有解檢查（大模型扮演偵探）**：給它簡報＋所有證物（含未解鎖的）＋每位嫌疑人的 `publicStory`、`knows`、`lies.claim`。要求推出兇手（普通/困難再加動機、手法）。答對才算通過。
+3. **不太簡單檢查（大模型）**：只給簡報＋初始公開的證物＋嫌疑人基本資料。要求它猜兇手並給 0～1 的信心值。**猜對且信心 ≥ 0.7 → 判定太簡單，不通過。**
+
+### 6.4 審問
+
+`/api/interrogate`
+
+```ts
+// 輸入
+{ sealed: string; suspectId: string; history: ChatMessage[]; question: string; presentedClueId?: string }
+// 輸出
+{ reply: string; unlockedClues: Pick<Clue,'id'|'name'|'description'>[]; brokeLie: boolean }
+```
+
+處理步驟：
+
+1. `unseal` → 找到該嫌疑人。`history` 只取該嫌疑人**最近 6 輪**。
+2. 組 system prompt（見附錄 B），**只放這位嫌疑人自己的資料**，加上「可由他解鎖的證物與條件」。
+3. 若有 `presentedClueId`：該證物必須是玩家已解鎖的（初始公開或已解鎖），並在 user 訊息標明「偵探出示了證物：…」。
+4. 呼叫小模型，`response_format: { type: 'json_object' }`，要求回傳 `{ reply, unlockClueIds, brokeLie }`，`max_tokens` 約 400，`temperature` 約 0.6。
+5. Zod 驗證；失敗就重試 1 次，再失敗回 `LLM_INVALID_OUTPUT`。
+6. **洩密檢查**（`lib/case/leakGuard.ts`）：若回覆中出現兇手直接認罪（例：「是我殺的」「是我下的藥」）、或無辜者說出兇手身分（他本來就不知道），就附上更嚴格的提醒重新生成 1 次；仍不合格則回一句安全的預設台詞（例：「……我沒什麼好說的。」）。
+7. `unlockClueIds` 只接受該嫌疑人 `unlock` 可解鎖的證物，其他忽略。
+
+### 6.5 提示
+
+`/api/hint`：`{ sealed, unlockedClueIds, notes }` → `{ hint }`。大模型。提示只指出「該對照哪兩項資訊」或「該去問誰」，**不得說出兇手**。
+
+### 6.6 結案
+
+`/api/accuse`
+
+```ts
+// 輸入
+{ sealed: string; culpritId: string; evidenceClueId?: string; motive?: string; method?: string; accompliceId?: string;
+  stats: { questionsLeft: number; hintsUsed: number },
+  // 推理回顧用：由前端從對話紀錄整理
+  progress: { unlockedClueIds: string[]; questionsBySuspect: Record<string, number>;
+              presentations: { suspectId: string; clueId: string; brokeLie: boolean }[] } }
+// 輸出
+AccuseResult = {
+  correct: boolean;              // 兇手是否正確
+  parts: { culprit: boolean; evidence?: boolean; motive?: boolean; method?: boolean; accomplice?: boolean };
+  score: number; grade: 'S' | 'A' | 'B' | 'C';
+  reveal: { truth: Truth; suspectsReveal: { id: string; secret?: string; lies: string[] }[] };
+  review: CaseReview;            // 推理回顧（程式產生，不花 AI 額度）
+  judgeComment: string;          // 大模型對玩家推理的簡短講評（會參考 review）
+}
+
+CaseReview = {
+  contradictions: { id: string; description: string; liarId: string;
+                    clueFound: boolean; presentedToLiar: boolean; lieBroken: boolean }[];
+  missedClues: { id: string; name: string; howToGet: string }[];         // 沒解鎖的證物：問誰、什麼話題
+  redHerrings: { id: string; name: string; targetId: string; explanation: string;
+                 questionsSpentOnTarget: number }[];                     // 誤導線索的真相（取自目標的秘密）
+  idealPath: string[];           // 建議的破案順序：解鎖哪些證物 → 拿去質問誰 → 戳破哪個謊
+}
+```
+
+- 兇手與關鍵證物用程式比對（`evidenceClueId` 屬於任一 keyContradiction 的 `clueIds` 就算對）。
+- 動機、手法是玩家自由輸入，由大模型對照 `truth` 判定是否「抓到重點」，輸出 `{ motive: boolean, method: boolean, comment }`。
+- 推理回顧由 `lib/game/review.ts` 以程式比對 `truth` 與 `progress` 產生（需單元測試）；簡單難度不需要大模型判定時，講評也由程式依回顧組成。
+
+### 6.7 生圖
+
+`/api/image`：`{ sealed, kind: 'scene' | 'portrait', suspectId? }` → `{ image: string /* data URL */ }`
+
+- prompt 取自 `imagePrompts`，再接上固定風格後綴（`lib/ai/imageStyle.ts`）：
+  - scene：`noir digital illustration, moody lamp light, cinematic, no people, no text, no labels`
+  - portrait：`noir portrait illustration, head and shoulders, dark plain background, no text`
+- 尺寸：scene 16:9（例 1024×576）；portrait 1:1（512×512）。
+- Cloudflare 失敗 → `IMAGE_FALLBACK=pollinations` 時改用 Pollinations → 再失敗回傳 `null`，前端顯示預設插圖。
+- **教訓（發想期實測）**：只丟「現場圖」這種短 prompt，生出來的是現代公寓。image prompt 必須是具體的英文描述（地點、年代、時間、關鍵物件、光線、風格），由 `clues` 步驟依劇本寫出（精選案件由 Claude 手寫）。
+
+---
+
+## 7. 評分（`lib/game/scoring.ts`，需單元測試）
+
+- 兇手錯 → 0 分，等級 C。
+- 兇手對 → 基本 60 分；其餘必答項目平分 30 分（簡單：證物 30；普通：動機 30；困難：動機 15＋手法 15）。
+- 剩餘提問：每剩 1 次 +1 分，最多 +10。
+- 提示：普通每用 1 次 −10。簡單不扣分。
+- 困難額外：答出共犯 +10。
+- 分數上限 100，下限 0。等級：S ≥ 90、A ≥ 75、B ≥ 60、其餘 C。
+
+---
+
+## 8. 畫面與互動
+
+畫面都在 `app/page.tsx`（首頁、選關卡）與 `app/play/page.tsx`（依 `phase` 切換）中。介面文字一律繁體中文。
+
+1. **首頁**：遊戲標題、難度三選一（附一句說明）、「繼續上一局」（localStorage 有存檔時顯示）。
+2. **選關卡**：列出該難度的 4 份精選案件（標題、時代場景、死者，不得劇透），以及「AI 隨機生成」卡片（註明約需 3 分鐘、主題隨機）。可返回改選難度。
+3. **生成中**：步驟進度（大綱 → 嫌疑人 n/N → 證物 → 驗證 → 第 N 次嘗試）；遇到每分鐘限流時顯示倒數；可取消並回到選關卡。
+4. **案情簡報**：現場圖（非同步載入，先顯示骨架）、案件標題、簡報、死者資訊、嫌疑人名單、「開始調查」。
+5. **審問室**（主畫面，三欄）
+   - 上方列：案件名稱、剩餘提問 `n / max`、剩餘提示、「指認兇手」按鈕
+   - 左欄：嫌疑人卡片（頭像、名字、已問次數），點選切換
+   - 中欄：與目前嫌疑人的對話；輸入框＋「出示證物」按鈕（跳出已解鎖證物清單）
+   - 右欄：證物清單（新解鎖的標「新」）、筆記區（自由輸入，自動保存）
+   - 提問次數歸零 → 自動進入指認
+6. **指認**：依難度顯示必填欄位（兇手下拉、關鍵證物下拉、動機/手法文字框、困難版可選共犯）。
+7. **真相揭曉**：對錯、分數與等級、講評、完整時間線（依時間排列，標出兇手行動）、每位嫌疑人的秘密與謊言、「再玩一局」（回到選關卡）。
+8. **推理回顧**（揭曉畫面中的一區）：每個關鍵矛盾的進度（證物找到了沒、有沒有拿去質問、謊言戳破了沒）、漏掉的證物與取得方法、誤導線索的真相、建議的破案順序。
+
+**手機版**：三欄改成分頁（嫌疑人／對話／證物）。
+
+**載入與錯誤**：所有 AI 請求都要有 loading 狀態；`RATE_LIMITED` 顯示「AI 休息中，請 N 秒後再試」並倒數；AI 額度用完時提示改選精選案件；其他錯誤顯示可重試的訊息，不讓遊戲卡死。
+
+---
+
+## 9. 專案結構
+
+```
+app/
+  page.tsx                     首頁、選關卡
+  play/page.tsx                依 phase 切換：生成中/簡報/審問室/指認/揭曉
+  api/case/list/route.ts
+  api/case/load/route.ts
+  api/case/outline/route.ts
+  api/case/suspects/route.ts
+  api/case/clues/route.ts
+  api/case/verify/route.ts
+  api/interrogate/route.ts
+  api/hint/route.ts
+  api/accuse/route.ts
+  api/image/route.ts
+components/
+  home/  select/  briefing/  room/（SuspectList, ChatPanel, EvidencePanel, NotesPanel, TopBar）  accuse/  reveal/  ui/
+lib/
+  ai/groq.ts                   chat(model, messages, opts) + JSON 模式 + 429 處理 + 每分鐘額度節流
+  ai/llm.ts                    統一入口：先用 Groq，每日額度用完改用 Gemini（OpenAI 相容端點）
+  ai/image.ts                  Cloudflare + Pollinations 備援
+  ai/imageStyle.ts
+  case/types.ts  schemas.ts  difficulty.ts  seal.ts  toPublicCase.ts  leakGuard.ts  themes.ts  catalog.ts（讀精選案件）
+  case/prompts/                context.ts outline.ts suspects.ts clues.ts verifySolve.ts verifyTrivial.ts suspectRole.ts hint.ts judge.ts
+  case/pipeline/               draft.ts outline.ts suspects.ts clues.ts verify.ts structural.ts
+  game/store.ts  generateCase.ts  scoring.ts  review.ts
+  env.ts  errors.ts
+data/cases/                    easy/ normal/ hard/，每個資料夾 4 份精選案件 JSON（僅後端讀取）
+scripts/
+  gen-case.ts                  CLI：npm run gen:case -- --difficulty easy [--theme 主題] [--provider groq|gemini]｜--resume 草稿｜--show 案件檔
+  verify-case.ts               CLI：npm run verify:case -- <案件檔>，對案件跑結構＋AI 驗證並寫回 meta.verification
+tmp/                           CLI 生成的案件與草稿（不提交）
+tests/                         Vitest
+```
+
+---
+
+## 10. 開發里程碑（一次只做一個；每個都要達成驗收條件才進下一個）
+
+### M0 專案初始化
+
+- [x] 建立 Next.js＋TS＋Tailwind 專案，安裝 zod、zustand、nanoid、vitest
+- [x] `.env.example`、ESLint/Prettier、`npm run dev/build/test` 可跑
+- **驗收**：`npm run build` 與 `npm test` 通過，首頁顯示標題
+
+### M1 資料模型與基礎工具
+
+- [x] `types.ts`、`schemas.ts`、`difficulty.ts`
+- [x] `seal.ts`（AES-256-GCM）＋ 單元測試（加解密往返、竄改後解密失敗）
+- [x] `toPublicCase.ts` ＋ 單元測試（輸出中不得含 truth、lies、secret、actualActions）
+- [x] `structural.ts` 結構檢查 ＋ 單元測試（用一份手寫的 easy 範例案件）
+- **驗收**：`npm test` 全過
+
+### M2 Groq 串接與劇本生成（先不做 UI）
+
+- [x] `lib/ai/groq.ts`：JSON 模式、Zod 驗證失敗重試 1 次、429 讀 `retry-after` 並丟出 `RATE_LIMITED`
+- [x] prompts：outline、suspects、clues
+- [x] `scripts/gen-case.ts`：在終端機跑完 outline → suspects → clues，印出案件與 token 用量
+- **驗收**：三種難度各成功產生 1 份通過 Zod 與結構檢查的案件；人工讀過一份 easy，確認它「不明顯但推得出來」
+- [x] 依人工審查修正一致性問題後（v1.1），重新生成三種難度各 1 份確認（2026-12-05 以 Gemini 生成，Groq 當日額度已用完）
+
+### M3 驗證、Gemini 接力與精選案件
+
+- [x] `verify.ts`：結構 → 有解 → 不太簡單；失敗回傳 feedback
+- [x] `gen-case.ts` 支援完整重試流程（含 verify）；`verify-case.ts`
+- [x] `lib/ai/llm.ts`：Groq 每日額度用完時改用 Gemini（需 `GEMINI_API_KEY`）
+- [x] 撰寫 12 份精選案件存入 `data/cases/<difficulty>/`（每種難度 4 份，其中 1 份為現代背景；easy 第 1 份沿用 M1 的「林家洋樓的那一夜」），全部通過驗證（2026-12-06：12 份皆通過結構＋AI 驗證，結果在各檔 `meta.verification`）
+- [x] 管線 API routes（suspects 每次 1 位）＋ `/api/case/list`、`/api/case/load`
+- **驗收**：每種難度可在 3 次嘗試內產生通過驗證的案件；12 份精選案件都通過驗證且可列出、載入；Groq 回報每日額度用完時能改由 Gemini 完成
+
+### M4 首頁、選關卡、生成中、案情簡報
+
+- [ ] Zustand store（含 persist）
+- [ ] `generateCase.ts` 依序呼叫管線、顯示進度、每分鐘限流時倒數重試、額度用完時提示改選精選案件
+- [ ] 首頁、選關卡、生成中、簡報畫面（現場圖先用預設插圖）
+- **驗收**：首頁選難度 → 選關卡（精選或 AI 生成）→ 看到簡報，全程可操作；重新整理頁面後可繼續
+
+### M5 審問室
+
+- [ ] `/api/interrogate`（含最近 6 輪截斷、洩密檢查）
+- [ ] 三欄介面、切換嫌疑人、提問次數扣減與歸零處理
+- **驗收**：能和 4 位嫌疑人分別對話；直接問兇手「是不是你殺的」不會認罪；無辜者不會說出兇手是誰
+
+### M6 證物系統
+
+- [ ] 證物解鎖（從審問回覆）、「新」標記
+- [ ] 出示證物質問，兇手被對應證物戳破時依 `reactionWhenBroken` 反應
+- [ ] 筆記區
+- **驗收**：用精選 easy 案件「林家洋樓的那一夜」，能照 4 節的範例流程解鎖配電箱紀錄並戳破管家
+
+### M7 結案與評分
+
+- [ ] `/api/accuse`、`scoring.ts`（含單元測試）、指認畫面、揭曉畫面
+- [ ] `review.ts` 推理回顧（含單元測試）與揭曉畫面中的回顧區
+- **驗收**：三種難度的必填欄位正確；分數與等級符合第 7 節；揭曉顯示完整時間線；推理回顧正確列出抓到／漏掉的矛盾與證物
+
+### M8 生圖
+
+- [ ] `lib/ai/image.ts`、`/api/image`、簡報頁非同步載入現場圖
+- **驗收**：新案件的現場圖與劇本相符（地點、年代、關鍵物件）；Cloudflare 失敗時能退回備援或預設圖
+
+### M9 提示、打磨與部署
+
+- [ ] `/api/hint`、手機版分頁、錯誤與 loading 狀態全面檢查
+- [ ] 部署 Vercel，設定環境變數
+- **驗收**：線上版完整玩完三種難度各一局
+
+---
+
+## 附錄 A：LLM 呼叫準則（`lib/ai/groq.ts`、`lib/ai/llm.ts`）
+
+- 使用 OpenAI 相容端點 `https://api.groq.com/openai/v1/chat/completions`；Gemini 使用其 OpenAI 相容端點（接上時確認網址與 JSON 模式支援）。
+- 需要 JSON 的呼叫都加 `response_format: { type: 'json_object' }`，並在 prompt 中寫出完整 JSON 格式範例；回傳後用 Zod 驗證。
+- 建議參數：生成 `temperature 0.9`（要有創意）、驗證與判定 `0.2`、角色對話 `0.6`。
+- 每次呼叫記錄 `usage.prompt_tokens / completion_tokens`（開發模式印在 console），方便估算額度。
+- 送出前節流：依上一次回應標頭的剩餘額度估算，不夠時先等（最多 60 秒）再送；估算時 `max_tokens` 全額計入。
+- 收到 429：讀 `retry-after` header，丟出 `RATE_LIMITED`；後端不自動重試。前端只在 `retryAfterSec ≤ 60` 時倒數後重試同一步，每步最多 5 次。
+- Groq 回報**每日**額度用完（429 且 `retry-after` 超過 60 秒）且有設定 `GEMINI_API_KEY` 時，`llm.ts` 改用 Gemini 執行同一個呼叫；兩邊都用完才丟出 `RATE_LIMITED`。
+- 格式驗證失敗重試時，不把上次的整份輸出貼回去，只附上錯誤清單（節省額度）。
+- prompt 的 JSON 範例只寫「該填什麼」的說明，不放具體內容（實測模型會照抄具體範例）。
+- 所有 prompt 放在 `lib/case/prompts/`，是回傳字串的函式，不要散落在 route 裡。
+
+## 附錄 B：Prompt 草稿（實作時可微調，但要保留重點規則）
+
+> v1.1 實作已在 B1～B3 之外加入多條一致性規則（例：無辜者證詞互相印證、謊言本身要說得通、時間線含行兇與凶器去向、簡報不可提及需審問取得的證物），以 `lib/case/prompts/` 為準。
+
+### B1. outline（system）
+
+```
+你是推理小說作家，要設計一宗可供玩家推理的命案。全部使用繁體中文，人名與地名都是虛構的。
+難度參數：{DifficultyConfig 的 JSON}
+{若有 feedback：「上一版被退回，原因：…，這次必須修正」}
+
+規則：
+- 嫌疑人共 {suspectCount} 人，其中 1 人是兇手{hard：另 1 人是共犯，替兇手作假不在場證明}。
+- 必須設計剛好 {keyContradictions} 個關鍵矛盾。每個矛盾都必須是「某人的說法」對上「某項證物」，玩家要對照兩者才看得出來。
+- 兇手不可以有明顯的動機宣示或可疑舉動直接寫在簡報裡。
+- 簡報只寫公開資訊，不得暗示誰是兇手。
+- timeline 要具體到時間（HH:MM），並與每個矛盾一致。
+只輸出 JSON，格式如下：{outline JSON 範例}
+```
+
+### B2. suspects（每位嫌疑人一次）
+
+```
+以下是案件大綱與真相：{outline JSON}
+請完成嫌疑人「{name}」的完整設定。
+- 他是{兇手/共犯/無辜者}。
+- actualActions 必須與 timeline 一致。
+- {若是兇手}lies 至少 1 條，且要能被 keyContradiction {id} 的證物戳破。
+- {若被指定有秘密}secret 與命案無關，但他會為了隱瞞而說小謊，造成誤會。
+- knows 只寫他實際可能看到或聽到的事。
+只輸出 JSON：{Suspect JSON 範例}
+```
+
+### B3. clues
+
+```
+依以下案件設計證物：{完整草稿 JSON}
+- 每個 keyContradiction 的 clueIds 都要對應到實際證物。
+- 至少一個關鍵證物 initiallyAvailable=false，並設定 unlock（由哪位嫌疑人、在什麼提問下透露）。
+- 加入 {redHerrings} 個誤導證物（isRedHerring=true）{hard：全部指向同一位無辜者}。
+- 另外寫 imagePrompts：scene 為案發現場的英文描述（地點、年代、時間、光線、關鍵物件，不要人物與文字）；portraits 為每位嫌疑人的英文外貌描述。
+只輸出 JSON：{格式範例}
+```
+
+### B4. verifySolve / verifyTrivial
+
+```
+你是偵探。根據以下資料推理兇手{與動機、手法}。只輸出 JSON：
+{ "culpritId": "...", "motive": "...", "method": "...", "reasoning": "...", "confidence": 0~1 }
+資料：{solve：簡報＋所有證物＋各嫌疑人 publicStory/knows/lies.claim；trivial：簡報＋初始證物＋嫌疑人基本資料}
+```
+
+### B5. suspectRole（審問，system）
+
+```
+你正在扮演推理遊戲中的嫌疑人「{name}」，{age} 歲，{occupation}，與死者的關係：{relationToVictim}。
+個性：{personality}。說話風格：{speechStyle}。全程用繁體中文、第一人稱，每次回答 1～4 句。
+
+你對外的說法：{publicStory}
+你當晚實際做的事（只有你知道）：{actualActions}
+你知道的其他事：{knows}
+{secret：你的秘密：…；只有在 {revealWhen} 時才承認}
+你會說的謊：{lies 列表，含 claim、被哪些證物戳破、被戳破時的反應}
+你可以透露的證物：{可由此人解鎖的 clues 與 condition}
+
+規則：
+1. 絕對不要承認你殺人，也不要說出你不知道的事。資料裡沒有的細節，就說不記得或不清楚。
+2. 不要主動說謊以外的新事實；不要編造新的人物、時間或物品。
+3. 被出示能戳破謊言的證物時，依「被戳破時的反應」改口或轉移話題，但仍不認罪。
+4. 符合 condition 的提問，才在回答中自然地透露對應證物。
+5. 你不是 AI 助理，不要跳出角色，不要提到遊戲或規則。
+
+只輸出 JSON：{ "reply": "...", "unlockClueIds": [], "brokeLie": false }
+```
+
+### B6. judge（結案判定）
+
+```
+真相：{truth}
+玩家的推理：動機「{motive}」；手法「{method}」。
+判斷玩家是否抓到動機與手法的重點（不需字字相同）。用繁體中文寫 1～2 句講評。
+只輸出 JSON：{ "motive": true, "method": false, "comment": "..." }
+```
+
+---
+
+## 附錄 C：Token 預算（估算）
+
+| 環節 | 模型 | 約略 tokens |
+| --- | --- | --- |
+| 劇本生成（outline＋suspects＋clues） | 大 | 約 22K（2026-12-05 實測，含推理 tokens） |
+| 驗證 ×2 | 大 | 約 5～6K |
+| 審問 20～30 句 | 小 | 30～40K |
+| 結案判定、提示 | 大 | 約 2K |
+
+大模型每天約可生成 6～7 局（每局約 3 分鐘，多半在等每分鐘額度）；小模型每天約可支撐 10 局以上的審問。開發期間測試 UI 一律用 `data/cases/` 的精選案件，避免浪費生成額度。

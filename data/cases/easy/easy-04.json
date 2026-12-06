@@ -1,0 +1,317 @@
+{
+  "id": "easy-04",
+  "difficulty": "easy",
+  "theme": "2025 年台北公館的老公寓頂樓加蓋",
+  "publicInfo": {
+    "title": "沒有人的直播間",
+    "setting": "2025 年秋天，台北公館一棟沒有電梯的五層老公寓，二房東住在頂樓加蓋，樓下隔成四間雅房出租",
+    "victim": {
+      "name": "黃國維",
+      "age": 41,
+      "description": "這棟公寓的二房東，自己住頂樓加蓋。管房客管得很嚴，最近常為了房租和規矩跟房客起衝突。"
+    },
+    "discovery": "晚上 22:00，房客周明哲下班後上頂樓繳房租，發現房門半開，黃國維倒在地上。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "這棟老公寓沒有電梯，也沒有監視器，鐵門要用鑰匙才打得開。晚上 22:00，房客周明哲下班後上頂樓繳房租，發現二房東黃國維倒在房間地上，頭部遭重擊，身旁滾著一支沾血的不鏽鋼保溫瓶，房間像是被人翻找過。當晚有這棟公寓鑰匙、進出過公寓的，只有四位房客：工程師兼實況主高子翔、研究生李宥辰、護理師許雅婷與外送員周明哲。黃國維桌上的手機還亮著一則 LINE 訊息。請審問四人，找出兇手。"
+  },
+  "truth": {
+    "culpritId": "streamer",
+    "motive": "高子翔在公寓共用浴室裝了針孔攝影機偷拍。黃國維兩天前發現攝影機，查出它綁定的帳號就是高子翔的實況帳號，當晚告訴他明天就去報警。",
+    "method": "高子翔 20:30 開始直播打遊戲，21:16 讓鏡頭和遊戲畫面繼續播、自己離開座位，上頂樓要黃國維交出攝影機。21:22 黃國維拒絕，高子翔抓起桌上的不鏽鋼保溫瓶重擊他頭部。他翻找攝影機沒找到，21:37 回到座位繼續直播，假裝一直都在。",
+    "timeline": [
+      {
+        "time": "19:30",
+        "event": "黃國維把高子翔叫到頂樓，拿出在共用浴室找到的針孔攝影機，說明天就去報警。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "20:00",
+        "event": "李宥辰到學校研究室做實驗，用手機掛在高子翔的直播當房管。",
+        "actorIds": [
+          "student"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "高子翔在三樓房間開始直播打遊戲。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "20:45",
+        "event": "許雅婷出門。",
+        "actorIds": [
+          "nurse"
+        ]
+      },
+      {
+        "time": "21:02",
+        "event": "許雅婷傳 LINE 給黃國維：「你敢趕我走試試看，我不會讓你好過。」",
+        "actorIds": [
+          "nurse"
+        ]
+      },
+      {
+        "time": "21:10",
+        "event": "許雅婷在公館捷運站，把自己房間的鑰匙交給短租的房客。",
+        "actorIds": [
+          "nurse"
+        ]
+      },
+      {
+        "time": "21:16",
+        "event": "高子翔離開座位，直播鏡頭對著空椅子繼續播。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "21:18",
+        "event": "高子翔上頂樓，要黃國維交出攝影機。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "21:22",
+        "event": "黃國維拒絕，高子翔抓起桌上的不鏽鋼保溫瓶重擊他頭部，黃國維倒地身亡。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "21:25",
+        "event": "高子翔翻找房間裡的攝影機，沒有找到藏在冷氣機上方的那台。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "21:37",
+        "event": "高子翔回到座位，對聊天室說剛剛去吃東西，繼續直播。",
+        "actorIds": [
+          "streamer"
+        ]
+      },
+      {
+        "time": "21:50",
+        "event": "李宥辰從學校回到公寓。",
+        "actorIds": [
+          "student"
+        ]
+      },
+      {
+        "time": "22:00",
+        "event": "周明哲下班回來，上頂樓繳房租，發現黃國維倒在地上。",
+        "actorIds": [
+          "courier"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "高子翔說 20:30～22:00 一直坐在電腦前直播、一步都沒離開；但直播回放顯示 21:16～21:37 鏡頭裡只有空椅子，聊天室一直問主播去哪了。",
+        "suspectId": "streamer",
+        "clueIds": [
+          "c1"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "streamer",
+      "name": "高子翔",
+      "age": 27,
+      "occupation": "軟體工程師、兼職實況主",
+      "relationToVictim": "住在三樓的房客，租了兩年",
+      "personality": "表面隨和、很會跟觀眾互動，私底下自尊心強，被逼急了會變得很冷漠。",
+      "speechStyle": "說話輕鬆、愛用網路用語，被質疑時會說「你可以去看我的直播啊，幾百個人都看到我在」。",
+      "publicStory": "我 20:30 開台打遊戲，一直到 22:00 都坐在電腦前直播，一步都沒離開，幾百個觀眾可以作證。我戴著耳機，樓上發生什麼事我完全不知道。",
+      "actualActions": [
+        "19:30 被二房東叫上頂樓，二房東拿出浴室的針孔攝影機，說明天報警。",
+        "20:30 開台直播打遊戲。",
+        "21:16 讓鏡頭和遊戲畫面繼續播，自己離開座位。",
+        "21:18 上頂樓，要二房東交出攝影機。",
+        "21:22 二房東拒絕，他用桌上的不鏽鋼保溫瓶重擊二房東頭部。",
+        "21:25 翻找攝影機，沒有找到。",
+        "21:37 回到座位，對聊天室說剛剛去吃東西。"
+      ],
+      "knows": [
+        "雅婷最近跟二房東吵得很兇，二房東說要趕她走。",
+        "二房東常常在 LINE 群組裡罵房客。"
+      ],
+      "lies": [
+        {
+          "claim": "我 20:30 到 22:00 一直坐在電腦前直播，一步都沒離開。",
+          "truth": "21:16～21:37 他不在座位上，上了頂樓。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "愣了一下，改口說他只是下樓去拿外送、順便抽根菸，大概二十分鐘，沒有上頂樓，也沒見到二房東。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "student",
+      "name": "李宥辰",
+      "age": 24,
+      "occupation": "研究生",
+      "relationToVictim": "住在二樓的房客，高子翔的直播房管",
+      "personality": "認真、有點宅，講話直接，不太會看臉色。",
+      "speechStyle": "說話快、條理清楚，習慣講精確的時間，偶爾冒出實況圈的術語。",
+      "publicStory": "我 20:00 到 21:50 都在學校研究室跑實驗，手機一直掛著子翔的直播當房管，21:50 才回到公寓。",
+      "actualActions": [
+        "20:00 到學校研究室跑實驗，手機掛著高子翔的直播當房管。",
+        "21:16 發現直播畫面只剩空椅子，聊天室一直問主播去哪。",
+        "21:37 看到高子翔回到座位，說剛剛去吃東西。",
+        "21:50 回到公寓。"
+      ],
+      "knows": [
+        "21:16 到 21:37 子翔的直播畫面只有一張空椅子，遊戲角色站著不動，聊天室一直刷「人呢？」，他還在聊天室打字幫忙安撫觀眾。",
+        "21:37 子翔回來時說「剛剛去吃東西」，可是他平常都叫外送到門口，從來不會離開那麼久。",
+        "直播平台會自動保存回放，他是房管，可以調出來看。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "nurse",
+      "name": "許雅婷",
+      "age": 29,
+      "occupation": "護理師",
+      "relationToVictim": "住在四樓的房客，租了一年",
+      "personality": "幹練、脾氣直，工作壓力大，最近經濟有點吃緊。",
+      "speechStyle": "說話乾脆、帶點不耐煩，常說「我很忙，有話快說」。",
+      "publicStory": "我跟二房東沒有什麼糾紛。今晚 20:45 我就出門去醫院上大夜班了，根本不在公寓。",
+      "actualActions": [
+        "20:45 出門。",
+        "21:02 傳 LINE 給二房東：「你敢趕我走試試看，我不會讓你好過。」",
+        "21:10 在公館捷運站把自己房間的鑰匙交給短租的房客。",
+        "21:20 到捷運站旁的咖啡店坐到 22:40，再去醫院上 23:00 的大夜班。"
+      ],
+      "knows": [
+        "二房東前天發現她把房間短租給別人，說要漲她房租、不然就趕她走。",
+        "子翔最近常常在浴室待很久，她覺得怪怪的。"
+      ],
+      "secret": {
+        "content": "她趁上大夜班的晚上，偷偷把自己的房間短租給觀光客賺錢，違反了租約。二房東前天發現了，說要趕她走，她才傳那則 LINE。當晚 21:10 她在公館捷運站把鑰匙交給短租客，之後在咖啡店待到 22:40，再去醫院上 23:00 的班。她怕被趕出去、也怕醫院知道她兼差，所以說 20:45 就去醫院了。",
+        "revealWhen": "偵探拿出她傳給二房東的 LINE 訊息質問時"
+      },
+      "lies": [
+        {
+          "claim": "我跟二房東沒有什麼糾紛，今晚 20:45 出門就直接去醫院上大夜班了。",
+          "truth": "她因為偷偷短租房間和二房東起衝突；當晚 21:10 在捷運站交鑰匙給短租客，22:40 前都待在咖啡店。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "嘆一口氣，承認偷偷把房間短租出去，那則 LINE 是氣話；她說當晚在捷運站交鑰匙、之後一直在咖啡店，店員和短租客都能作證。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "courier",
+      "name": "周明哲",
+      "age": 35,
+      "occupation": "外送員",
+      "relationToVictim": "住在五樓的房客，跟二房東比較聊得來",
+      "personality": "熱心、粗中有細，很講義氣，發現屍體後還驚魂未定。",
+      "speechStyle": "說話大聲、直來直往，常說「我跟你講真的」。",
+      "publicStory": "我整晚都在外面跑外送，22:00 下班回來，上頂樓要繳房租，就看到房門半開、房東倒在地上。",
+      "actualActions": [
+        "兩天前被二房東叫上頂樓，二房東給他看在浴室找到的針孔攝影機。",
+        "19:00 到 21:55 在外面跑外送。",
+        "22:00 上頂樓繳房租，發現二房東倒在地上。"
+      ],
+      "knows": [
+        "兩天前二房東給他看了一台在共用浴室天花板找到的針孔攝影機，說已經查到是誰裝的，會先藏在房間的冷氣機上面，等報警時交給警察。",
+        "二房東說那台攝影機綁定的帳號名稱，跟樓下某個房客開直播用的名字一模一樣。",
+        "22:00 他上樓時，房間抽屜都被拉開，像是有人在找東西。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "直播回放",
+      "description": "高子翔當晚直播的回放。21:16 起鏡頭裡只剩一張空的電競椅，遊戲角色站在原地不動；聊天室一直刷「人呢？」「主播被外星人抓走了」。21:37 高子翔才回到座位，喘著氣說：「抱歉，剛剛去吃東西。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "student",
+        "condition": "偵探問到他當晚有沒有看高子翔的直播、直播有沒有什麼異狀，或怎麼確認高子翔一直都在"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "頂樓房間現場",
+      "description": "黃國維倒在書桌旁，頭部重傷，一支沾血的不鏽鋼保溫瓶滾在地上。書桌抽屜和衣櫃都被拉開翻過，地上散著文件。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "房東手機上的 LINE",
+      "description": "黃國維桌上的手機，螢幕上是許雅婷 21:02 傳來的訊息：「你敢趕我走試試看，我不會讓你好過。」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "nurse"
+    },
+    {
+      "id": "c4",
+      "name": "冷氣機上方的針孔攝影機",
+      "description": "藏在頂樓冷氣機上方的夾鏈袋，裡面是一台針孔攝影機，袋上貼著黃國維寫的便條：「共用浴室天花板拆下。App 綁定帳號 xiang_0412——跟子翔開台用的名字一樣。明天報警。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "courier",
+        "condition": "偵探問到房東最近在煩惱什麼、公寓裡最近發生過什麼事"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A cramped rooftop add-on room on an old Taipei apartment building at night in 2025, a cluttered desk with pulled-out drawers and scattered papers, a stainless steel thermos bottle on the floor, a glowing smartphone on the desk, a wall-mounted air conditioner, city lights and rooftop water tanks outside the window, cold fluorescent light",
+    "portraits": {
+      "streamer": "A casual young Taiwanese man in his late twenties, gaming headset around his neck, oversized hoodie, ring light glow on his face, 2020s",
+      "student": "A focused Taiwanese graduate student in his mid-twenties, thin glasses, plain T-shirt and lab badge, 2020s",
+      "nurse": "A tired but sharp Taiwanese nurse around thirty, hair in a ponytail, scrubs under a light jacket, 2020s",
+      "courier": "A friendly, sturdy Taiwanese food delivery rider in his mid-thirties, windbreaker, helmet tucked under his arm, 2020s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：高子翔；動機：二房東發現並威脅要舉報他在共用浴室安裝的針孔攝影機，若被舉報會失去直播與租屋的雙重收入，遂決意先下手為強；手法：利用直播間的空檔（約21:16‑21:37）上樓，用沾血的不鏽鋼保溫瓶重擊頭部致死，之後把抽屜、衣櫃翻亂以製造搶劫假象，回到直播間繼續直播以製造不在場證明",
+        "reasoning": "高子翔聲稱20:30‑22:00全程坐在電腦前未離開，但直播回放顯示21:16時鏡頭只剩空椅子，21:37才回到座位，與其說法矛盾；針孔攝影機綁定帳號xiang_0412與他的直播ID相同，說明他安裝了攝影機，二房東欲報警成為殺人動機；其餘嫌疑人都有不在場或時間不符的證詞，只有高子翔的行蹤與現場時間吻合。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "nurse",
+        "confidence": 0.7
+      }
+    }
+  }
+}

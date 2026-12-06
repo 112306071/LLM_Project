@@ -1,0 +1,372 @@
+import { describe, expect, it } from 'vitest';
+import { checkStructure, checkTimeline, parseClock } from '@/lib/case/pipeline/structural';
+import type { CaseFile } from '@/lib/case/types';
+import { easyCase } from './fixtures/easyCase';
+
+function clone(): CaseFile {
+  return structuredClone(easyCase);
+}
+
+function expectError(caseFile: CaseFile, pattern: RegExp) {
+  const result = checkStructure(caseFile);
+  expect(result.passed).toBe(false);
+  expect(
+    result.errors.some((e) => pattern.test(e)),
+    result.errors.join('\n'),
+  ).toBe(true);
+}
+
+/** 由 easy 範例改造出一份符合 hard 規則的案件。 */
+function buildHardCase(): CaseFile {
+  const c = clone();
+  c.difficulty = 'hard';
+  c.truth.accompliceId = 'driver';
+  c.suspects.push({
+    id: 'driver',
+    name: '黃阿財',
+    age: 40,
+    occupation: '司機',
+    relationToVictim: '林家的司機',
+    personality: '寡言',
+    speechStyle: '簡短',
+    publicStory: '整晚和周管家在廚房喝茶聊天。',
+    actualActions: ['21:05 在後院替周德明把風。'],
+    knows: [],
+    lies: [
+      {
+        claim: '我整晚都和周管家在廚房。',
+        truth: '他在後院把風。',
+        breaksOnClueIds: ['c5'],
+        reactionWhenBroken: '改口說只離開一下。',
+      },
+    ],
+    isCulprit: false,
+    isAccomplice: true,
+  });
+  c.clues.push(
+    {
+      id: 'c5',
+      name: '後院泥腳印',
+      description: '後院古井旁有新鮮的泥腳印。',
+      initiallyAvailable: true,
+      isRedHerring: false,
+    },
+    {
+      id: 'c6',
+      name: '當票',
+      description: '一張玉鐲的當票。',
+      initiallyAvailable: true,
+      isRedHerring: true,
+      pointsToSuspectId: 'nephew',
+    },
+    {
+      id: 'c7',
+      name: '賭場火柴盒',
+      description: '一盒地下賭場的火柴。',
+      initiallyAvailable: true,
+      isRedHerring: true,
+      pointsToSuspectId: 'nephew',
+    },
+  );
+  c.truth.keyContradictions.push(
+    {
+      id: 'k2',
+      description: '司機說整晚在廚房，但後院有他的腳印。',
+      suspectId: 'driver',
+      clueIds: ['c5'],
+    },
+    { id: 'k3', description: '帳本顯示管家挪用貨款。', suspectId: 'butler', clueIds: ['c4'] },
+  );
+  c.suspects
+    .find((s) => s.id === 'butler')!
+    .lies.push({
+      claim: '茶行的帳我從來沒經手過。',
+      truth: '他經手並挪用了多筆貨款。',
+      breaksOnClueIds: ['c4'],
+      reactionWhenBroken: '說那是老爺交代的，不肯多說。',
+    });
+  const maid = c.suspects.find((s) => s.id === 'maid')!;
+  maid.secret = { content: '偷偷交了男朋友', revealWhen: '被問到晚上是否見過誰' };
+  const wife = c.suspects.find((s) => s.id === 'wife')!;
+  wife.secret = { content: '私下替娘家還債', revealWhen: '被問到家裡的錢' };
+  return c;
+}
+
+describe('checkStructure', () => {
+  it('手寫的 easy 範例案件通過', () => {
+    const result = checkStructure(easyCase);
+    expect(result.errors).toEqual([]);
+    expect(result.passed).toBe(true);
+  });
+
+  it('符合規則的 hard 案件通過', () => {
+    const result = checkStructure(buildHardCase());
+    expect(result.errors).toEqual([]);
+    expect(result.passed).toBe(true);
+  });
+
+  describe('數量符合難度設定', () => {
+    it('嫌疑人數不符', () => {
+      const c = clone();
+      c.suspects = c.suspects.filter((s) => s.id !== 'wife');
+      expectError(c, /嫌疑人應為 4 人，實際 3 人/);
+    });
+
+    it('關鍵矛盾數不符', () => {
+      const c = clone();
+      c.truth.keyContradictions.push({
+        id: 'k2',
+        description: 'x',
+        suspectId: 'butler',
+        clueIds: ['c2'],
+      });
+      expectError(c, /關鍵矛盾應為 1 個，實際 2 個/);
+    });
+
+    it('誤導線索數不符', () => {
+      const c = clone();
+      c.clues[2].isRedHerring = false;
+      expectError(c, /誤導線索應為 1 個，實際 0 個/);
+    });
+
+    it('有秘密的無辜者人數不符', () => {
+      const c = clone();
+      c.suspects.find((s) => s.id === 'maid')!.secret = { content: 'x', revealWhen: 'y' };
+      expectError(c, /有秘密的無辜者應為 1 人，實際 2 人/);
+    });
+
+    it('兇手的秘密不算在無辜者秘密裡', () => {
+      const c = clone();
+      c.suspects.find((s) => s.id === 'butler')!.secret = { content: 'x', revealWhen: 'y' };
+      expect(checkStructure(c).passed).toBe(true);
+    });
+  });
+
+  describe('引用必須指向存在的項目', () => {
+    it('culpritId 不存在', () => {
+      const c = clone();
+      c.truth.culpritId = 'ghost';
+      expectError(c, /culpritId「ghost」不是任何嫌疑人/);
+    });
+
+    it('isCulprit 與 culpritId 不一致', () => {
+      const c = clone();
+      c.truth.culpritId = 'maid';
+      expectError(c, /isCulprit=true 的嫌疑人必須剛好 1 位/);
+    });
+
+    it('關鍵矛盾的 suspectId 或 clueIds 不存在', () => {
+      const c = clone();
+      c.truth.keyContradictions[0].suspectId = 'ghost';
+      c.truth.keyContradictions[0].clueIds = ['c99'];
+      expectError(c, /關鍵矛盾 k1 的 suspectId「ghost」不存在/);
+      expectError(c, /關鍵矛盾 k1 引用的證物「c99」不存在/);
+    });
+
+    it('關鍵矛盾沒有證物', () => {
+      const c = clone();
+      c.truth.keyContradictions[0].clueIds = [];
+      expectError(c, /關鍵矛盾 k1 沒有對應的證物/);
+    });
+
+    it('謊言引用不存在的證物', () => {
+      const c = clone();
+      c.suspects[0].lies[0].breaksOnClueIds = ['c1', 'c42'];
+      expectError(c, /butler 的第 1 條謊言引用的證物「c42」不存在/);
+    });
+
+    it('誤導線索指向不存在的人', () => {
+      const c = clone();
+      c.clues[2].pointsToSuspectId = 'ghost';
+      expectError(c, /pointsToSuspectId「ghost」不存在/);
+    });
+
+    it('timeline 的 actorIds 含不存在的人', () => {
+      const c = clone();
+      c.truth.timeline[1].actorIds = ['ghost'];
+      expectError(c, /actorIds 含不存在的嫌疑人「ghost」/);
+    });
+
+    it('id 重複', () => {
+      const c = clone();
+      c.clues[3].id = 'c1';
+      expectError(c, /證物 id「c1」重複/);
+    });
+  });
+
+  describe('關鍵矛盾與證物的品質規則', () => {
+    it('說謊者沒有能被該矛盾證物戳破的謊言', () => {
+      const c = clone();
+      c.suspects[0].lies[0].breaksOnClueIds = ['c2'];
+      expectError(c, /關鍵矛盾 k1 沒有對應的謊言/);
+    });
+
+    it('關鍵矛盾的證物不能是誤導線索', () => {
+      const c = clone();
+      c.truth.keyContradictions[0].clueIds = ['c1', 'c3'];
+      expectError(c, /關鍵矛盾 k1 的證物 c3 不能是誤導線索/);
+    });
+
+    it('關鍵證物不能由兇手透露', () => {
+      const c = clone();
+      c.clues[0].unlock = { suspectId: 'butler', condition: 'x' };
+      expectError(c, /關鍵證物 c1 不能由兇手或共犯透露/);
+    });
+
+    it('誤導線索不能指向兇手', () => {
+      const c = clone();
+      c.clues[2].pointsToSuspectId = 'butler';
+      expectError(c, /誤導線索 c3 必須指向無辜者/);
+    });
+
+    it('簡報不能提到需要審問才能取得的證物', () => {
+      const c = clone();
+      c.publicInfo.briefing += '配電箱紀錄也很可疑。';
+      expectError(c, /簡報不可提到需要審問才能取得的證物「配電箱紀錄」/);
+    });
+
+    it('至少要有一項證物需要審問才能取得', () => {
+      const c = clone();
+      for (const clue of c.clues) {
+        clue.initiallyAvailable = true;
+        delete clue.unlock;
+      }
+      expectError(c, /至少要有 1 項證物需要審問才能取得/);
+    });
+  });
+
+  describe('證物解鎖', () => {
+    it('未初始公開的證物沒有 unlock', () => {
+      const c = clone();
+      delete c.clues[0].unlock;
+      expectError(c, /證物 c1「配電箱紀錄」不是初始公開，卻沒有設定 unlock/);
+    });
+
+    it('unlock.suspectId 不存在', () => {
+      const c = clone();
+      c.clues[0].unlock = { suspectId: 'ghost', condition: 'x' };
+      expectError(c, /c1 的 unlock.suspectId「ghost」不存在/);
+    });
+  });
+
+  describe('兇手的謊言', () => {
+    it('兇手沒有任何 lies', () => {
+      const c = clone();
+      c.suspects[0].lies = [];
+      expectError(c, /兇手至少要有 1 條 lies/);
+    });
+
+    it('兇手的謊言無法被任何證物戳破', () => {
+      const c = clone();
+      c.suspects[0].lies[0].breaksOnClueIds = [];
+      expectError(c, /兇手的第 1 條謊言沒有設定 breaksOnClueIds/);
+    });
+
+    it('無辜者的謊言可以沒有 breaksOnClueIds', () => {
+      expect(easyCase.suspects.find((s) => s.id === 'nephew')!.lies[0].breaksOnClueIds).toEqual([]);
+      expect(checkStructure(easyCase).passed).toBe(true);
+    });
+  });
+
+  describe('timeline', () => {
+    it('沒有依時間排序', () => {
+      const c = clone();
+      [c.truth.timeline[3], c.truth.timeline[9]] = [c.truth.timeline[9], c.truth.timeline[3]];
+      expectError(c, /timeline 沒有依時間排序/);
+    });
+
+    it('時間格式錯誤', () => {
+      const c = clone();
+      c.truth.timeline[0].time = '晚上七點半';
+      expectError(c, /不是 HH:MM 格式/);
+    });
+  });
+
+  describe('共犯（只有 hard）', () => {
+    it('easy 不可有共犯', () => {
+      const c = clone();
+      c.truth.accompliceId = 'maid';
+      c.suspects.find((s) => s.id === 'maid')!.isAccomplice = true;
+      expectError(c, /此難度不應有共犯/);
+      expectError(c, /此難度不應有 isAccomplice=true/);
+    });
+
+    it('hard 缺共犯', () => {
+      const c = buildHardCase();
+      delete c.truth.accompliceId;
+      expectError(c, /此難度必須設定共犯/);
+    });
+
+    it('hard 共犯和兇手同一人', () => {
+      const c = buildHardCase();
+      c.truth.accompliceId = 'butler';
+      expectError(c, /共犯不能和兇手是同一人/);
+    });
+
+    it('hard 誤導線索沒有集中指向同一位無辜者', () => {
+      const c = buildHardCase();
+      c.clues.find((cl) => cl.id === 'c7')!.pointsToSuspectId = 'wife';
+      expectError(c, /誤導線索必須全部設定 pointsToSuspectId，且指向同一位嫌疑人/);
+    });
+
+    it('hard 誤導線索指向兇手', () => {
+      const c = buildHardCase();
+      for (const clue of c.clues.filter((cl) => cl.isRedHerring)) {
+        clue.pointsToSuspectId = 'butler';
+      }
+      expectError(c, /誤導線索必須指向無辜者/);
+    });
+
+    it('hard 關鍵矛盾全集中在同一人', () => {
+      const c = buildHardCase();
+      c.truth.keyContradictions[1].suspectId = 'butler';
+      expectError(c, /至少 2 位不同嫌疑人/);
+    });
+
+    it('hard 要求全部無辜者都有秘密', () => {
+      const c = buildHardCase();
+      delete c.suspects.find((s) => s.id === 'wife')!.secret;
+      expectError(c, /有秘密的無辜者應為 3 人，實際 2 人/);
+    });
+  });
+
+  it('imagePrompts.portraits 含不存在的人', () => {
+    const c = clone();
+    c.imagePrompts.portraits.ghost = 'a ghost';
+    expectError(c, /portraits 含不存在的嫌疑人「ghost」/);
+  });
+});
+
+describe('parseClock', () => {
+  it('解析 HH:MM 與 H:MM', () => {
+    expect(parseClock('20:50')).toBe(20 * 60 + 50);
+    expect(parseClock('9:05')).toBe(9 * 60 + 5);
+    expect(parseClock('00:00')).toBe(0);
+  });
+
+  it('不合法時回傳 null', () => {
+    expect(parseClock('24:00')).toBeNull();
+    expect(parseClock('12:60')).toBeNull();
+    expect(parseClock('8點')).toBeNull();
+  });
+});
+
+describe('checkTimeline', () => {
+  const at = (...times: string[]) => times.map((time) => ({ time, event: 'x', actorIds: [] }));
+
+  it('相同時間可以並列', () => {
+    expect(checkTimeline(at('20:30', '20:30', '21:00'))).toEqual([]);
+  });
+
+  it('允許從晚上跨過午夜一次', () => {
+    expect(checkTimeline(at('22:00', '23:30', '00:15', '01:40'))).toEqual([]);
+  });
+
+  it('跨午夜後又倒退就是沒排序', () => {
+    expect(checkTimeline(at('23:30', '00:15', '23:50'))).toHaveLength(1);
+  });
+
+  it('白天倒退不算跨午夜', () => {
+    expect(checkTimeline(at('15:00', '09:00'))).toHaveLength(1);
+  });
+});

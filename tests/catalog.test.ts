@@ -1,0 +1,126 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POST as listRoute } from '@/app/api/case/list/route';
+import { POST as loadRoute } from '@/app/api/case/load/route';
+import { DIFFICULTIES, DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
+import { allCuratedCases, listCases, loadCase } from '@/lib/case/catalog';
+import { checkStructure } from '@/lib/case/pipeline/structural';
+import { unseal } from '@/lib/case/seal';
+import { AppError } from '@/lib/errors';
+
+const TEST_SECRET = 'test-secret-0123456789abcdef0123456789abcdef';
+
+function post(body: unknown): Request {
+  return new Request('http://localhost/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+describe('精選案件', () => {
+  const cases = allCuratedCases();
+
+  it('每種難度剛好 4 份，id 不重複', () => {
+    for (const d of DIFFICULTIES) {
+      expect(cases.filter((c) => c.difficulty === d)).toHaveLength(4);
+    }
+    expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))('%s 通過結構檢查', (_id, caseFile) => {
+    const result = checkStructure(caseFile);
+    expect(result.errors).toEqual([]);
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))('%s 符合手寫案件的額外要求', (_id, c) => {
+    // 簡報字數（SPEC：150～300 字）
+    expect(c.publicInfo.briefing.length).toBeGreaterThanOrEqual(150);
+    expect(c.publicInfo.briefing.length).toBeLessThanOrEqual(300);
+    // 共犯的謊言也要能被證物戳破
+    for (const s of c.suspects.filter((x) => x.isAccomplice)) {
+      for (const lie of s.lies) expect(lie.breaksOnClueIds.length).toBeGreaterThan(0);
+    }
+    // 每位嫌疑人都有肖像描述；誤導線索的謊言可被誤導證物戳破
+    for (const s of c.suspects) expect(c.imagePrompts.portraits[s.id]).toBeTruthy();
+    const redHerrings = c.clues.filter((clue) => clue.isRedHerring);
+    for (const rh of redHerrings) {
+      const target = c.suspects.find((s) => s.id === rh.pointsToSuspectId);
+      expect(target?.secret, `${rh.id} 指向的人要有秘密`).toBeTruthy();
+      expect(target?.lies.some((l) => l.breaksOnClueIds.includes(rh.id))).toBe(true);
+    }
+    // 提問次數夠用：關鍵證物數不超過可提問次數的一半
+    const keyClues = new Set(c.truth.keyContradictions.flatMap((k) => k.clueIds));
+    expect(keyClues.size * 2).toBeLessThanOrEqual(DIFFICULTY_CONFIG[c.difficulty].maxQuestions);
+  });
+
+  it('easy 第 1 份沿用「林家洋樓的那一夜」', () => {
+    expect(loadCase('easy-01').publicInfo.title).toBe('林家洋樓的那一夜');
+  });
+
+  it('列表只有公開摘要欄位', () => {
+    for (const summary of listCases('hard')) {
+      expect(Object.keys(summary).sort()).toEqual(
+        ['difficulty', 'id', 'setting', 'title', 'victimName'].sort(),
+      );
+    }
+  });
+
+  it('找不到案件時丟 BAD_REQUEST；回傳的是複本', () => {
+    expect(() => loadCase('nope')).toThrow(AppError);
+    const a = loadCase('easy-02');
+    a.truth.culpritId = 'changed';
+    expect(loadCase('easy-02').truth.culpritId).toBe('sales');
+  });
+});
+
+describe('/api/case/list、/api/case/load', () => {
+  beforeEach(() => {
+    vi.stubEnv('CASE_SECRET', TEST_SECRET);
+    vi.stubEnv('NODE_ENV', 'production');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('list 回傳該難度的摘要', async () => {
+    const res = await listRoute(post({ difficulty: 'normal' }));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { cases: { id: string }[] };
+    expect(body.cases.map((c) => c.id)).toEqual([
+      'normal-01',
+      'normal-02',
+      'normal-03',
+      'normal-04',
+    ]);
+  });
+
+  it('list 的難度不合法時回 400 BAD_REQUEST', async () => {
+    const res = await listRoute(post({ difficulty: 'impossible' }));
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: { code: string } };
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('load 回傳 sealed 與 publicCase，回應中沒有任何真相', async () => {
+    const res = await loadRoute(post({ caseId: 'hard-02' }));
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    const body = JSON.parse(text) as { sealed: string; publicCase: { id: string } };
+    expect(body.publicCase.id).toBe('hard-02');
+
+    const full = loadCase('hard-02');
+    expect(text).not.toContain(full.truth.motive);
+    expect(text).not.toContain('culpritId');
+    for (const s of full.suspects) {
+      expect(text).not.toContain(s.publicStory);
+      if (s.secret) expect(text).not.toContain(s.secret.content);
+    }
+    for (const c of full.clues.filter((x) => !x.initiallyAvailable)) {
+      expect(text).not.toContain(c.description);
+    }
+    expect(unseal(body.sealed)).toEqual(full);
+  });
+
+  it('load 找不到案件時回 400', async () => {
+    const res = await loadRoute(post({ caseId: 'nope' }));
+    expect(res.status).toBe(400);
+  });
+});

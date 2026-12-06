@@ -1,0 +1,332 @@
+{
+  "id": "easy-03",
+  "difficulty": "easy",
+  "theme": "1966 年台南的老戲院",
+  "publicInfo": {
+    "title": "斷片的那一夜",
+    "setting": "1966 年夏天，台南市區的「南光戲院」，一樓是放映廳，後台有老闆辦公室，二樓是老闆一家的住處",
+    "victim": {
+      "name": "蘇文德",
+      "age": 57,
+      "description": "南光戲院老闆，經營戲院二十年，對片商的合約和拷貝看得比什麼都重。"
+    },
+    "discovery": "晚上 21:40，晚場散場後，老闆娘陳玉梅下樓叫丈夫吃宵夜，在後台辦公室發現他倒在地上。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "南光戲院當晚放映一部台語片，19:30 開演、21:30 散場，戲院裡坐了七成觀眾。散場後，老闆娘陳玉梅下樓叫丈夫吃宵夜，卻在後台辦公室發現老闆蘇文德倒在地上，頭部遭重擊，身旁掉著一個沾血的鐵製片盒。後台平常只有戲院的人進得來，當晚出入過後台的，只有放映師鄭國雄、售票員黃秀英、老闆娘陳玉梅，以及老闆的弟弟蘇文雄。戲院後門邊還撿到一個打火機。請審問四人，找出兇手。"
+  },
+  "truth": {
+    "culpritId": "projectionist",
+    "motive": "鄭國雄這一年多私下把電影拷貝在半夜借給鄉下的野台戲班放映，收取租金，弄壞了好幾卷拷貝。片商來信要求賠償並解約，蘇文德當晚查出是他，說散場後就要報警。",
+    "method": "21:04 鄭國雄換上第五卷後離開放映室，從側樓梯下到後台辦公室，21:06 用鐵製片盒重擊蘇文德頭部。期間片子在放映機上斷裂，銀幕一片白光，觀眾鼓譟。21:13 他回到放映室把片子接好繼續放映，假裝一直在放映室。",
+    "timeline": [
+      {
+        "time": "19:30",
+        "event": "晚場台語片開演，鄭國雄在二樓放映室放映。",
+        "actorIds": [
+          "projectionist"
+        ]
+      },
+      {
+        "time": "19:30",
+        "event": "黃秀英在售票亭賣票、收票。",
+        "actorIds": [
+          "clerk"
+        ]
+      },
+      {
+        "time": "19:45",
+        "event": "蘇文德在辦公室讀到片商的來信，得知有人把拷貝外借給野台戲班。",
+        "actorIds": []
+      },
+      {
+        "time": "20:10",
+        "event": "換片空檔，蘇文德到放映室質問鄭國雄，說散場後就去報警。",
+        "actorIds": [
+          "projectionist"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "陳玉梅在二樓住處燙衣服、聽收音機。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "20:50",
+        "event": "蘇文雄來到戲院後門想找哥哥借錢，在後門抽了根菸，猶豫後沒進去，打火機掉在後門邊。",
+        "actorIds": [
+          "brother"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "蘇文雄在後巷和三輪車伕賭四色牌。",
+        "actorIds": [
+          "brother"
+        ]
+      },
+      {
+        "time": "21:04",
+        "event": "鄭國雄換上第五卷後離開放映室，從側樓梯下到後台辦公室。",
+        "actorIds": [
+          "projectionist"
+        ]
+      },
+      {
+        "time": "21:05",
+        "event": "第五卷片子在放映機上斷裂，銀幕一片白光，放映室裡沒有人。",
+        "actorIds": []
+      },
+      {
+        "time": "21:06",
+        "event": "鄭國雄在辦公室用鐵製片盒重擊蘇文德頭部，蘇文德倒地身亡。",
+        "actorIds": [
+          "projectionist"
+        ]
+      },
+      {
+        "time": "21:07",
+        "event": "觀眾鼓譟，黃秀英跑上二樓放映室敲門，裡面沒人回應。",
+        "actorIds": [
+          "clerk"
+        ]
+      },
+      {
+        "time": "21:13",
+        "event": "鄭國雄回到放映室，把斷掉的片子接好，繼續放映。",
+        "actorIds": [
+          "projectionist"
+        ]
+      },
+      {
+        "time": "21:15",
+        "event": "黃秀英在營業日報表記下斷片的時間與退票張數。",
+        "actorIds": [
+          "clerk"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "散場。",
+        "actorIds": []
+      },
+      {
+        "time": "21:40",
+        "event": "陳玉梅下樓叫丈夫吃宵夜，在後台辦公室發現他倒在地上。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "21:45",
+        "event": "蘇文雄賭完牌，聽到戲院裡的騷動才過來。",
+        "actorIds": [
+          "brother"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "鄭國雄說整場電影都在放映室、一步也沒離開，放映很順利；但營業日報表記著 21:05～21:13 第五卷斷片、銀幕一片白，售票員去敲放映室的門也沒人回應。",
+        "suspectId": "projectionist",
+        "clueIds": [
+          "c1"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "projectionist",
+      "name": "鄭國雄",
+      "age": 45,
+      "occupation": "放映師",
+      "relationToVictim": "在南光戲院放映十五年的老放映師",
+      "personality": "沉默寡言、手很巧，自尊心強，最討厭別人說他放映出錯。",
+      "speechStyle": "說話短、語氣平板，談到放映技術會突然變得很得意；被質疑時會說「我放了十五年的片，從來沒出過錯」。",
+      "publicStory": "我 19:30 開演到 21:30 散場，整場都在二樓放映室，換片、對焦，一步也沒離開。今晚放得很順，一點狀況都沒有。散場後收拾拷貝，聽到老闆娘尖叫才下樓。",
+      "actualActions": [
+        "19:30 在放映室放映晚場。",
+        "20:10 老闆到放映室質問他把拷貝外借給野台戲班，說散場後報警。",
+        "21:04 換上第五卷後離開放映室，從側樓梯下到後台辦公室。",
+        "21:06 用鐵製片盒重擊老闆頭部。",
+        "21:13 回到放映室，把斷掉的片子接好繼續放映。",
+        "21:30 散場後收拾拷貝。"
+      ],
+      "knows": [
+        "老闆的弟弟文雄常常來找老闆借錢，兄弟倆上個月還在辦公室吵過架。",
+        "售票亭的秀英每天都會寫營業日報表交給老闆。"
+      ],
+      "lies": [
+        {
+          "claim": "我整場都在放映室，一步也沒離開，今晚放得很順，中間沒出任何狀況。",
+          "truth": "21:04～21:13 不在放映室，那段時間片子斷裂、銀幕一片白。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "先說斷片是常有的事，他在放映室裡忙著接片，可能沒聽到敲門；被追問八分鐘都沒回應時，改口說他剛好去上廁所，但堅持沒去過後台辦公室。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "clerk",
+      "name": "黃秀英",
+      "age": 24,
+      "occupation": "售票員",
+      "relationToVictim": "在戲院售票亭工作三年的售票員",
+      "personality": "開朗、細心，記性很好，但遇到命案嚇得有點慌。",
+      "speechStyle": "說話快、常常一口氣講很多細節，會用「老闆」「鄭師傅」稱呼人。",
+      "publicStory": "我整晚在售票亭賣票收票。中間 21:05 左右片子斷了，觀眾在鬧，我跑上去放映室敲門，沒人應，過了好幾分鐘片子才又開始放。",
+      "actualActions": [
+        "19:30 在售票亭賣票、收票。",
+        "21:05 聽到觀眾鼓譟，發現銀幕一片白。",
+        "21:07 跑上二樓放映室敲門，裡面沒人回應。",
+        "21:13 片子恢復放映。",
+        "21:15 在營業日報表記下斷片的時間和退票的張數。"
+      ],
+      "knows": [
+        "21:05 左右第五卷斷片，銀幕一片白，觀眾一直鼓譟。",
+        "21:07 她去敲放映室的門，喊了好幾聲「鄭師傅」都沒人回應。",
+        "21:13 片子才又開始放，有三位觀眾要求退票。",
+        "她每天都會把放映狀況寫進營業日報表交給老闆。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "brother",
+      "name": "蘇文雄",
+      "age": 39,
+      "occupation": "無固定工作",
+      "relationToVictim": "死者的弟弟，常向哥哥借錢",
+      "personality": "好賭、愛面子，嘴硬心軟，其實很怕哥哥。",
+      "speechStyle": "口氣油滑、愛找藉口，被戳破時會抓頭苦笑說「哎呀，這個嘛……」。",
+      "publicStory": "我今晚一直在家，根本沒來過戲院，是聽到鄰居說戲院出事才趕過來的。",
+      "actualActions": [
+        "20:50 到戲院後門想找哥哥借錢，抽了根菸，猶豫後沒進去，打火機掉在後門邊。",
+        "21:00 在後巷和三輪車伕賭四色牌。",
+        "21:45 聽到戲院裡的騷動才過來。"
+      ],
+      "knows": [
+        "20:50 他在後門抽菸時，從後門的縫看到後台辦公室亮著燈，裡面只有哥哥一個人在講電話。",
+        "哥哥最近說片商要找戲院麻煩，心情很差。"
+      ],
+      "secret": {
+        "content": "他欠了一屁股賭債，當晚本來想跟哥哥借錢，在後門猶豫了一下沒敢進去，轉頭就到後巷跟三輪車伕賭四色牌，一直賭到 21:45。他怕被大嫂知道又在賭，所以謊稱整晚在家。",
+        "revealWhen": "偵探拿出後門撿到的打火機，或指出有人看到他在戲院附近時"
+      },
+      "lies": [
+        {
+          "claim": "我今晚一直在家，根本沒來過戲院。",
+          "truth": "20:50 到過戲院後門，21:00～21:45 在後巷賭四色牌。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "抓頭苦笑，承認到過後門想借錢、沒敢進去，之後一直在後巷跟三輪車伕賭牌，三輪車伕可以作證。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "wife",
+      "name": "陳玉梅",
+      "age": 52,
+      "occupation": "老闆娘",
+      "relationToVictim": "死者的妻子，負責戲院的帳務",
+      "personality": "精明、堅強，悲傷中還努力撐住場面。",
+      "speechStyle": "說話俐落、帶點命令口氣，提到丈夫時會突然停頓。",
+      "publicStory": "我晚上在二樓燙衣服、聽收音機，21:40 散場後下樓叫我先生吃宵夜，就看到他倒在辦公室裡。",
+      "actualActions": [
+        "20:30 在二樓住處燙衣服、聽收音機。",
+        "21:05 聽到樓下觀眾鼓譟，以為又是片子出問題。",
+        "21:40 下樓叫丈夫吃宵夜，發現他倒在辦公室。"
+      ],
+      "knows": [
+        "21:05 左右聽到樓下觀眾在鼓譟，以為是片子出問題。",
+        "先生這兩天為了片商的一封信很生氣，說戲院裡有人偷拿拷貝出去賺錢。",
+        "那封信先生收在辦公桌的抽屜裡。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "營業日報表",
+      "description": "售票員黃秀英當晚寫的營業日報表：「晚場 19:30 開演。21:05 第五卷斷片，銀幕全白，上放映室敲門無人回應。21:13 恢復放映。觀眾退票三張。21:30 散場。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "clerk",
+        "condition": "偵探問到當晚放映是否順利、有沒有出什麼狀況，或她每天要寫什麼紀錄"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "後台辦公室現場",
+      "description": "蘇文德倒在辦公桌旁，頭部重傷。地上掉著一個沾血的鐵製片盒，盒蓋上貼著「第四卷」的標籤，盒子是空的。桌上的電話話筒擱在一旁沒掛好。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "後門邊的打火機",
+      "description": "戲院後門邊撿到的銅製打火機，外殼刻著「文雄」兩個字，旁邊地上有兩根還很新的菸蒂。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "brother"
+    },
+    {
+      "id": "c4",
+      "name": "片商的來信",
+      "description": "片商寄來的信：「貴院承租之拷貝，近月屢有不明刮痕與斷損，經查有人於深夜將拷貝攜至鄉間野台放映。若再發生，本公司將終止合約並求償。」信紙空白處有蘇文德的筆跡：「只有國雄拿得到拷貝，散場後報警。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "wife",
+        "condition": "偵探問到老闆最近在煩惱什麼，或戲院最近有什麼麻煩"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A 1960s Taiwanese movie theater backstage office at night, old wooden desk with an off-hook black rotary telephone, a dented round iron film canister on the floor, film reels stacked on shelves, faded movie posters with no readable text, dim yellow bulb light, flickering white glow from the projection booth window",
+    "portraits": {
+      "projectionist": "A taciturn Taiwanese man in his mid-forties, short cropped hair, sleeveless undershirt and work trousers, skilled hands, 1960s",
+      "clerk": "A cheerful young Taiwanese woman in her early twenties, short bob haircut, floral blouse, 1960s",
+      "brother": "A slick Taiwanese man around forty, oiled hair, loose patterned shirt, cigarette behind his ear, 1960s",
+      "wife": "A capable Taiwanese woman in her fifties, hair in a neat bun, plain dark cheongsam, 1960s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：鄭國雄；動機：防止老闆揭發他私自外借拷貝並向片商投訴，避免被追究與失去非法收益；手法：利用放映中斷的混亂，離開放映室後闖入後台辦公室，用沾血的鐵製第四卷片盒重擊老闆頭部致死，事後把電話話筒隨意放置，並留下刻有兄弟名字的打火機作為誤導",
+        "reasoning": "黃秀英的營業日報與她21:07敲門卻無人回應的描述，直接否定了鄭國雄說自己全程未離開放映室的說法；而片商信中老板的筆跡指向只有國雄能取得拷貝，顯示動機；鐵盒標示第四卷而報告中斷的是第五卷，說明兇手自行搬動盒子作為凶器；打火機上刻的「文雄」與菸蒂則是投擲的誤導，與實際兇手不符。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "brother",
+        "confidence": 0.7
+      }
+    }
+  }
+}

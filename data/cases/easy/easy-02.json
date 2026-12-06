@@ -1,0 +1,328 @@
+{
+  "id": "easy-02",
+  "difficulty": "easy",
+  "theme": "1985 年基隆港邊的貨運行",
+  "publicInfo": {
+    "title": "雨夜的貨運行",
+    "setting": "1985 年冬天，基隆港邊一間兩層樓的貨運行，一樓是倉庫，二樓是辦公室",
+    "victim": {
+      "name": "吳金城",
+      "age": 58,
+      "description": "「金城貨運行」老闆，白手起家，脾氣急、做事精明，最近常常一個人留在辦公室核對單據到深夜。"
+    },
+    "discovery": "晚上 21:40，夜班警衛林水木巡邏到二樓時，發現吳金城倒在辦公桌旁。",
+    "causeOfDeath": "頭部遭重物擊打致死，凶器不在現場。",
+    "briefing": "這晚基隆下著大雨。貨運行晚上八點後只留一盞辦公室的燈，老闆吳金城照例在二樓核對貨單。晚上 21:40，夜班警衛林水木巡到二樓，發現老闆倒在辦公桌旁，頭部遭重擊，已經沒有呼吸。辦公桌上的貨物磅秤少了一顆砝碼。當晚待過貨運行、或在案發前後進出過的，只有會計蔡淑芬、業務經理許志明、老闆的兒子吳家豪與警衛林水木四人。桌上還攤著一封老闆親手寫的信。請審問四人，從證詞和證物中找出說謊的人。"
+  },
+  "truth": {
+    "culpritId": "sales",
+    "motive": "許志明這半年偽造提貨單，把客戶的貨偷偷轉賣給私梟。吳金城當晚查出三張假單據，告訴他明天一早就去報警。",
+    "method": "許志明 20:30 先到港邊麵店製造不在場證明，20:48 藉口打電話冒雨走回貨運行，20:52 從側門進入（入夜後側門要打卡，否則警鈴會響），上二樓要老闆放他一馬；談判破裂後，21:00 用桌上磅秤的鐵砝碼重擊吳金城頭部，21:14 打卡離開，把砝碼丟進港邊的排水溝，21:20 回到麵店繼續喝酒。",
+    "timeline": [
+      {
+        "time": "19:30",
+        "event": "吳金城在二樓辦公室核對提貨單，發現三張偽造的單據。",
+        "actorIds": []
+      },
+      {
+        "time": "20:00",
+        "event": "蔡淑芬下班離開貨運行。",
+        "actorIds": [
+          "accountant"
+        ]
+      },
+      {
+        "time": "20:05",
+        "event": "吳金城把許志明叫進辦公室，拿出假單據質問，說明天一早就去報警。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "20:15",
+        "event": "蔡淑芬到市區的明星茶室，和對手公司「順航貨運」的經理見面談跳槽。",
+        "actorIds": [
+          "accountant"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "許志明離開貨運行，到港邊的阿珠麵店點了麵和一瓶酒。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "吳家豪在一樓倉庫清點明天要出的貨。",
+        "actorIds": [
+          "son"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "林水木在大門警衛室看棒球轉播。",
+        "actorIds": [
+          "guard"
+        ]
+      },
+      {
+        "time": "20:48",
+        "event": "許志明跟麵店老闆說要去打電話，冒雨走回貨運行。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "20:52",
+        "event": "許志明從側門進入，在側門的打卡鐘打了卡（入夜後不打卡，警鈴會響）。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "20:55",
+        "event": "吳家豪聽到通往二樓辦公室的鐵樓梯有腳步聲，以為是父親約的客人。",
+        "actorIds": [
+          "son",
+          "sales"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "許志明求情不成，用辦公桌上磅秤的鐵砝碼重擊吳金城頭部，吳金城倒地身亡。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "21:14",
+        "event": "許志明帶著砝碼從側門打卡離開，把砝碼丟進港邊的排水溝。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "21:20",
+        "event": "許志明回到阿珠麵店繼續喝酒。",
+        "actorIds": [
+          "sales"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "蔡淑芬離開茶室，搭公車回家。",
+        "actorIds": [
+          "accountant"
+        ]
+      },
+      {
+        "time": "21:40",
+        "event": "林水木巡邏到二樓，發現吳金城倒在辦公桌旁。",
+        "actorIds": [
+          "guard"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "許志明說 20:30～21:30 一直在阿珠麵店吃麵喝酒、沒離開過，但側門打卡卡顯示他 20:52 進入貨運行、21:14 才離開，正好是命案發生的時間。",
+        "suspectId": "sales",
+        "clueIds": [
+          "c1"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "sales",
+      "name": "許志明",
+      "age": 41,
+      "occupation": "業務經理",
+      "relationToVictim": "跟著吳金城打拚十年的業務經理，負責接洽客戶與開提貨單",
+      "personality": "八面玲瓏、愛面子，習慣用笑臉帶過尷尬，心虛時話會變多。",
+      "speechStyle": "說話客氣圓滑，喜歡稱兄道弟；被逼問時會反覆強調「我跟老闆像兄弟一樣」。",
+      "publicStory": "我 20:30 離開公司，到港邊的阿珠麵店吃麵、喝了點酒，一直待到 21:30 左右，聽說出事才趕回來。老闆對我很好，我怎麼可能害他。",
+      "actualActions": [
+        "20:05 被老闆叫進辦公室，老闆拿出三張假提貨單，說明天一早就去報警。",
+        "20:30 到阿珠麵店點了麵和一瓶酒。",
+        "20:48 跟麵店老闆說要去打電話，冒雨走回貨運行。",
+        "20:52 從側門進入，不得不在打卡鐘打卡，否則警鈴會響。",
+        "21:00 求老闆放他一馬被拒，用磅秤的鐵砝碼重擊老闆頭部。",
+        "21:14 從側門打卡離開，把砝碼丟進港邊的排水溝。",
+        "21:20 回到麵店繼續喝酒。"
+      ],
+      "knows": [
+        "淑芬前幾天跟老闆吵過一架，好像是老闆聽說她跟順航貨運的人有來往。",
+        "家豪最近常跟老闆為了要不要換新貨車意見不合。"
+      ],
+      "lies": [
+        {
+          "claim": "我 20:30 到 21:30 一直在阿珠麵店吃麵喝酒，一步都沒離開過。",
+          "truth": "20:48 離開麵店，20:52 從側門回到貨運行，21:14 才離開，21:20 回到麵店。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "先說打卡鐘的時間不準，被追問後改口說只是回公司拿忘記的文件，在一樓拿了就走，沒有上二樓，也沒見到老闆。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "guard",
+      "name": "林水木",
+      "age": 63,
+      "occupation": "夜班警衛",
+      "relationToVictim": "在貨運行做了八年的夜班警衛",
+      "personality": "老實、守規矩，有點固執，對自己沒看好門很自責。",
+      "speechStyle": "說話慢、帶台語腔，常說「規矩就是規矩」。",
+      "publicStory": "我晚上都顧大門。20:30 起在警衛室看棒球轉播，21:40 照時間巡邏到二樓，就看到老闆倒在那裡。",
+      "actualActions": [
+        "20:30 在大門警衛室看棒球轉播。",
+        "21:40 巡邏到二樓，發現老闆倒在辦公桌旁。",
+        "21:45 照規矩把側門打卡架上的卡片全部收進警衛室。"
+      ],
+      "knows": [
+        "入夜以後大門鎖起來，要進出只能走側門，而且一定要在側門的打卡鐘打卡，不然警鈴會響。",
+        "側門在倉庫另一頭，從大門警衛室看不到。",
+        "出事後他照規矩把側門打卡架上的卡片都收進警衛室了。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "accountant",
+      "name": "蔡淑芬",
+      "age": 35,
+      "occupation": "會計",
+      "relationToVictim": "在貨運行做了六年的會計",
+      "personality": "精明、謹慎，凡事留後路，不太信任別人。",
+      "speechStyle": "說話簡短、條理分明，被問到私事會冷冷地說「這跟案子沒關係」。",
+      "publicStory": "我 20:00 準時下班，直接回家，一個人在家看電視，之後就沒出門了。",
+      "actualActions": [
+        "20:00 下班離開貨運行。",
+        "20:15 到明星茶室和順航貨運的經理見面，談跳槽的條件。",
+        "21:30 離開茶室，搭公車回家。"
+      ],
+      "knows": [
+        "老闆前幾天不知道從哪裡聽說她跟順航的人見面，兩人在辦公室吵了一架。",
+        "許經理最近出手變得很闊綽，還換了一支新的金錶。"
+      ],
+      "secret": {
+        "content": "她已經私下答應跳槽到對手公司順航貨運，案發時正在明星茶室和順航的經理談條件。她怕被老闆家人追討違約、也怕在業界名聲變差，所以謊稱下班後直接回家。",
+        "revealWhen": "偵探拿出老闆寫給她的那封信質問，或指出她根本不在家時"
+      },
+      "lies": [
+        {
+          "claim": "我 20:00 下班後直接回家，一個人在家看電視，沒有出門。",
+          "truth": "20:15～21:30 在明星茶室和順航貨運的經理見面。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "沉默一會兒，承認她那時在明星茶室和順航的經理談跳槽，茶室的人都看得到她，她根本沒回公司。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "son",
+      "name": "吳家豪",
+      "age": 26,
+      "occupation": "倉庫主任",
+      "relationToVictim": "死者的獨子，在貨運行管理倉庫",
+      "personality": "直率、衝動，對父親又敬又怕，現在既悲傷又憤怒。",
+      "speechStyle": "說話直接、情緒激動，常常打斷別人，說「我爸不會無緣無故被殺」。",
+      "publicStory": "我晚上一直在一樓倉庫清點明天要出的貨，沒上樓。20:55 左右聽到有人走鐵樓梯上二樓，我以為是我爸約的客人，就沒理會。",
+      "actualActions": [
+        "20:30 在一樓倉庫清點貨物。",
+        "20:55 聽到鐵樓梯有腳步聲往二樓去，以為是父親的客人。",
+        "21:40 聽到警衛大喊，跑上二樓。"
+      ],
+      "knows": [
+        "20:55 左右聽到有人走鐵樓梯上二樓，腳步很急，鞋子踩得很響，像是外面淋了雨進來。",
+        "爸爸這幾天都在查提貨單，說公司裡有內賊，還說「抓到就送警察」。",
+        "爸爸的抽屜裡收著幾張他圈起來的提貨單。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "側門打卡卡",
+      "description": "從側門打卡架收回來的出勤卡，卡上印著「業務經理 許志明」。當天下班打卡 20:30；下面還有兩格新打的時間：20:52（入）、21:14（出）。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "guard",
+        "condition": "偵探問到入夜後怎麼進出貨運行、側門的規定，或出事後他做了什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "辦公室現場",
+      "description": "吳金城倒在辦公桌旁，頭部有重擊傷口。桌上的貨物磅秤只剩秤盤，旁邊一組鐵砝碼少了最大的那顆。窗戶從內側鎖著，地板上有幾道已經乾掉的水漬。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "寫給蔡淑芬的信",
+      "description": "攤在辦公桌上、吳金城親筆寫的信：「淑芬：妳跟順航的人私下見面，我已經知道了。明天來我辦公室把話說清楚，否則妳就不用再來上班。」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "accountant"
+    },
+    {
+      "id": "c4",
+      "name": "圈起來的提貨單",
+      "description": "吳金城抽屜裡的三張提貨單，金額都被紅筆圈起來，旁邊寫著「單號重複、簽名不對，志明經手」。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "son",
+        "condition": "偵探問到老闆最近在煩惱什麼、公司的貨或帳出了什麼問題"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A small 1980s Taiwanese harbor freight company office on the second floor at night, heavy rain streaking the window, a cluttered wooden desk with stacks of shipping papers, a mechanical weighing scale with one iron weight missing from its set, a single fluorescent lamp, wet floor, moody blue and amber light",
+    "portraits": {
+      "sales": "A smooth-talking Taiwanese businessman in his early forties, slicked hair, open-collar shirt, shiny gold wristwatch, 1980s",
+      "guard": "An elderly Taiwanese night watchman in his sixties, weathered face, grey uniform jacket and cap, holding a flashlight, 1980s",
+      "accountant": "A sharp, composed Taiwanese woman in her mid-thirties, short permed hair, wire-rimmed glasses, white blouse, 1980s",
+      "son": "A tense young Taiwanese man in his mid-twenties, work jacket over a T-shirt, rolled sleeves, 1980s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：許志明；動機：吳金城發現並威脅揭發許志明偽造提貨單、重複單號及簽名不符，欲將其交給警察，讓許志明失去工作與信譽。；手法：許志明於20:52從側門打卡進入二樓，取走磅秤上最大的鐵砝碼作為重物，於約21:00左右以該砝碼重擊吳金城頭部致死，隨後於21:14打卡離開，將砝碼留在現場造成凶器失蹤。",
+        "reasoning": "許志明聲稱20:30至21:30一直在阿珠麵店，但側門打卡記錄顯示他20:52進、21:14出，與其說法矛盾；同時抽屜內被圈紅的提貨單指名『志明經手』，顯示其涉及詐欺；兒子吳家豪聽到20:55左右有人急促上樓的腳步，正吻合許志明的進入時間；磅秤缺少最大砝碼，符合許志明使用重物作為凶器的推測。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "accountant",
+        "confidence": 0.6
+      }
+    }
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "id": "hard-04",
+  "difficulty": "hard",
+  "theme": "2025 年台中的電競戰隊宿舍",
+  "publicInfo": {
+    "title": "斷線的那一局",
+    "setting": "2025 年冬天，台中一棟三層樓透天厝改成的電競戰隊宿舍，一樓是訓練室與會議室，二、三樓是教練與隊員的房間",
+    "victim": {
+      "name": "周子傑",
+      "age": 38,
+      "description": "職業戰隊「夜梟電競」的總教練，退役選手出身，帶隊拿過聯賽冠軍，以嚴格和潔癖般的紀律聞名。"
+    },
+    "discovery": "晚上 22:30，隊助林雨晴替周子傑送宵夜到二樓房間，發現他倒在電競椅旁。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "夜梟電競下週就要打季後賽。晚上 22:30，隊助林雨晴替總教練周子傑送宵夜到他二樓的房間，發現他倒在電競椅旁，頭部遭重擊，地上是一座沾血的冠軍獎盃，螢幕還停在遊戲的連線中斷畫面。宿舍前門的監視器顯示，晚上八點後沒有外人進出。當晚在宿舍的只有隊長許哲豪、經理鄭佩珊、選手陳冠廷、分析師黃柏翰與隊助林雨晴五人。教練的螢幕旁還開著下賽季的名單，地上掉著一副電競耳機。請審問五人，找出兇手、共犯，以及動機與手法。"
+  },
+  "truth": {
+    "culpritId": "captain",
+    "accompliceId": "manager",
+    "motive": "許哲豪與鄭佩珊上個月在三場比賽故意放水，並透過海外簽賭網站下注獲利。周子傑查到了匯款證據，當晚告訴他們明天一早就向聯盟紀律委員會檢舉，兩人將被終身禁賽並吃上官司。",
+    "method": "21:48 鄭佩珊在二樓走廊把風，許哲豪進入周子傑的房間；周子傑正在打排位，摘下耳機和他爭執。21:52 許哲豪用櫃子上的冠軍獎盃重擊周子傑頭部，遊戲因此斷線。21:55 他離開時，走廊上的掃地機器人撞到他的腳、拍下障礙物照片。22:12 鄭佩珊用手機 App 打開會議室的燈和電視，兩人坐進會議室，事後互相作證「21:30 起一直在會議室看比賽錄影」，鄭佩珊還謊稱 21:58 聽到教練在房裡語音罵人，把死亡時間往後推。",
+    "timeline": [
+      {
+        "time": "20:30",
+        "event": "陳冠廷到周子傑房間，為了下賽季不續約大吵一架，離開時把耳機忘在教練房裡。",
+        "actorIds": [
+          "player"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "周子傑把許哲豪與鄭佩珊叫進房間，說已查出他們打假賽、簽賭，明天一早就向聯盟檢舉。",
+        "actorIds": [
+          "captain",
+          "manager"
+        ]
+      },
+      {
+        "time": "21:28",
+        "event": "黃柏翰看完錄影離開會議室，用手機 App 關掉會議室的燈和電視。",
+        "actorIds": [
+          "analyst"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "黃柏翰和林雨晴在黃柏翰的房間約會。",
+        "actorIds": [
+          "analyst",
+          "assistant"
+        ]
+      },
+      {
+        "time": "21:35",
+        "event": "周子傑和黃柏翰雙排一場排位，林雨晴坐在黃柏翰旁邊看。",
+        "actorIds": [
+          "analyst",
+          "assistant"
+        ]
+      },
+      {
+        "time": "21:40",
+        "event": "陳冠廷從後門溜出宿舍，到附近的網咖見對手戰隊的經理。",
+        "actorIds": [
+          "player"
+        ]
+      },
+      {
+        "time": "21:48",
+        "event": "鄭佩珊在二樓走廊把風，許哲豪進入周子傑的房間，兩人爭執。",
+        "actorIds": [
+          "captain",
+          "manager"
+        ]
+      },
+      {
+        "time": "21:52",
+        "event": "許哲豪用冠軍獎盃重擊周子傑頭部，周子傑倒地身亡，遊戲斷線；黃柏翰在語音裡再也聽不到教練的聲音。",
+        "actorIds": [
+          "captain",
+          "analyst"
+        ]
+      },
+      {
+        "time": "21:55",
+        "event": "許哲豪離開房間，走廊上的掃地機器人撞到他的腳，拍下障礙物照片後翻倒。",
+        "actorIds": [
+          "captain"
+        ]
+      },
+      {
+        "time": "22:12",
+        "event": "鄭佩珊用手機 App 打開會議室的燈和電視，和許哲豪坐進會議室。",
+        "actorIds": [
+          "captain",
+          "manager"
+        ]
+      },
+      {
+        "time": "22:20",
+        "event": "陳冠廷從後門回到宿舍。",
+        "actorIds": [
+          "player"
+        ]
+      },
+      {
+        "time": "22:30",
+        "event": "林雨晴替周子傑送宵夜，發現他倒在電競椅旁。",
+        "actorIds": [
+          "assistant"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "鄭佩珊說 21:30～22:10 她和許哲豪一直在會議室看比賽錄影；但智慧家居的紀錄顯示，會議室的燈和電視 21:28 就被關掉，直到 22:12 才由她的帳號打開。",
+        "suspectId": "manager",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "許哲豪說他整晚都沒靠近教練的房間；但掃地機器人 21:55 在教練房門口拍到的障礙物照片裡，是一雙沾著深色污漬的紅白限量球鞋——隊上只有他有這雙鞋。",
+        "suspectId": "captain",
+        "clueIds": [
+          "c2"
+        ]
+      },
+      {
+        "id": "k3",
+        "description": "鄭佩珊說 21:58 還聽到教練在房裡開語音罵人；但教練的對戰紀錄顯示他 21:52 就斷線、再也沒有連回來，同隊的黃柏翰也說從 21:52 起語音就沒有聲音。",
+        "suspectId": "manager",
+        "clueIds": [
+          "c3"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "captain",
+      "name": "許哲豪",
+      "age": 26,
+      "occupation": "隊長",
+      "relationToVictim": "周子傑一手帶起來的隊長，戰隊的招牌選手",
+      "personality": "有魅力、好勝，習慣站在鏡頭前，私底下很在意錢和名聲。",
+      "speechStyle": "說話自信、帶點痞氣，常說「我是隊長，我比誰都想贏」；被逼問時會把話題引到陳冠廷身上。",
+      "publicStory": "21:30 到 22:10 我一直和佩珊姊在會議室看對手的比賽錄影，準備季後賽，整晚都沒靠近教練的房間。冠廷今晚才跟教練大吵一架，教練要跟他解約，你們應該先去問他。",
+      "actualActions": [
+        "21:00 被教練叫進房間，教練說查到他和經理打假賽、簽賭，明天要檢舉。",
+        "21:48 進入教練房間，教練摘下耳機和他爭執。",
+        "21:52 用櫃子上的冠軍獎盃重擊教練頭部。",
+        "21:55 離開房間時被走廊上的掃地機器人撞到腳。",
+        "22:12 和鄭佩珊坐進會議室。"
+      ],
+      "knows": [
+        "冠廷 20:30 跟教練為了續約大吵，吵到整層樓都聽得到。",
+        "柏翰和雨晴好像走得很近。"
+      ],
+      "lies": [
+        {
+          "claim": "21:30 到 22:10 我一直和佩珊姊在會議室看比賽錄影。",
+          "truth": "那段時間會議室燈和電視都關著；他在教練房間。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "聳聳肩說他們在會議室用平板看錄影，不需要開燈開電視，但說不出看了哪幾場。"
+        },
+        {
+          "claim": "我整晚都沒靠近教練的房間。",
+          "truth": "21:48～21:55 他在教練房間裡。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "臉色一變，改口說 21:55 他只是經過走廊要去廁所，教練房門關著，他沒有進去，接著又說冠廷才是跟教練吵架的人。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "manager",
+      "name": "鄭佩珊",
+      "age": 33,
+      "occupation": "戰隊經理",
+      "relationToVictim": "負責戰隊營運與合約的經理，和周子傑共事四年",
+      "personality": "精明幹練、口才好，凡事算計，表面上對誰都很客氣。",
+      "speechStyle": "說話客套圓滑，喜歡用「我們戰隊」開頭，被追問細節時會不停看手機。",
+      "publicStory": "21:30 到 22:10 我和哲豪一直在會議室看比賽錄影。21:58 左右我去倒水經過樓梯口，還聽到教練在房裡開語音罵人，聲音很大，那時候他明明還好好的。",
+      "actualActions": [
+        "21:00 被教練叫進房間，教練說查到她和許哲豪打假賽、簽賭。",
+        "21:48 在二樓走廊把風。",
+        "22:12 用手機 App 打開會議室的燈和電視，和許哲豪坐進會議室。"
+      ],
+      "knows": [
+        "宿舍的燈和電視都能用手機 App 控制，雨晴是 App 的管理員。",
+        "冠廷最近好像在跟別的戰隊接觸。"
+      ],
+      "lies": [
+        {
+          "claim": "21:30 到 22:10 我和哲豪一直在會議室看比賽錄影。",
+          "truth": "會議室的燈和電視 21:28 到 22:12 都關著；她在二樓走廊把風。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "推說她記錯時間，他們是 22:10 左右才進會議室，之前各自在房間休息，但說不出各自在哪裡。"
+        },
+        {
+          "claim": "21:58 左右我還聽到教練在房裡開語音罵人。",
+          "truth": "教練 21:52 就已經被殺，遊戲斷線、語音也沒了聲音。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "說可能是聽到別人房間的聲音，接著開始不停看手機，拒絕再回答時間相關的問題。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": true
+    },
+    {
+      "id": "player",
+      "name": "陳冠廷",
+      "age": 22,
+      "occupation": "職業選手",
+      "relationToVictim": "加入戰隊兩年的選手，遊戲 ID 是 KT22",
+      "personality": "天分高、脾氣衝，覺得自己被教練打壓，嘴硬但心思單純。",
+      "speechStyle": "說話衝、愛嗆人，常說「又不是我的問題」。",
+      "publicStory": "我今晚一直在自己房間打排位，沒出門，也沒去教練房間。我跟教練沒什麼過節，就是一般的教練跟選手。",
+      "actualActions": [
+        "20:30 到教練房間，為了下賽季不續約大吵，離開時把耳機忘在教練房裡。",
+        "21:40 從後門溜出宿舍，到附近網咖見對手戰隊的經理。",
+        "22:20 從後門回到宿舍。"
+      ],
+      "knows": [
+        "20:30 他離開教練房間時，教練正在看一份資料，嘴裡唸著「哲豪」「佩珊」的名字。",
+        "後門沒有監視器，他常從後門溜出去。"
+      ],
+      "secret": {
+        "content": "他被教練列入下賽季不續約名單後，私下和對手戰隊接觸。當晚 21:40 他從後門溜到附近網咖，和對手戰隊的經理簽了意向書，22:20 才回來。這違反了現在的合約，他怕被戰隊求償、在圈內名聲變差，所以說整晚都在房間打排位。",
+        "revealWhen": "偵探拿出對手戰隊經理的 LINE，或指出他的耳機出現在教練房、他不在房間時"
+      },
+      "lies": [
+        {
+          "claim": "我今晚一直在自己房間打排位，沒出門，也沒去教練房間。",
+          "truth": "20:30 他去過教練房間吵架；21:40～22:20 他溜去網咖見對手戰隊經理。",
+          "breaksOnClueIds": [
+            "c5",
+            "c6"
+          ],
+          "reactionWhenBroken": "撇撇嘴承認 20:30 去找教練吵續約、耳機忘在那裡；之後 21:40 從後門去網咖見對手戰隊經理，網咖店員和監視器可以作證。"
+        },
+        {
+          "claim": "我跟教練沒什麼過節，就是一般的教練跟選手。",
+          "truth": "教練決定下賽季不和他續約，兩人 20:30 才大吵一架。",
+          "breaksOnClueIds": [
+            "c4",
+            "c5"
+          ],
+          "reactionWhenBroken": "不耐煩地承認被列入解約名單、跟教練吵架，但說「我要走就走，犯不著殺人」。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "analyst",
+      "name": "黃柏翰",
+      "age": 24,
+      "occupation": "數據分析師",
+      "relationToVictim": "戰隊的分析師，負責整理數據與比賽錄影",
+      "personality": "內向、理性，對數字很敏感，不擅長說謊。",
+      "speechStyle": "說話小聲、用詞精確，喜歡用數據回答問題，緊張時會推眼鏡。",
+      "publicStory": "21:28 我看完錄影就回房間，一個人跟教練雙排打排位，21:52 教練突然斷線，我以為他網路掛了。",
+      "actualActions": [
+        "21:28 看完錄影離開會議室，用 App 關掉會議室的燈和電視。",
+        "21:30 回到房間，和林雨晴約會。",
+        "21:35 和教練雙排一場排位，林雨晴坐在旁邊看。",
+        "21:52 教練突然斷線，語音也沒聲音了。",
+        "21:55 聽到走廊傳來掃地機器人撞到東西的聲音，手機跳出障礙物通知。"
+      ],
+      "knows": [
+        "21:52 教練在遊戲裡突然斷線，語音頻道也完全沒聲音，之後一直沒連回來，對戰紀錄裡查得到。",
+        "宿舍的掃地機器人是他設定的，App 在他手機上；機器人遇到障礙物會自動拍照。21:55 手機跳出一則「二樓走廊偵測到障礙物」的通知，他當時沒點開。",
+        "21:28 他離開會議室時，用 App 把燈和電視都關了。"
+      ],
+      "secret": {
+        "content": "他和隊助林雨晴正在交往，但戰隊規定工作人員之間不能談戀愛。當晚 21:30 起林雨晴一直待在他房間，看他和教練雙排。他怕兩人都被開除，所以說自己一個人在房間。",
+        "revealWhen": "偵探問到當晚還有誰和他在一起，或拿雨晴的說法和他對質時"
+      },
+      "lies": [
+        {
+          "claim": "我那時候一個人在房間跟教練雙排。",
+          "truth": "林雨晴一直和他待在房間裡，兩人正在交往。",
+          "breaksOnClueIds": [],
+          "reactionWhenBroken": "紅著臉推眼鏡，承認雨晴整晚都在他房間，兩人在交往，拜託偵探不要告訴戰隊。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "assistant",
+      "name": "林雨晴",
+      "age": 25,
+      "occupation": "隊助",
+      "relationToVictim": "負責戰隊生活起居與行政的隊助，也管理宿舍的智慧家居 App",
+      "personality": "開朗、細心，很照顧隊員，發現屍體後非常自責。",
+      "speechStyle": "說話溫柔、有點急，常說「我記得是這樣……」。",
+      "publicStory": "晚上我一直在自己房間剪戰隊的精華影片，22:30 送宵夜給教練，就看到他倒在地上。",
+      "actualActions": [
+        "下午幫教練整理一份要寄給聯盟的文件。",
+        "21:30 到黃柏翰的房間約會。",
+        "21:35 坐在黃柏翰旁邊看他和教練雙排。",
+        "22:30 替教練送宵夜，發現他倒在電競椅旁。"
+      ],
+      "knows": [
+        "她是宿舍智慧家居 App 的管理員，每一盞燈、每一台電視什麼時候開關、用誰的帳號操作，App 裡都查得到。",
+        "下午教練要她幫忙整理一份寄給聯盟紀律委員會的檢舉信和匯款截圖，教練說「明天一早就寄」。",
+        "前幾天看到冠廷手機跳出對手戰隊經理的 LINE。",
+        "22:30 她上樓時，走廊的掃地機器人翻倒在教練房門口。"
+      ],
+      "secret": {
+        "content": "她和分析師黃柏翰正在交往，違反戰隊規定。當晚 21:30 起她一直在黃柏翰的房間。她怕兩人都被開除，所以說整晚都在自己房間剪片。",
+        "revealWhen": "偵探問到她當晚有沒有和別人在一起，或拿柏翰的說法和她對質時"
+      },
+      "lies": [
+        {
+          "claim": "晚上我一直在自己房間剪精華影片。",
+          "truth": "21:30 起她在黃柏翰的房間，兩人正在交往。",
+          "breaksOnClueIds": [],
+          "reactionWhenBroken": "低下頭承認和柏翰在交往，當晚一直在他房間看他和教練雙排，21:52 教練斷線時她也在場。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "智慧家居的操作紀錄",
+      "description": "宿舍智慧家居 App 的紀錄：「21:28 會議室電燈、電視 關閉（操作者：黃柏翰）」「22:12 會議室電燈、電視 開啟（操作者：鄭佩珊）」。中間沒有任何操作。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "assistant",
+        "condition": "偵探問到宿舍的燈和電視怎麼控制、App 有沒有紀錄，或會議室當晚的情況"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "掃地機器人的障礙物照片",
+      "description": "掃地機器人 App 裡 21:55 的障礙物照片，地點是二樓教練房門口：照片裡是一雙紅白配色的限量籃球鞋，鞋頭沾著深色污漬。這雙鞋是許哲豪代言的聯名款，隊上只有他有。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "analyst",
+        "condition": "偵探問到掃地機器人、他手機收到什麼通知，或走廊上發生過什麼事"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "教練的對戰紀錄",
+      "description": "周子傑當晚的排位對戰紀錄：21:35 與黃柏翰雙排開局，21:52 周子傑斷線，之後再也沒有重新連線，系統判定掛機。語音頻道紀錄顯示，周子傑的麥克風 21:52 後就沒有任何聲音。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "analyst",
+        "condition": "偵探問到他和教練當晚的排位、教練斷線的時間，或語音裡聽到什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c4",
+      "name": "下賽季名單",
+      "description": "教練螢幕旁開著的下賽季名單，陳冠廷的名字被標紅，備註：「不續約——態度問題，屢勸不聽。」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "player"
+    },
+    {
+      "id": "c5",
+      "name": "教練房裡的耳機",
+      "description": "教練房間地上的一副電競耳機，耳罩外殼刻著「KT22」——陳冠廷的遊戲 ID。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "player"
+    },
+    {
+      "id": "c6",
+      "name": "對手戰隊經理的 LINE",
+      "description": "陳冠廷手機裡對手戰隊經理傳來的訊息：「今晚十點前到網咖，意向書帶來。記得別讓你們教練知道。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "assistant",
+        "condition": "偵探問到冠廷最近的狀況，或他有沒有跟其他戰隊接觸"
+      },
+      "isRedHerring": true,
+      "pointsToSuspectId": "player"
+    },
+    {
+      "id": "c7",
+      "name": "寄給聯盟的檢舉信",
+      "description": "教練筆電裡的檢舉信草稿：「許哲豪、鄭佩珊於上月三場聯賽故意放水，並透過海外簽賭網站下注獲利，附匯款截圖三張。預定明早寄送聯盟紀律委員會。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "assistant",
+        "condition": "偵探問到教練最近在忙什麼、他下午交代她做什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c8",
+      "name": "教練房間現場",
+      "description": "周子傑倒在電競椅旁，頭部重傷，地上是一座沾血的冠軍獎盃，原本放在櫃子上。電腦螢幕停在遊戲的「連線中斷」畫面，耳機掛在椅背上。房門外的走廊上，掃地機器人翻倒在門邊。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "An esports team house bedroom in Taiwan at night in 2025, a gaming chair beside a desk with multiple monitors showing a frozen disconnected game screen, RGB keyboard glow, a bloodied golden championship trophy on the floor, a gaming headset on the carpet, a robot vacuum tipped over at the doorway, moody purple and cyan neon light",
+    "portraits": {
+      "captain": "A charismatic Taiwanese esports team captain in his mid-twenties, styled dyed hair, team jersey, limited-edition red and white sneakers, confident smirk, 2020s",
+      "manager": "A polished Taiwanese esports team manager in her early thirties, sleek straight hair, blazer over a team T-shirt, smartphone in hand, 2020s",
+      "player": "A brash young Taiwanese pro gamer around twenty-two, messy hair, oversized team hoodie, defiant expression, 2020s",
+      "analyst": "A shy Taiwanese data analyst in his mid-twenties, round glasses, plain hoodie, laptop under his arm, 2020s",
+      "assistant": "A warm, attentive Taiwanese team assistant in her mid-twenties, shoulder-length hair with a clip, cardigan, staff lanyard, 2020s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：許哲豪；共犯：鄭佩珊；動機：教練即將揭發許哲豪與鄭佩珊的故意放水與賭博行為，若檢舉信寄出，兩人將失去職位與利益。；手法：許哲豪於21:52教練斷線後趁其不備進入教練房，利用冠軍獎盃或其他重物擊打頭部致死，並把陳冠廷的耳機留在椅背上作為誤導，腳踏掃地機器人使其翻倒於門口。鄭佩珊事後於22:12遠端開啟會議室燈電視，製造教練仍在場的假象，掩蓋兇殺時間。",
+        "reasoning": "1. 智慧家居紀錄顯示21:28燈電視關閉者是黃柏翰，22:12開啟者是鄭佩珊，與她聲稱21:58聽到教練罵人、仍在會議室不符。2. 掃地機器人21:55的障礙物照片顯示許哲豪的限量鞋在教練房門口，證明他在斷線後仍出現在現場，與他說自己整晚未靠近教練房相矛盾。3. 教練斷線後語音頻道無聲，鄭佩珊卻說聽到教練罵人，顯示她在偽造時間線。4. 耳機上刻有陳冠廷ID，卻在教練死亡現場，似是被故意留下的誤導痕跡。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "player",
+        "confidence": 0.7
+      }
+    }
+  }
+}

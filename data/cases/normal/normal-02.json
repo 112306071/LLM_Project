@@ -1,0 +1,380 @@
+{
+  "id": "normal-02",
+  "difficulty": "normal",
+  "theme": "1996 年台北的小劇場排練場",
+  "publicInfo": {
+    "title": "第三幕的空位",
+    "setting": "1996 年春天，台北萬華一間舊倉庫改建的小劇場，舞台後方有道具間與導演休息室",
+    "victim": {
+      "name": "魏正國",
+      "age": 52,
+      "description": "「渡口劇團」團長兼導演，作風強勢、眼裡容不下沙子，劇團新戲下週就要首演。"
+    },
+    "discovery": "晚上 21:05，舞台監督黃志豪到後台休息室請導演回來看整排，發現魏正國倒在桌旁。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "渡口劇團的新戲下週首演，當晚 19:00 起在劇場進行最後幾次排練。導演魏正國 20:35 離開觀眾席回到後台休息室。晚上 21:05，舞台監督黃志豪到休息室請導演回來看整排，發現他倒在桌旁，頭部遭重擊，身旁掉著一座道具用的鑄鐵燭台。劇場大門當晚鎖著，留在劇場裡的只有演員劉志剛、女主角蘇曉雯、舞台監督黃志豪與行政陳美君四人。導演桌上攤著一份電視台的合約影本。請審問四人，找出兇手與動機。"
+  },
+  "truth": {
+    "culpritId": "actor",
+    "motive": "劉志剛成名的得獎劇本，其實是抄襲已故好友的手稿。魏正國找到了那份手稿，當晚告訴劉志剛，明天就要交給報社記者揭發。",
+    "method": "20:40 第三幕第二場輪到劉志剛上場時，他沒有出現，而是從後台走廊溜進導演休息室，20:45 用道具間拿來的鑄鐵燭台重擊魏正國頭部，20:52 回到側台，謊稱剛剛肚子痛去廁所。事後他宣稱自己整場都在台上，並說看到蘇曉雯進過導演休息室，把嫌疑推給她。",
+    "timeline": [
+      {
+        "time": "19:00",
+        "event": "排練開始，四人都在劇場裡。",
+        "actorIds": [
+          "actor",
+          "actress",
+          "stage_manager",
+          "admin"
+        ]
+      },
+      {
+        "time": "19:50",
+        "event": "魏正國把劉志剛叫進休息室，拿出已故好友的手稿，說明天要交給報社記者。",
+        "actorIds": [
+          "actor"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "第三幕開始排練，劉志剛與蘇曉雯在台上。",
+        "actorIds": [
+          "actor",
+          "actress"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "黃志豪在側台拿著排練紀錄本控場。",
+        "actorIds": [
+          "stage_manager"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "陳美君在控制室替排練錄音。",
+        "actorIds": [
+          "admin"
+        ]
+      },
+      {
+        "time": "20:35",
+        "event": "魏正國離開觀眾席，回到後台休息室。",
+        "actorIds": []
+      },
+      {
+        "time": "20:38",
+        "event": "劉志剛說要去側台拿道具，從道具間拿了一座鑄鐵燭台。",
+        "actorIds": [
+          "actor"
+        ]
+      },
+      {
+        "time": "20:40",
+        "event": "第三幕第二場輪到劉志剛上場，他沒有出現；黃志豪跳過這場，讓蘇曉雯先排第三場的獨白，並在紀錄本上註記。",
+        "actorIds": [
+          "stage_manager",
+          "actress"
+        ]
+      },
+      {
+        "time": "20:40",
+        "event": "劉志剛從後台走廊溜進導演休息室，要魏正國交出手稿。",
+        "actorIds": [
+          "actor"
+        ]
+      },
+      {
+        "time": "20:45",
+        "event": "魏正國拒絕，劉志剛用鑄鐵燭台重擊他的頭部，魏正國倒地身亡。",
+        "actorIds": [
+          "actor"
+        ]
+      },
+      {
+        "time": "20:50",
+        "event": "蘇曉雯的獨白排練結束。",
+        "actorIds": [
+          "actress"
+        ]
+      },
+      {
+        "time": "20:52",
+        "event": "劉志剛回到側台，跟黃志豪說剛剛肚子痛去了廁所。",
+        "actorIds": [
+          "actor",
+          "stage_manager"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "陳美君離開控制室，到後台走廊的公用電話打給醫院問兒子的病況。",
+        "actorIds": [
+          "admin"
+        ]
+      },
+      {
+        "time": "21:05",
+        "event": "黃志豪到休息室請導演回來看整排，發現魏正國倒在桌旁。",
+        "actorIds": [
+          "stage_manager"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "劉志剛說第三幕排練時他一直在台上、沒下過台；但舞台監督的排練紀錄寫著 20:40 他沒有上場、第二場被跳過，20:52 他才回到側台。",
+        "suspectId": "actor",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "劉志剛說 20:45 左右看到蘇曉雯走進導演休息室；但排練錄音帶顯示 20:40～20:50 蘇曉雯一直在台上排獨白，根本不可能離開舞台。",
+        "suspectId": "actor",
+        "clueIds": [
+          "c2"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "actor",
+      "name": "劉志剛",
+      "age": 44,
+      "occupation": "演員兼編劇",
+      "relationToVictim": "劇團創團元老，以一部得獎劇本成名，和魏正國合作十五年",
+      "personality": "自負、愛面子，善於表演情緒，在人前總是很鎮定。",
+      "speechStyle": "說話抑揚頓挫像在念台詞，喜歡引用劇本裡的句子；被逼問時會反過來質疑別人「你們怎麼不去問曉雯」。",
+      "publicStory": "第三幕我一直在台上排戲，沒下過台，排完就在側台等整排。20:45 左右，我從台上往側幕看，看到曉雯走進導演的休息室，那之後的事我就不知道了。",
+      "actualActions": [
+        "19:50 被導演叫進休息室，導演拿出已故好友的手稿，說明天要交給記者。",
+        "20:30 上台排第三幕。",
+        "20:38 藉口拿道具，從道具間拿了一座鑄鐵燭台。",
+        "20:40 沒有上場，從後台走廊溜進導演休息室。",
+        "20:45 導演不肯交出手稿，他用燭台重擊導演頭部。",
+        "20:52 回到側台，跟舞台監督說剛剛肚子痛去廁所。"
+      ],
+      "knows": [
+        "曉雯偷偷跟電視台簽約的事，導演前幾天才知道，兩人吵過一架。",
+        "美君管劇團的零用金，最近好像常常手頭很緊。"
+      ],
+      "lies": [
+        {
+          "claim": "第三幕排練時我一直在台上，一次都沒下過台。",
+          "truth": "20:40 第二場沒有上場，20:52 才回到側台，中間在導演休息室。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "愣了一下，改口說他是肚子痛去廁所，只離開幾分鐘，而且廁所在另一頭，根本沒經過休息室。"
+        },
+        {
+          "claim": "20:45 左右，我看到曉雯走進導演的休息室。",
+          "truth": "那段時間蘇曉雯一直在台上排獨白；他是為了轉移嫌疑才這樣說。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "說自己可能看錯時間，也可能是燈光太暗看錯人，開始不耐煩地要求偵探去查別人。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "actress",
+      "name": "蘇曉雯",
+      "age": 27,
+      "occupation": "女主角",
+      "relationToVictim": "魏正國一手栽培的女演員，在劇團五年",
+      "personality": "敏感、好強，對表演非常投入，最近心事重重。",
+      "speechStyle": "說話輕柔但字字清楚，情緒激動時會突然停住深呼吸。",
+      "publicStory": "我整晚都在排練，第三幕我一直在台上。我跟導演沒有任何不愉快，首演後我也會一直留在劇團。",
+      "actualActions": [
+        "19:00 開始排練。",
+        "20:30 上台排第三幕。",
+        "20:40 劉志剛沒上場，舞台監督讓她先排第三場的獨白。",
+        "20:50 獨白排完，在側台休息。",
+        "21:05 聽到舞台監督大叫，跑去休息室。"
+      ],
+      "knows": [
+        "20:40 劉志剛該上場卻沒出現，舞台監督臨時讓她先排獨白，她在台上排到 20:50。",
+        "導演下午說他找到「一份會讓劇團某個人身敗名裂的東西」，還給她看過一份泛黃的手稿，說那才是劇團最有名那齣戲的原作。"
+      ],
+      "secret": {
+        "content": "她已經偷偷和電視台簽約，首演結束就要離開劇團。導演前幾天發現後和她大吵，她怕消息傳出去影響首演與自己的名聲，所以堅稱會留在劇團、和導演沒有不愉快。",
+        "revealWhen": "偵探拿出導演桌上的電視台合約影本質問時"
+      },
+      "lies": [
+        {
+          "claim": "我跟導演沒有任何不愉快，首演後我也會一直留在劇團。",
+          "truth": "她已經和電視台簽約，首演後就要離開，前幾天才和導演大吵。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "眼眶泛紅，承認和電視台簽了約，也和導演吵過，但強調那天晚上第三幕她一直在台上，舞台監督和整個控制室都看得到她。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "stage_manager",
+      "name": "黃志豪",
+      "age": 35,
+      "occupation": "舞台監督",
+      "relationToVictim": "跟著魏正國做戲八年的舞台監督",
+      "personality": "一絲不苟、守時，對排練流程有強迫症般的堅持。",
+      "speechStyle": "說話精簡、習慣報時間，例如「八點四十，第三幕第二場」。",
+      "publicStory": "我整晚都在側台控場。20:40 第二場劉志剛沒上場，我就先跳過，讓曉雯排獨白；他 20:52 才回來，說是肚子痛。21:05 我去休息室請導演，就看到他倒在地上。",
+      "actualActions": [
+        "20:30 在側台控場，用排練紀錄本記下每一場的狀況。",
+        "20:40 劉志剛沒上場，跳過第二場，讓蘇曉雯先排獨白，並寫進紀錄本。",
+        "20:52 劉志剛回到側台，說剛剛肚子痛去廁所。",
+        "21:05 到休息室請導演，發現導演倒在桌旁。"
+      ],
+      "knows": [
+        "他每次排練都會把每一場的開始時間、誰缺席寫進排練紀錄本。",
+        "20:40 劉志剛沒上場，20:52 才回到側台。",
+        "劇團的零用金是美君在管，最近帳好像對不太起來。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "admin",
+      "name": "陳美君",
+      "age": 40,
+      "occupation": "劇團行政",
+      "relationToVictim": "劇團的行政兼會計，和魏正國是大學同學",
+      "personality": "溫和、務實，總是替大家打點一切，最近為家裡的事憔悴不少。",
+      "speechStyle": "說話溫吞、客氣，習慣先道歉再回答。",
+      "publicStory": "我整晚都在控制室替排練錄音，21:00 去後台走廊打了通電話，沒進休息室。零用金的帳我每天都對過，沒有問題。",
+      "actualActions": [
+        "20:30 在控制室替排練錄音。",
+        "21:00 離開控制室，到後台走廊的公用電話打給醫院問兒子的病況。",
+        "21:05 聽到舞台監督大叫，跑去休息室。"
+      ],
+      "knows": [
+        "她每次排練都會從頭到尾錄音，讓導演回家聽，今晚的錄音帶還在控制室的錄音機裡。",
+        "21:00 她在後台走廊打電話時，休息室的門關著，裡面很安靜。",
+        "導演上個月說要整頓劇團，「有些人做過的事該見光了」。"
+      ],
+      "secret": {
+        "content": "她兒子住院開刀，她從劇團的零用金挪了八千元付醫藥費，打算下個月領薪水後補回去。她怕被當成小偷，所以堅稱零用金的帳都沒有問題。",
+        "revealWhen": "偵探拿出零用金帳簿質問時"
+      },
+      "lies": [
+        {
+          "claim": "零用金的帳我每天都對過，沒有任何問題。",
+          "truth": "她挪用了八千元替兒子付醫藥費，帳上有缺口。",
+          "breaksOnClueIds": [
+            "c4"
+          ],
+          "reactionWhenBroken": "哭著道歉，承認挪用八千元付兒子的醫藥費，打算下個月補回去，說她絕對不會為了這點錢傷害導演。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "舞台監督的排練紀錄",
+      "description": "黃志豪的排練紀錄本：「20:30 第三幕開始。20:40 第二場劉志剛未進場，跳過，先排第三場曉雯獨白。20:50 獨白結束。20:52 劉回側台（稱腹痛）。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "stage_manager",
+        "condition": "偵探問到第三幕排練的經過、有沒有人缺席，或他平常怎麼記錄排練"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "排練錄音帶",
+      "description": "控制室錄音機裡的卡帶。20:40 起錄到舞台監督喊「第二場跳過，曉雯先來獨白」，接著是蘇曉雯長達十分鐘、沒有中斷的獨白，背景還聽得到舞台監督偶爾提詞。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "admin",
+        "condition": "偵探問到她在控制室做什麼、排練有沒有錄音"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "電視台合約影本",
+      "description": "攤在導演桌上的合約影本，甲方是一家電視台，乙方簽名是蘇曉雯，合約自首演隔月生效。影本空白處有導演用紅筆寫的「忘恩負義」。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "actress"
+    },
+    {
+      "id": "c4",
+      "name": "零用金帳簿",
+      "description": "劇團的零用金帳簿，最近一個月的結餘比現金盒裡的錢多出八千元，那幾頁的字跡有塗改過的痕跡。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "stage_manager",
+        "condition": "偵探問到劇團的經費、最近有沒有人為錢煩惱"
+      },
+      "isRedHerring": true,
+      "pointsToSuspectId": "admin"
+    },
+    {
+      "id": "c5",
+      "name": "導演休息室現場",
+      "description": "魏正國倒在桌旁，頭部重傷，地上掉著一座沾血的鑄鐵燭台，是道具間裡第三幕要用的道具。桌上的抽屜被拉開翻過，裡面的文件散了一地。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c6",
+      "name": "泛黃的手稿",
+      "description": "藏在導演公事包夾層裡的一疊泛黃手稿，署名是劇團已故的創團編劇，內容和劉志剛十年前的得獎劇本幾乎一模一樣，完成日期卻早了兩年。夾著一張導演的便條：「明天交給報社的林記者。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "actress",
+        "condition": "偵探問到導演最近在忙什麼、他有沒有提過要揭發什麼事"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A 1990s Taipei black box theater backstage dressing room at night, a cluttered director's desk with scattered scripts, a cast iron prop candlestick on the floor, a bare bulb vanity mirror, costume racks, an open drawer with spilled papers, dim warm light leaking from the stage wings",
+    "portraits": {
+      "actor": "A charismatic Taiwanese stage actor in his mid-forties, theatrical expression, swept-back hair, black turtleneck, 1990s",
+      "actress": "A graceful young Taiwanese actress in her late twenties, long straight hair, simple rehearsal clothes, expressive eyes, 1990s",
+      "stage_manager": "A meticulous Taiwanese man in his mid-thirties, headset around his neck, black T-shirt, clipboard in hand, 1990s",
+      "admin": "A tired but gentle Taiwanese woman around forty, short hair, cardigan over a blouse, 1990s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：劉志剛；動機：魏正國發現劉志剛的舊手稿與他十年前的得獎劇本幾乎相同，打算在首演前公開，將劉的名聲毀於一旦；同時劇團財務出現異常，劉擔心被牽連。為保住自己的創作聲譽與財務安全，劉決定先下手為強。；手法：利用第三幕道具間的鑄鐵燭台作為重擊武器，於20:52左右離開側台後潛入導演休息室，用燭台重擊導演頭部致死，事後把抽屜拉開散文件以製造混亂。",
+        "reasoning": "劉志剛聲稱自己整個第三幕都在台上，從未下過台，但排練紀錄與錄音帶顯示他在20:40至20:52缺席，與他的說法矛盾；他還說看到蘇曉雯進入休息室，然而錄音與蘇的證詞顯示她整段時間都在台上獨白，根本未進休息室。這兩處明顯的偽證揭示劉在掩飾自己的行蹤，且只有他有機會取得鑄鐵燭台並在21:05前完成行兇。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "actress",
+        "confidence": 0.6
+      }
+    }
+  }
+}

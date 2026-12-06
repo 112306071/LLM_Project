@@ -1,0 +1,379 @@
+{
+  "id": "normal-04",
+  "difficulty": "normal",
+  "theme": "2025 年苗栗山區的豪華露營區",
+  "publicInfo": {
+    "title": "溪邊的最後一頂帳篷",
+    "setting": "2025 年秋天，苗栗山區的「雲溪營地」豪華露營區，營地沿著溪谷分成上下兩區，入口有車牌辨識的柵欄",
+    "victim": {
+      "name": "鄭宇凡",
+      "age": 42,
+      "description": "AI 新創公司「宇擎智能」的執行長，公司剛完成新一輪募資，這次包下營地帶核心成員來辦員工旅遊。"
+    },
+    "discovery": "晚上 23:00，特助林佳穎把隔天的簡報送到溪邊帳篷，發現鄭宇凡倒在帳篷外的木棧板上。",
+    "causeOfDeath": "頭部遭重擊致死。",
+    "briefing": "宇擎智能的執行長鄭宇凡包下雲溪營地辦員工旅遊。晚上 23:00，特助林佳穎把隔天的簡報送到溪邊的帳篷，發現鄭宇凡倒在帳篷外的木棧板上，頭部遭重擊，旁邊草叢裡掉著一把沾血的鑄鐵營釘槌。營地只有一條聯外道路，當晚除了以下四人沒有其他客人：共同創辦人謝承翰、鄭宇凡的妻子王思妤、特助林佳穎，以及營主羅建興。鄭宇凡的帳篷垃圾桶裡有一疊撕碎的文件。請審問四人，找出兇手與他的動機。"
+  },
+  "truth": {
+    "culpritId": "cofounder",
+    "motive": "謝承翰私下把公司 AI 模型的原始碼賣給競爭對手。鄭宇凡查出交易證據，當晚告訴他下週董事會就要撤換他，並對他提告。",
+    "method": "謝承翰 21:30 說要回帳篷睡覺，22:00 溜出帳篷，沿溪邊步道走到鄭宇凡的帳篷，求他不要在董事會揭發；22:05 談判破裂，他抓起帳篷外的鑄鐵營釘槌重擊鄭宇凡頭部，22:20 回到自己帳篷。事後他拿手錶的睡眠紀錄當不在場證明，還謊稱看到王思妤往溪邊帳篷走，把嫌疑推給她。",
+    "timeline": [
+      {
+        "time": "19:00",
+        "event": "四人在營地烤肉吃晚餐。",
+        "actorIds": [
+          "cofounder",
+          "wife",
+          "assistant",
+          "host"
+        ]
+      },
+      {
+        "time": "20:00",
+        "event": "鄭宇凡把謝承翰叫到溪邊，說查到他把原始碼賣給對手，下週董事會就要撤換他並提告。",
+        "actorIds": [
+          "cofounder"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "王思妤在帳篷裡和鄭宇凡為了離婚的事爭吵，鄭宇凡把離婚協議書撕了。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "鄭宇凡一個人在溪邊的帳篷用筆電工作。",
+        "actorIds": []
+      },
+      {
+        "time": "21:30",
+        "event": "謝承翰說累了，回自己的帳篷睡覺。",
+        "actorIds": [
+          "cofounder"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "林佳穎在交誼帳篷整理隔天要給投資人的簡報。",
+        "actorIds": [
+          "assistant"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "羅建興在營地辦公室看監視畫面、記帳。",
+        "actorIds": [
+          "host"
+        ]
+      },
+      {
+        "time": "21:58",
+        "event": "王思妤開車離開營地，柵欄的車牌辨識留下出場紀錄。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "22:00",
+        "event": "謝承翰溜出帳篷，沿溪邊步道走到鄭宇凡的帳篷。",
+        "actorIds": [
+          "cofounder"
+        ]
+      },
+      {
+        "time": "22:05",
+        "event": "談判破裂，謝承翰用帳篷外的鑄鐵營釘槌重擊鄭宇凡頭部，鄭宇凡倒地身亡。",
+        "actorIds": [
+          "cofounder"
+        ]
+      },
+      {
+        "time": "22:10",
+        "event": "王思妤在山下便利商店的停車場，和離婚律師視訊。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "22:20",
+        "event": "謝承翰回到自己的帳篷。",
+        "actorIds": [
+          "cofounder"
+        ]
+      },
+      {
+        "time": "22:34",
+        "event": "王思妤開車回到營地。",
+        "actorIds": [
+          "wife"
+        ]
+      },
+      {
+        "time": "23:00",
+        "event": "林佳穎把簡報送到溪邊帳篷，發現鄭宇凡倒在帳篷外。",
+        "actorIds": [
+          "assistant"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "謝承翰說 21:30 回帳篷後一覺睡到天亮，還拿手錶的睡眠紀錄當證明；但公司健康平台上他手錶的逐分鐘紀錄顯示，22:00～22:20 他的心率在 118～152 之間、走了 1,920 步。",
+        "suspectId": "cofounder",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "謝承翰說 22:10 起床上廁所時，看到王思妤往溪邊的帳篷走；但營地柵欄的車牌紀錄顯示，王思妤的車 21:58 就開出營地，22:34 才回來。",
+        "suspectId": "cofounder",
+        "clueIds": [
+          "c2"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "cofounder",
+      "name": "謝承翰",
+      "age": 41,
+      "occupation": "技術長、共同創辦人",
+      "relationToVictim": "和鄭宇凡一起創業八年的大學同學",
+      "personality": "冷靜、理性，習慣用數據說話，對自己的技術能力非常自負。",
+      "speechStyle": "說話精準、喜歡說「數據不會說謊」；被逼問時會把話題引到王思妤和鄭宇凡的婚姻問題上。",
+      "publicStory": "21:30 我就回帳篷睡覺了，一覺睡到被佳穎的尖叫聲吵醒，手錶的睡眠紀錄寫得很清楚：21:40 入睡。22:10 左右我起來上廁所，看到思妤往溪邊宇凡的帳篷走，那對夫妻最近吵得很兇，你們應該好好問她。",
+      "actualActions": [
+        "20:00 被鄭宇凡叫到溪邊，鄭宇凡說查到他把原始碼賣給對手，下週董事會要撤換他並提告。",
+        "21:30 說要回帳篷睡覺。",
+        "22:00 溜出帳篷，沿溪邊步道走到鄭宇凡的帳篷。",
+        "22:05 談判破裂，用帳篷外的鑄鐵營釘槌重擊鄭宇凡頭部。",
+        "22:20 回到自己的帳篷。",
+        "23:00 聽到林佳穎尖叫，跑出帳篷。"
+      ],
+      "knows": [
+        "宇凡和思妤正在談離婚，晚上還在帳篷裡吵架。",
+        "宇凡跟營主為了訂金和營地的事鬧得不太愉快。",
+        "公司有給每個人配智慧手錶，參加健康計畫。"
+      ],
+      "lies": [
+        {
+          "claim": "我 21:30 回帳篷後就一覺睡到天亮，手錶的睡眠紀錄可以證明。",
+          "truth": "手錶的「入睡時間」是自動估算的；22:00～22:20 他其實在走動，心率很高。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "沉默幾秒，改口說他睡不著，起來在營地附近散步透氣，但沒有走到溪邊，也沒見到宇凡。"
+        },
+        {
+          "claim": "22:10 左右我起來上廁所，看到思妤往溪邊宇凡的帳篷走。",
+          "truth": "那時王思妤開車在山下；他是為了轉移嫌疑才這樣說。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "說天太黑，可能看錯人了，接著堅持要偵探去查營主，說營主跟宇凡有金錢糾紛。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "wife",
+      "name": "王思妤",
+      "age": 39,
+      "occupation": "建築師",
+      "relationToVictim": "死者的妻子，結婚十二年",
+      "personality": "獨立、驕傲，婚姻早已名存實亡，但不想在外人面前示弱。",
+      "speechStyle": "說話冷靜、措辭講究，被冒犯時會冷冷反問「你有證據嗎？」",
+      "publicStory": "我和宇凡感情很好，這次是陪他來員工旅遊。晚上我一直待在營地，在帳篷裡看書，什麼都沒聽到。",
+      "actualActions": [
+        "20:30 在帳篷裡和鄭宇凡為了離婚吵架，鄭宇凡撕了協議書。",
+        "21:58 開車離開營地。",
+        "22:10 在山下便利商店的停車場，和離婚律師視訊討論。",
+        "22:34 開車回到營地。",
+        "23:00 聽到尖叫聲跑過去。"
+      ],
+      "knows": [
+        "宇凡這幾天一直在準備下週的董事會簡報，說要「處理一個背叛公司的人」，筆電裡有一份董事會議程。",
+        "21:58 她開車出營地時，柵欄有拍下她的車牌。"
+      ],
+      "secret": {
+        "content": "她早就決定和鄭宇凡離婚，正在和律師討論財產分配。當晚 21:58 她開車到山下便利商店，在車上和律師視訊，不想讓丈夫聽到，22:34 才回營地。她不想讓公司的人知道婚變，影響丈夫募資後的形象，所以說夫妻感情很好、整晚都在營地。",
+        "revealWhen": "偵探拿出帳篷裡撕碎的離婚協議書質問，或指出她當晚離開過營地時"
+      },
+      "lies": [
+        {
+          "claim": "我和宇凡感情很好，晚上一直待在營地的帳篷裡看書。",
+          "truth": "兩人正在談離婚；21:58～22:34 她開車到山下和律師視訊。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "閉上眼睛深吸一口氣，承認要離婚，當晚開車到山下和律師視訊，律師和便利商店的店員都能作證。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "assistant",
+      "name": "林佳穎",
+      "age": 27,
+      "occupation": "執行長特助",
+      "relationToVictim": "跟了鄭宇凡三年的特助，負責公司行政與員工健康計畫",
+      "personality": "細心、負責，對老闆很忠誠，發現屍體後一直在發抖。",
+      "speechStyle": "說話有禮貌、條理分明，習慣先確認細節再回答。",
+      "publicStory": "晚上我一直在交誼帳篷整理隔天要給投資人的簡報，23:00 送去溪邊給執行長，就看到他倒在地上。",
+      "actualActions": [
+        "19:00 和大家一起烤肉。",
+        "21:30 在交誼帳篷整理簡報。",
+        "23:00 把簡報送到溪邊帳篷，發現鄭宇凡倒在帳篷外。"
+      ],
+      "knows": [
+        "公司每個人都戴著公司配的智慧手錶，資料會同步到公司的健康平台，她是平台的管理員，查得到每個人逐分鐘的心率和步數。",
+        "手錶的「入睡時間」是系統自己估算的，常常不準，逐分鐘的紀錄才準。",
+        "執行長這兩天為了營地訂金跟營主在 LINE 上吵架，訊息是她幫忙處理的。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "host",
+      "name": "羅建興",
+      "age": 55,
+      "occupation": "營主",
+      "relationToVictim": "雲溪營地的經營者，這次的房東",
+      "personality": "豪爽、好客，做生意精打細算，遇到麻煩會先打哈哈。",
+      "speechStyle": "說話大嗓門、帶客家腔，常說「出門在外，大家都是朋友」。",
+      "publicStory": "我整晚都在營地辦公室看監視畫面、記帳。我們營地全部合法，跟鄭先生就是普通的客人關係，沒有什麼糾紛。",
+      "actualActions": [
+        "19:00 幫客人準備烤肉。",
+        "21:30 在營地辦公室看監視畫面、記帳。",
+        "21:58 從柵欄監視畫面看到王思妤的車開出營地。",
+        "22:34 看到王思妤的車開回營地。",
+        "23:00 聽到尖叫聲跑過去。"
+      ],
+      "knows": [
+        "入口柵欄有車牌辨識，每台車進出的時間都會記錄在辦公室的電腦裡。",
+        "21:58 王小姐的車開出營地，22:34 才開回來。",
+        "營地的監視器只拍入口，溪邊步道沒有監視器。"
+      ],
+      "secret": {
+        "content": "營地下區的溪邊帳篷區是蓋在河川地上的違建，沒有申請許可。鄭宇凡入住後發現了，要求他退一半訂金，否則就去檢舉。他怕營地被勒令停業，所以說營地全部合法、和鄭宇凡沒有糾紛。",
+        "revealWhen": "偵探拿出他和鄭宇凡退訂金的 LINE 對話質問時"
+      },
+      "lies": [
+        {
+          "claim": "我們營地全部合法，我跟鄭先生就是普通的客人關係，沒有糾紛。",
+          "truth": "溪邊帳篷區是違建，鄭宇凡威脅要檢舉，兩人為了退訂金起爭執。",
+          "breaksOnClueIds": [
+            "c4"
+          ],
+          "reactionWhenBroken": "苦笑著承認溪邊區沒有執照，鄭先生要他退訂金，但他說營地辦公室有監視畫面和記帳紀錄，他整晚都沒離開辦公室。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "健康平台的心率紀錄",
+      "description": "公司健康平台上謝承翰手錶的逐分鐘紀錄。睡眠摘要寫著「21:40 入睡」，但明細顯示 22:00～22:20 心率在 118～152 之間跳動，期間走了 1,920 步；22:25 之後心率才慢慢降下來。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "assistant",
+        "condition": "偵探問到公司配的智慧手錶、健康平台的資料，或怎麼確認大家當晚的作息"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "柵欄的車牌紀錄",
+      "description": "營地入口柵欄的車牌辨識紀錄：當晚只有一筆出場、一筆入場，都是王思妤的車——21:58 出場，22:34 入場。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "host",
+        "condition": "偵探問到當晚有沒有車輛或人員進出營地、入口的監視器拍到什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "撕碎的離婚協議書",
+      "description": "鄭宇凡帳篷垃圾桶裡撕碎的文件，拼起來是一份離婚協議書，雙方欄位都還沒簽名，妻子欄印著王思妤的名字。",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "wife"
+    },
+    {
+      "id": "c4",
+      "name": "退訂金的 LINE 對話",
+      "description": "鄭宇凡和營主的 LINE 對話。鄭宇凡：「溪邊這區根本是蓋在河川地上，退一半訂金，不然我就檢舉。」羅建興：「鄭先生，做人留一線，日後好相見。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "assistant",
+        "condition": "偵探問到執行長和營主之間有沒有糾紛，或訂營地的過程"
+      },
+      "isRedHerring": true,
+      "pointsToSuspectId": "host"
+    },
+    {
+      "id": "c5",
+      "name": "溪邊帳篷現場",
+      "description": "鄭宇凡倒在溪邊帳篷外的木棧板上，頭部重傷。一把沾血的鑄鐵營釘槌掉在旁邊草叢，是每頂帳篷都有配的工具。帳篷裡的筆電還開著，桌上放著兩個用過的杯子。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c6",
+      "name": "董事會議程",
+      "description": "鄭宇凡筆電裡的下週董事會議程草稿：「議案一：撤換技術長謝承翰。事由：將公司模型原始碼出售予競爭對手，附匯款紀錄與對話截圖。議案二：委任律師提告。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "wife",
+        "condition": "偵探問到鄭宇凡最近在忙什麼、公司最近有什麼事"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A luxury glamping site in a misty Taiwanese mountain valley at night in 2025, a canvas bell tent on a wooden deck beside a rocky creek, an open laptop glowing inside the tent, a cast iron tent-peg hammer lying in the grass, string lights and lanterns, dark forest and fog, cool blue moonlight",
+    "portraits": {
+      "cofounder": "A calm, analytical Taiwanese tech executive in his early forties, rimless glasses, dark fleece jacket, smartwatch on his wrist, 2020s",
+      "wife": "An elegant, reserved Taiwanese architect in her late thirties, short sleek bob, minimalist trench coat, 2020s",
+      "assistant": "A diligent young Taiwanese executive assistant in her late twenties, neat low ponytail, cardigan over a blouse, holding a tablet, 2020s",
+      "host": "A hearty Taiwanese campsite owner in his mid-fifties, sun-tanned face, outdoor vest, cap, 2020s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：謝承翰；動機：即將被董事會撤換且被指控將公司原始碼出售給競爭對手，失去權力與未來收益，因而想先除掉執行長防止被揭發；手法：趁夜間在帳篷附近走動（心率與步數顯示22:00‑22:20仍在活動），奪走每頂帳篷配備的鑄鐵營釘槌，於22:20左右對鄭宇凡頭部重擊致死，事後偽稱已入睡以製造不在場的假象",
+        "reasoning": "謝承翰聲稱21:30入睡、22:10才起身，但健康平台的逐分鐘心率與步數顯示他在22:00‑22:20仍在走動，與其睡眠紀錄矛盾；王思妤則稱整晚在帳篷內看書，卻有車牌紀錄顯示她21:58離開營地且22:34才返回，與她的說法不符。這兩處矛盾使謝承翰的不在場說法失效，而他又有被撤換的強烈動機，最符合兇手身份。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "wife",
+        "confidence": 0.6
+      }
+    }
+  }
+}

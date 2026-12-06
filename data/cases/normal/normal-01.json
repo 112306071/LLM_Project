@@ -1,0 +1,404 @@
+{
+  "id": "normal-01",
+  "difficulty": "normal",
+  "theme": "1958 年台北大稻埕的鐘錶行",
+  "publicInfo": {
+    "title": "停擺的鐘錶行",
+    "setting": "1958 年夏天，颱風接近的夜晚，台北大稻埕一間兩層樓的鐘錶行。一樓前面是店面、後面是工作間，二樓與閣樓是住處",
+    "victim": {
+      "name": "江永福",
+      "age": 62,
+      "description": "「永福鐘錶行」老闆，修錶手藝一流，也替客人寄賣高級金錶，對信用看得比命還重。"
+    },
+    "discovery": "晚上 21:35，女傭林桂枝端茶到一樓工作間，發現江永福倒在工作台旁。",
+    "causeOfDeath": "頭部遭重物擊打致死。",
+    "briefing": "颱風正逐漸接近台北，大稻埕的店家早早拉下鐵門。永福鐘錶行的老闆江永福晚飯後照例在一樓工作間修錶。晚上 21:35，女傭林桂枝端茶進工作間，發現老闆倒在工作台旁，頭部受到重擊，身旁掉著一根沾血的黃銅鐘擺。鐵門從裡面拉下，沒有外人闖入的痕跡。當晚住在店裡的，只有老闆的合夥人方振南、學徒陳俊傑、老闆的女兒江麗華與女傭林桂枝四人。現場另外找到一份店鋪的平面圖，以及學徒抽屜裡一只不屬於店裡的懷錶。請審問四人，找出兇手與他的動機。"
+  },
+  "truth": {
+    "culpritId": "partner",
+    "motive": "方振南這兩年偷偷把客人寄賣的金錶換成仿品，把真品拿去變賣還賭債。江永福當晚發現三支寄賣金錶被調包，認定是方振南所為，說明天就要報警。",
+    "method": "方振南 20:45 對女傭說要回房聽 21:00 的廣播劇，其實 21:00 從後樓梯下到工作間，求江永福別報警；談判破裂後，21:05 抓起工作台上正在修理的黃銅鐘擺重擊他的頭部。21:10 他在工作間外的走廊看到學徒從後門出去，21:15 回到二樓房間，之後假裝一直在房裡聽廣播劇，並把嫌疑推給學徒。",
+    "timeline": [
+      {
+        "time": "19:30",
+        "event": "晚飯後，江永福在一樓工作間檢查客人寄賣的金錶。",
+        "actorIds": []
+      },
+      {
+        "time": "20:00",
+        "event": "江永福發現三支寄賣金錶被換成仿品，把方振南叫進工作間質問，兩人大吵，方振南否認後上樓。",
+        "actorIds": [
+          "partner"
+        ]
+      },
+      {
+        "time": "20:00",
+        "event": "陳俊傑在店面整理櫥窗，聽到工作間的爭吵聲。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "林桂枝在廚房洗碗，收音機開著。",
+        "actorIds": [
+          "maid"
+        ]
+      },
+      {
+        "time": "20:30",
+        "event": "陳俊傑回到閣樓，修理鄰居私下託他修的懷錶。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "20:40",
+        "event": "江麗華說要回房寫信，其實從前門的小門溜出去。",
+        "actorIds": [
+          "daughter"
+        ]
+      },
+      {
+        "time": "20:45",
+        "event": "方振南對林桂枝說要回房聽 21:00 的廣播劇〈夜霧港口〉。",
+        "actorIds": [
+          "partner",
+          "maid"
+        ]
+      },
+      {
+        "time": "20:50",
+        "event": "江麗華在圓環和情人鄭老師見面，商量私奔的日子。",
+        "actorIds": [
+          "daughter"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "電台臨時停播所有節目，改播颱風特報，原定的廣播劇停播；林桂枝在廚房把特報內容抄進本子。",
+        "actorIds": [
+          "maid"
+        ]
+      },
+      {
+        "time": "21:00",
+        "event": "方振南從後樓梯下到工作間，求江永福不要報警，兩人再度爭執。",
+        "actorIds": [
+          "partner"
+        ]
+      },
+      {
+        "time": "21:05",
+        "event": "方振南抓起工作台上正在修理的黃銅鐘擺，重擊江永福頭部，江永福倒地身亡。",
+        "actorIds": [
+          "partner"
+        ]
+      },
+      {
+        "time": "21:08",
+        "event": "陳俊傑帶著修好的懷錶從後門出去，要送到隔壁巷的客人家。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "21:10",
+        "event": "方振南從工作間出來，在走廊上看見陳俊傑從後門出去；陳俊傑沒注意到他。",
+        "actorIds": [
+          "partner",
+          "apprentice"
+        ]
+      },
+      {
+        "time": "21:15",
+        "event": "方振南從後樓梯回到二樓房間。",
+        "actorIds": [
+          "partner"
+        ]
+      },
+      {
+        "time": "21:25",
+        "event": "陳俊傑收了修錶錢，從後門回到閣樓。",
+        "actorIds": [
+          "apprentice"
+        ]
+      },
+      {
+        "time": "21:30",
+        "event": "江麗華從前門小門回家，直接進房。",
+        "actorIds": [
+          "daughter"
+        ]
+      },
+      {
+        "time": "21:35",
+        "event": "林桂枝端茶到工作間，發現江永福倒在工作台旁，大聲尖叫。",
+        "actorIds": [
+          "maid"
+        ]
+      },
+      {
+        "time": "21:36",
+        "event": "方振南從二樓下來，假裝剛聽完廣播劇。",
+        "actorIds": [
+          "partner"
+        ]
+      }
+    ],
+    "keyContradictions": [
+      {
+        "id": "k1",
+        "description": "方振南說 21:00～21:30 在二樓房間聽廣播劇〈夜霧港口〉，還說得出劇情；但林桂枝的颱風紀錄顯示，當晚 21:00 起電台全部改播颱風特報，廣播劇停播。",
+        "suspectId": "partner",
+        "clueIds": [
+          "c1"
+        ]
+      },
+      {
+        "id": "k2",
+        "description": "方振南說 21:10 從二樓房間的窗戶看到陳俊傑從後門溜出去；但店鋪平面圖顯示，他房間的窗戶面向前街，根本看不到後門，只有一樓工作間外的走廊看得到後門。",
+        "suspectId": "partner",
+        "clueIds": [
+          "c2"
+        ]
+      }
+    ]
+  },
+  "suspects": [
+    {
+      "id": "partner",
+      "name": "方振南",
+      "age": 55,
+      "occupation": "鐘錶行合夥人",
+      "relationToVictim": "和江永福合夥開店二十年的老朋友，負責對外採購與寄賣",
+      "personality": "溫和健談、人緣好，私底下好賭，遇到壓力會強作鎮定。",
+      "speechStyle": "說話慢條斯理、愛講道理，常說「永福跟我是過命的交情」；被追問時會把話題引到別人身上。",
+      "publicStory": "20:45 我就回二樓房間了，21:00 到 21:30 都在聽廣播劇〈夜霧港口〉，今晚演到船長在碼頭等不到人那一段。21:10 左右我從房間窗戶看到俊傑從後門溜出去，手上好像拿著東西，很可疑。聽完廣播劇沒多久，就聽到桂枝尖叫。",
+      "actualActions": [
+        "20:00 被永福叫進工作間，永福拿出被調包的金錶質問，他否認後上樓。",
+        "20:45 對桂枝說要回房聽 21:00 的廣播劇。",
+        "21:00 從後樓梯下到工作間，求永福不要報警。",
+        "21:05 抓起工作台上的黃銅鐘擺重擊永福頭部。",
+        "21:10 從工作間出來，在走廊看見俊傑從後門出去。",
+        "21:15 從後樓梯回到二樓房間。",
+        "21:36 聽到尖叫後下樓。"
+      ],
+      "knows": [
+        "21:10 看到俊傑從後門出去，手上拿著東西。",
+        "麗華這陣子常常晚上偷溜出門，永福為了她的婚事很頭痛。",
+        "〈夜霧港口〉上一集演到船長在碼頭等不到人。"
+      ],
+      "lies": [
+        {
+          "claim": "我 21:00 到 21:30 一直在二樓房間聽廣播劇〈夜霧港口〉，今晚演到船長在碼頭等不到人。",
+          "truth": "當晚 21:00 起電台改播颱風特報，廣播劇停播；他說的是上一集的劇情。那段時間他在一樓工作間。",
+          "breaksOnClueIds": [
+            "c1"
+          ],
+          "reactionWhenBroken": "愣住後改口說可能記錯日子了，說他其實是在房裡打盹，沒注意收音機在播什麼，堅持沒下樓。"
+        },
+        {
+          "claim": "21:10 左右我從二樓房間的窗戶看到俊傑從後門溜出去。",
+          "truth": "他房間的窗戶面向前街，看不到後門；他是在一樓工作間外的走廊看到的。",
+          "breaksOnClueIds": [
+            "c2"
+          ],
+          "reactionWhenBroken": "支吾說是下樓倒水時在樓梯口看到的，一下說記錯位置，前後說法開始對不上，但仍不承認進過工作間。"
+        }
+      ],
+      "isCulprit": true,
+      "isAccomplice": false
+    },
+    {
+      "id": "apprentice",
+      "name": "陳俊傑",
+      "age": 19,
+      "occupation": "學徒",
+      "relationToVictim": "跟著江永福學修錶三年的學徒，住在閣樓",
+      "personality": "內向、手巧，很尊敬師父，但急著存錢回鄉下蓋房子給母親。",
+      "speechStyle": "說話小聲、緊張時會結巴，稱江永福為「師父」。",
+      "publicStory": "20:30 以後我一直在閣樓睡覺，沒有出門，什麼都沒聽到。",
+      "actualActions": [
+        "20:00 在店面整理櫥窗，聽到工作間裡師父和方叔叔在吵架。",
+        "20:30 回到閣樓，修鄰居私下託他修的懷錶。",
+        "21:08 帶著修好的懷錶從後門出去，送到隔壁巷的客人家。",
+        "21:25 收了修錶錢，從後門回到閣樓。",
+        "21:35 聽到尖叫後下樓。"
+      ],
+      "knows": [
+        "20:00 聽到工作間裡師父大聲罵方叔叔：「寄賣的錶你也敢動！」",
+        "師父這幾天一直拿著放大鏡反覆看客人寄賣的金錶。"
+      ],
+      "secret": {
+        "content": "他瞞著師父私下接鄰居的修錶生意賺外快，還用了店裡的工具和零件。當晚 21:08～21:25 他從後門出去，把修好的懷錶送到隔壁巷的客人家。他怕被師父的家人趕出去，所以謊稱整晚在閣樓睡覺。",
+        "revealWhen": "偵探拿出他抽屜裡的懷錶和紙條質問，或指出有人看到他從後門出去時"
+      },
+      "lies": [
+        {
+          "claim": "我 20:30 以後一直在閣樓睡覺，沒有出門。",
+          "truth": "21:08～21:25 從後門出去，送修好的懷錶到隔壁巷的客人家。",
+          "breaksOnClueIds": [
+            "c3"
+          ],
+          "reactionWhenBroken": "低頭承認私下接修錶生意，當晚是出去送錶、收錢，隔壁巷的張太太可以作證；他說他出門時工作間的燈還亮著，沒聽到裡面有聲音。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "daughter",
+      "name": "江麗華",
+      "age": 28,
+      "occupation": "小學老師",
+      "relationToVictim": "死者的獨生女",
+      "personality": "倔強、有主見，和父親為了婚事冷戰了半年。",
+      "speechStyle": "說話冷靜克制，帶著防備，常反問「這跟我爸的死有什麼關係？」",
+      "publicStory": "我 20:40 回房間寫信，一直待在房裡，直到聽到桂枝尖叫才出來。",
+      "actualActions": [
+        "18:30 傍晚看到父親拿著放大鏡檢查寄賣的金錶，臉色鐵青，說錶被人換成假的。",
+        "20:40 說要回房寫信，其實從前門小門溜出去。",
+        "20:50 在圓環和鄭老師見面，商量私奔的日子。",
+        "21:30 從前門小門回家，直接進房。",
+        "21:35 聽到尖叫後跑下樓。"
+      ],
+      "knows": [
+        "傍晚父親說客人寄賣的金錶被換成假的，還說「店裡只有一個人碰得到這些錶」。",
+        "父親把那幾支有問題的金錶鎖在工作間的抽屜裡。"
+      ],
+      "secret": {
+        "content": "她和父親反對的鄭老師私訂終身，打算下個月私奔，行李箱都收拾好了。當晚 20:40～21:30 她偷溜到圓環和鄭老師商量私奔的日子。她怕家人知道，所以謊稱一直在房裡寫信。",
+        "revealWhen": "偵探拿出她房裡收拾好的行李箱質問，或指出有人看到她晚上出門時"
+      },
+      "lies": [
+        {
+          "claim": "我 20:40 以後一直在房間寫信，沒有出門。",
+          "truth": "20:40～21:30 溜到圓環和情人鄭老師見面。",
+          "breaksOnClueIds": [
+            "c4"
+          ],
+          "reactionWhenBroken": "咬著嘴唇沉默，最後承認她要和鄭老師私奔，當晚是在圓環和他見面，圓環的冰果室老闆看得到他們。"
+        }
+      ],
+      "isCulprit": false,
+      "isAccomplice": false
+    },
+    {
+      "id": "maid",
+      "name": "林桂枝",
+      "age": 50,
+      "occupation": "女傭",
+      "relationToVictim": "在江家幫傭十年的女傭",
+      "personality": "勤快、愛操心，很護著江家人，記性好。",
+      "speechStyle": "說話嘮叨、帶台語腔，常說「阿彌陀佛」。",
+      "publicStory": "我整晚在廚房洗碗、聽收音機。21:35 端茶到工作間給頭家，就看到他倒在地上。",
+      "actualActions": [
+        "20:30 在廚房洗碗，收音機開著。",
+        "20:45 方先生說要回房聽 21:00 的廣播劇。",
+        "21:00 電台改播颱風特報，她把特報內容抄在本子上。",
+        "21:35 端茶到工作間，發現頭家倒在地上。"
+      ],
+      "knows": [
+        "20:45 方先生跟她說要回房聽 21:00 的廣播劇〈夜霧港口〉。",
+        "21:00 起電台全部改播颱風特報，一直播到 21:40 以後，根本沒有廣播劇。",
+        "她習慣把颱風特報抄在本子上，好知道要不要先收衣服、堵門縫。",
+        "最近看到麗華小姐偷偷在房裡收拾行李。"
+      ],
+      "lies": [],
+      "isCulprit": false,
+      "isAccomplice": false
+    }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "name": "桂枝的颱風紀錄",
+      "description": "林桂枝抄在記帳本背面的紀錄：「21:00 電台：所有節目暫停，改播颱風特報。颱風今夜接近北部，明日停班停課。21:20 特報重播。21:40 特報仍在播。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "maid",
+        "condition": "偵探問到當晚收音機在播什麼、颱風的消息，或方振南回房前說了什麼"
+      },
+      "isRedHerring": false
+    },
+    {
+      "id": "c2",
+      "name": "店鋪平面圖",
+      "description": "鐘錶行的平面圖。一樓：前面是店面，後面是工作間，工作間外的走廊直通後門與後樓梯。二樓：前側是方振南的房間（窗戶面向前街）、後側是江麗華的房間。閣樓在三樓。從二樓所有房間都看不到後門，只有一樓走廊看得到。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c3",
+      "name": "學徒抽屜裡的懷錶",
+      "description": "陳俊傑工作台抽屜裡的一只舊懷錶，不是店裡的貨，錶殼內夾著一張紙條：「阿傑：週五晚上送來，修理費 30 元。張」",
+      "initiallyAvailable": true,
+      "isRedHerring": true,
+      "pointsToSuspectId": "apprentice"
+    },
+    {
+      "id": "c4",
+      "name": "收拾好的行李箱",
+      "description": "江麗華房間床底下的行李箱，裡面整齊收著衣物、存摺和一張兩個月後到高雄的火車票。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "maid",
+        "condition": "偵探問到麗華小姐最近的狀況，或她和父親的關係"
+      },
+      "isRedHerring": true,
+      "pointsToSuspectId": "daughter"
+    },
+    {
+      "id": "c5",
+      "name": "工作間現場",
+      "description": "江永福倒在工作台旁，頭部重傷。地上掉著一根沾血的黃銅鐘擺，是工作台上那座待修落地鐘的零件。工作台的抽屜沒有上鎖。",
+      "initiallyAvailable": true,
+      "isRedHerring": false
+    },
+    {
+      "id": "c6",
+      "name": "被調包的金錶",
+      "description": "工作間抽屜裡三支客人寄賣的金錶，錶背的編號和寄賣登記簿對不上，錶殼只是鍍金。登記簿上這三支錶的經手人都寫著「方振南」。",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "daughter",
+        "condition": "偵探問到父親最近在煩惱什麼，或店裡的生意、寄賣的錶有沒有出問題"
+      },
+      "isRedHerring": false
+    }
+  ],
+  "imagePrompts": {
+    "scene": "A 1950s Taiwanese watch repair workshop at night during an approaching typhoon, wooden workbench covered with tiny tools and open pocket watches, a brass clock pendulum lying on the floor, a partly disassembled grandfather clock, a magnifying loupe, a single hanging lamp, rain and wind against shuttered windows",
+    "portraits": {
+      "partner": "A genial Taiwanese man in his mid-fifties, round glasses, receding grey hair, short-sleeved white shirt with suspenders, 1950s",
+      "apprentice": "A shy Taiwanese teenage boy about nineteen, crew cut, sleeveless undershirt, nervous eyes, 1950s",
+      "daughter": "A determined Taiwanese woman in her late twenties, shoulder-length permed hair, plain qipao, 1950s schoolteacher",
+      "maid": "A plump, kind Taiwanese housemaid in her fifties, hair tied back, cotton blouse and apron, 1950s"
+    }
+  },
+  "meta": {
+    "createdAt": "2026-12-06T00:00:00.000Z",
+    "models": {
+      "big": "handwritten",
+      "small": "handwritten"
+    },
+    "attempts": 0,
+    "verification": {
+      "structural": {
+        "passed": true,
+        "errors": []
+      },
+      "solvable": {
+        "passed": true,
+        "answer": "兇手：方振南；動機：方振南為了從寄賣的高價金錶中換取低價鍍金偽品而牟利，父親發現後威脅揭發，為保住利益與名聲而殺害江永福；手法：利用工作間內待修落地鐘的黃銅鐘擺重擊頭部，事後將鐵門從內側拉上製造無外人闖入的假象，並藉後門逃離現場",
+        "reasoning": "1. 方振南聲稱21:00-21:30在二樓聽廣播劇，但桂枝的颱風紀錄顯示當時全是颱風特報，證明其不在場說辭是偽造；2. 他又說從二樓窗戶看到陳俊傑從後門溜出，平面圖顯示二樓窗戶根本看不見後門，這不可能；3. 工作間抽屜裡的三支金錶編號與登記簿不符且僅標註「方振南」為經手人，顯示他私自調包偽品；4. 父親曾在現場大聲斥責「寄賣的錶你也敢動」，與方的動機相符；5. 其多處說法自相矛盾且無法驗證，唯一與所有證物、時間線相符的嫌疑人即為方振南。"
+      },
+      "notTrivial": {
+        "passed": true,
+        "guessedCulpritId": "partner",
+        "confidence": 0.35
+      }
+    }
+  }
+}

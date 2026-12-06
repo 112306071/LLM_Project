@@ -1,0 +1,258 @@
+import { DIFFICULTY_CONFIG, requiredSecretHolders } from '../difficulty';
+import type { CaseFile, StructuralResult, TimelineEvent } from '../types';
+
+const MINUTES_PER_DAY = 24 * 60;
+
+/** 解析 'HH:MM'（也接受 'H:MM'），失敗回傳 null。 */
+export function parseClock(time: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+/**
+ * 檢查 timeline 是否依時間排序。
+ * 命案常跨過午夜，所以允許「一次」從晚上（≥18:00）跳到隔天上午（<12:00）；
+ * 跨過午夜之後的事件都必須在隔天中午之前。
+ */
+export function checkTimeline(timeline: TimelineEvent[]): string[] {
+  const errors: string[] = [];
+  let previousRaw: number | null = null;
+  let previousAbs = -1;
+  let dayOffset = 0;
+
+  timeline.forEach((entry, index) => {
+    const raw = parseClock(entry.time);
+    if (raw === null) {
+      errors.push(`timeline 第 ${index + 1} 筆的時間「${entry.time}」不是 HH:MM 格式`);
+      return;
+    }
+    let abs = raw + dayOffset;
+    if (dayOffset > 0 && raw >= 12 * 60) {
+      errors.push(`timeline 沒有依時間排序：第 ${index + 1} 筆（${entry.time}）出現在跨過午夜之後`);
+    } else if (previousRaw !== null && abs < previousAbs) {
+      const crossesMidnight = dayOffset === 0 && previousRaw >= 18 * 60 && raw < 12 * 60;
+      if (crossesMidnight) {
+        dayOffset = MINUTES_PER_DAY;
+        abs = raw + dayOffset;
+      } else {
+        errors.push(
+          `timeline 沒有依時間排序：第 ${index + 1} 筆（${entry.time}）排在前一筆之後卻比較早`,
+        );
+      }
+    }
+    previousRaw = raw;
+    previousAbs = Math.max(previousAbs, abs);
+  });
+
+  return errors;
+}
+
+function findDuplicates(values: string[]): string[] {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const value of values) {
+    if (seen.has(value)) duplicates.add(value);
+    seen.add(value);
+  }
+  return [...duplicates];
+}
+
+/**
+ * 結構檢查（純程式，不呼叫 LLM）。SPEC 6.3 第 1 步。
+ * 錯誤訊息以繁體中文寫成，會直接當作 feedback 交給下一輪生成。
+ */
+export function checkStructure(caseFile: CaseFile): StructuralResult {
+  const errors: string[] = [];
+  const config = DIFFICULTY_CONFIG[caseFile.difficulty];
+  const { truth, suspects, clues } = caseFile;
+
+  const suspectIds = new Set(suspects.map((s) => s.id));
+  const clueIds = new Set(clues.map((c) => c.id));
+  const suspectExists = (id: string) => suspectIds.has(id);
+  const clueExists = (id: string) => clueIds.has(id);
+
+  // --- ID 唯一 ---
+  for (const dup of findDuplicates(suspects.map((s) => s.id))) {
+    errors.push(`嫌疑人 id「${dup}」重複`);
+  }
+  for (const dup of findDuplicates(clues.map((c) => c.id))) {
+    errors.push(`證物 id「${dup}」重複`);
+  }
+  for (const dup of findDuplicates(truth.keyContradictions.map((k) => k.id))) {
+    errors.push(`關鍵矛盾 id「${dup}」重複`);
+  }
+
+  // --- 數量符合難度設定 ---
+  if (suspects.length !== config.suspectCount) {
+    errors.push(`嫌疑人應為 ${config.suspectCount} 人，實際 ${suspects.length} 人`);
+  }
+  if (truth.keyContradictions.length !== config.keyContradictions) {
+    errors.push(
+      `關鍵矛盾應為 ${config.keyContradictions} 個，實際 ${truth.keyContradictions.length} 個`,
+    );
+  }
+  const redHerrings = clues.filter((c) => c.isRedHerring);
+  if (redHerrings.length !== config.redHerrings) {
+    errors.push(`誤導線索應為 ${config.redHerrings} 個，實際 ${redHerrings.length} 個`);
+  }
+
+  // --- 兇手與共犯 ---
+  if (!suspectExists(truth.culpritId)) {
+    errors.push(`truth.culpritId「${truth.culpritId}」不是任何嫌疑人`);
+  }
+  const flaggedCulprits = suspects.filter((s) => s.isCulprit);
+  if (flaggedCulprits.length !== 1 || flaggedCulprits[0].id !== truth.culpritId) {
+    errors.push('isCulprit=true 的嫌疑人必須剛好 1 位，且與 truth.culpritId 一致');
+  }
+
+  const flaggedAccomplices = suspects.filter((s) => s.isAccomplice);
+  if (config.hasAccomplice) {
+    if (!truth.accompliceId) {
+      errors.push('此難度必須設定共犯 truth.accompliceId');
+    } else {
+      if (!suspectExists(truth.accompliceId)) {
+        errors.push(`truth.accompliceId「${truth.accompliceId}」不是任何嫌疑人`);
+      }
+      if (truth.accompliceId === truth.culpritId) {
+        errors.push('共犯不能和兇手是同一人');
+      }
+    }
+    if (flaggedAccomplices.length !== 1 || flaggedAccomplices[0].id !== truth.accompliceId) {
+      errors.push('isAccomplice=true 的嫌疑人必須剛好 1 位，且與 truth.accompliceId 一致');
+    }
+  } else {
+    if (truth.accompliceId) {
+      errors.push('此難度不應有共犯，請移除 truth.accompliceId');
+    }
+    if (flaggedAccomplices.length > 0) {
+      errors.push('此難度不應有 isAccomplice=true 的嫌疑人');
+    }
+  }
+
+  const isInnocent = (id: string) => id !== truth.culpritId && id !== truth.accompliceId;
+
+  // --- 有秘密的無辜者人數 ---
+  const secretHolders = suspects.filter((s) => isInnocent(s.id) && s.secret);
+  const requiredSecrets = requiredSecretHolders(config);
+  if (secretHolders.length !== requiredSecrets) {
+    errors.push(`有秘密的無辜者應為 ${requiredSecrets} 人，實際 ${secretHolders.length} 人`);
+  }
+
+  // --- 兇手的謊言 ---
+  const culprit = suspects.find((s) => s.id === truth.culpritId);
+  if (culprit) {
+    if (culprit.lies.length === 0) {
+      errors.push('兇手至少要有 1 條 lies');
+    }
+    culprit.lies.forEach((lie, index) => {
+      if (lie.breaksOnClueIds.length === 0) {
+        errors.push(`兇手的第 ${index + 1} 條謊言沒有設定 breaksOnClueIds（無法被證物戳破）`);
+      }
+    });
+  }
+
+  // --- 關鍵矛盾 ---
+  for (const k of truth.keyContradictions) {
+    if (!suspectExists(k.suspectId)) {
+      errors.push(`關鍵矛盾 ${k.id} 的 suspectId「${k.suspectId}」不存在`);
+    }
+    if (k.clueIds.length === 0) {
+      errors.push(`關鍵矛盾 ${k.id} 沒有對應的證物 clueIds`);
+    }
+    for (const clueId of k.clueIds) {
+      if (!clueExists(clueId)) {
+        errors.push(`關鍵矛盾 ${k.id} 引用的證物「${clueId}」不存在`);
+      }
+    }
+  }
+  for (const k of truth.keyContradictions) {
+    const liar = suspects.find((s) => s.id === k.suspectId);
+    if (
+      liar &&
+      !liar.lies.some((lie) => lie.breaksOnClueIds.some((id) => k.clueIds.includes(id)))
+    ) {
+      errors.push(
+        `關鍵矛盾 ${k.id} 沒有對應的謊言：${k.suspectId} 的 lies 要有一條能被 ${k.clueIds.join('、')} 戳破`,
+      );
+    }
+    for (const clueId of k.clueIds) {
+      const clue = clues.find((c) => c.id === clueId);
+      if (clue?.isRedHerring) errors.push(`關鍵矛盾 ${k.id} 的證物 ${clueId} 不能是誤導線索`);
+      if (clue?.unlock && !isInnocent(clue.unlock.suspectId)) {
+        errors.push(`關鍵證物 ${clueId} 不能由兇手或共犯透露`);
+      }
+    }
+  }
+  if (config.contradictionsSpread) {
+    const liars = new Set(truth.keyContradictions.map((k) => k.suspectId));
+    if (liars.size < 2) {
+      errors.push('此難度的關鍵矛盾要分散在至少 2 位不同嫌疑人的證詞');
+    }
+  }
+
+  // --- 證物 ---
+  for (const clue of clues) {
+    if (!clue.initiallyAvailable) {
+      if (!clue.unlock) {
+        errors.push(`證物 ${clue.id}「${clue.name}」不是初始公開，卻沒有設定 unlock`);
+      } else if (!suspectExists(clue.unlock.suspectId)) {
+        errors.push(`證物 ${clue.id} 的 unlock.suspectId「${clue.unlock.suspectId}」不存在`);
+      }
+    }
+    if (clue.pointsToSuspectId && !suspectExists(clue.pointsToSuspectId)) {
+      errors.push(`證物 ${clue.id} 的 pointsToSuspectId「${clue.pointsToSuspectId}」不存在`);
+    }
+    if (clue.isRedHerring && clue.pointsToSuspectId && !isInnocent(clue.pointsToSuspectId)) {
+      errors.push(`誤導線索 ${clue.id} 必須指向無辜者，不能指向兇手或共犯`);
+    }
+    if (!clue.initiallyAvailable && caseFile.publicInfo.briefing.includes(clue.name)) {
+      errors.push(`簡報不可提到需要審問才能取得的證物「${clue.name}」`);
+    }
+  }
+  if (clues.every((c) => c.initiallyAvailable)) {
+    errors.push('至少要有 1 項證物需要審問才能取得（initiallyAvailable=false）');
+  }
+  if (config.redHerringsSameTarget && redHerrings.length > 0) {
+    const targets = new Set(redHerrings.map((c) => c.pointsToSuspectId));
+    const [target] = [...targets];
+    if (targets.size !== 1 || !target) {
+      errors.push('此難度的誤導線索必須全部設定 pointsToSuspectId，且指向同一位嫌疑人');
+    } else if (!isInnocent(target)) {
+      errors.push('誤導線索必須指向無辜者，不能指向兇手或共犯');
+    }
+  }
+
+  // --- 嫌疑人內部引用 ---
+  for (const suspect of suspects) {
+    suspect.lies.forEach((lie, index) => {
+      for (const clueId of lie.breaksOnClueIds) {
+        if (!clueExists(clueId)) {
+          errors.push(`${suspect.id} 的第 ${index + 1} 條謊言引用的證物「${clueId}」不存在`);
+        }
+      }
+    });
+  }
+
+  // --- timeline ---
+  truth.timeline.forEach((entry, index) => {
+    for (const actorId of entry.actorIds) {
+      if (!suspectExists(actorId)) {
+        errors.push(`timeline 第 ${index + 1} 筆的 actorIds 含不存在的嫌疑人「${actorId}」`);
+      }
+    }
+  });
+  errors.push(...checkTimeline(truth.timeline));
+
+  // --- 生圖 prompt ---
+  for (const portraitId of Object.keys(caseFile.imagePrompts.portraits)) {
+    if (!suspectExists(portraitId)) {
+      errors.push(`imagePrompts.portraits 含不存在的嫌疑人「${portraitId}」`);
+    }
+  }
+
+  return { passed: errors.length === 0, errors };
+}

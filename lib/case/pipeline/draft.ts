@@ -9,7 +9,7 @@ import {
   TimelineEventSchema,
 } from '../schemas';
 import type { CaseFile, Difficulty } from '../types';
-import { checkTimeline } from './structural';
+import { checkBriefing, checkTimeline } from './structural';
 
 const text = z.string().trim().min(1);
 const slug = z
@@ -139,6 +139,9 @@ export function outlineSchemaFor(difficulty: Difficulty) {
       }
     });
     for (const error of checkTimeline(o.truth.timeline)) issue(error, ['truth', 'timeline']);
+    const names = o.suspects.map((s) => s.name);
+    for (const error of checkBriefing(o.publicInfo, names))
+      issue(error, ['publicInfo', 'briefing']);
     const appearing = new Set(o.truth.timeline.flatMap((t) => t.actorIds));
     const absent = ids.filter((id) => !appearing.has(id));
     if (absent.length > 0) {

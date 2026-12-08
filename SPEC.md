@@ -1,7 +1,13 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.3 · 2026-12-08
+> 版本 v1.4 · 2026-12-08
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.4 變更（2026-12-08）**
+
+- 允許使用付費的 OpenAI API（使用者自行儲值）：新增服務 `openai`，金鑰與模型名稱從環境變數讀。沒填就不會用到，遊戲仍可只靠免費服務運作。
+- 新增 `LLM_PROVIDER` 決定優先使用的服務（預設 `groq`）；其餘有設定的服務依 groq → gemini → openai 的順序接力。
+- 結構檢查新增：簡報要寫出每位嫌疑人的全名；「發現經過」裡的時間要出現在簡報中（大綱階段就會檢查）。
 
 **v1.3 變更（2026-12-08）**
 
@@ -32,7 +38,7 @@
 1. **先固定真相，再演出。** 劇本（真相檔）一次生成並驗證後就不再改變；角色只能依真相檔回答。
 2. **最少知識。** 每位嫌疑人的 AI 只拿到「自己知道的事」；完整真相永遠不離開伺服器（或只以加密形式離開）。
 3. **大模型想，小模型演。** 劇本生成、驗證、結案判定用大模型；審問對話用小模型（速度快、免費額度多）。
-4. **全部免費。** 只用免費方案的服務，不加任何付費依賴。
+4. **免費優先。** 預設只用免費方案的服務；付費的 OpenAI 是選用的，沒設定金鑰時遊戲照常運作。
 
 ---
 
@@ -61,7 +67,7 @@
 ### 1.3 不做
 
 - 帳號系統、資料庫、多人連線
-- 任何付費 API
+- 必須付費才能運作的服務（OpenAI 只作為選用的接力或優先服務）
 
 ---
 
@@ -75,6 +81,7 @@
 | 資料驗證 | Zod | **所有 LLM 回傳的 JSON 一律用 Zod 驗證** |
 | LLM | Groq API（OpenAI 相容格式） | 大模型：`openai/gpt-oss-120b`；小模型：`qwen/qwen3.8-27b`（原定的 `llama-3.1-8b-instant` 已從 Groq 下架，2026-12-05 改）。模型名稱一律從環境變數讀 |
 | LLM 接力 | Google Gemini API（AI Studio 免費方案，OpenAI 相容端點） | 只在 Groq **每日**額度用完時使用（見附錄 A）。模型名稱同樣從環境變數讀，接上時依實際可用的免費模型決定 |
+| LLM（選用，付費） | OpenAI API | 使用者自行儲值。可設為優先服務（`LLM_PROVIDER=openai`），或排在最後接力。模型名稱從環境變數讀 |
 | 生圖 | Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell` | 備援：Pollinations.ai（實作時再確認其當下的 API 規則） |
 | 測試 | Vitest | 純邏輯（評分、加密、schema、結構檢查）要有單元測試 |
 | 部署 | Vercel 免費方案 | |
@@ -110,6 +117,10 @@ CASE_SECRET=                       # 32 bytes 的隨機字串，用來加密真�
 GEMINI_API_KEY=                    # Google AI Studio 金鑰（接力用）
 GEMINI_MODEL_BIG=
 GEMINI_MODEL_SMALL=
+OPENAI_API_KEY=                    # OpenAI 金鑰（付費，選用）
+OPENAI_MODEL_BIG=
+OPENAI_MODEL_SMALL=
+LLM_PROVIDER=groq                  # 優先使用的服務：groq | gemini | openai
 ```
 
 ---
@@ -350,6 +361,7 @@ attempt = 1..3:
    - 每個未初始公開的證物都有 `unlock`，且 `unlock.suspectId` 存在
    - 兇手至少有 1 個 `lies`，且其 `breaksOnClueIds` 非空
    - 每個關鍵矛盾的說謊者都是兇手或共犯，且他有一條謊言能被該矛盾的證物戳破
+   - 簡報寫出每位嫌疑人的全名，且包含「發現經過」裡的時間
    - timeline 依時間排序
 2. **有解檢查（大模型扮演偵探）**：給它簡報＋所有證物（含未解鎖的）＋每位嫌疑人的 `publicStory`、`knows`、`lies.claim`。要求推出兇手（普通/困難再加動機、手法）。答對才算通過。
 3. **不太簡單檢查（大模型）**：只給簡報＋初始公開的證物＋嫌疑人基本資料。要求它猜兇手並給 0～1 的信心值。**猜對且信心 ≥ 0.7 → 判定太簡單，不通過。**
@@ -536,10 +548,11 @@ tests/                         Vitest
 
 ### M4 首頁、選關卡、生成中、案情簡報
 
-- [ ] Zustand store（含 persist）
-- [ ] `generateCase.ts` 依序呼叫管線、顯示進度、每分鐘限流時倒數重試、額度用完時提示改選精選案件
-- [ ] 首頁、選關卡、生成中、簡報畫面（現場圖先用預設插圖）
+- [x] Zustand store（含 persist）
+- [x] `generateCase.ts` 依序呼叫管線、顯示進度、每分鐘限流時倒數重試、額度用完時提示改選精選案件
+- [x] 首頁、選關卡、生成中、簡報畫面（現場圖先用預設插圖）
 - **驗收**：首頁選難度 → 選關卡（精選或 AI 生成）→ 看到簡報，全程可操作；重新整理頁面後可繼續
+  - ✅ 2026-12-08：用無頭瀏覽器實際操作驗證（精選案件全流程、重新整理後繼續、手機版面）；AI 生成畫面以模擬回應測試倒數重試、生成成功、額度用完三種情況（依 CLAUDE.md 不花 AI 額度）
 
 ### M5 審問室
 
@@ -581,7 +594,7 @@ tests/                         Vitest
 - 每次呼叫記錄 `usage.prompt_tokens / completion_tokens`（開發模式印在 console），方便估算額度。
 - 送出前節流：依上一次回應標頭的剩餘額度估算，不夠時先等（最多 60 秒）再送；估算時 `max_tokens` 全額計入。
 - 收到 429：讀 `retry-after` header，丟出 `RATE_LIMITED`；後端不自動重試。前端只在 `retryAfterSec ≤ 60` 時倒數後重試同一步，每步最多 5 次。
-- Groq 回報**每日**額度用完（429 且 `retry-after` 超過 60 秒）且有設定 `GEMINI_API_KEY` 時，`llm.ts` 改用 Gemini 執行同一個呼叫；兩邊都用完才丟出 `RATE_LIMITED`。
+- 優先服務（`LLM_PROVIDER`，預設 Groq）回報**每日**額度用完（429 且 `retry-after` 超過 60 秒；OpenAI 預付額度用完的 `insufficient_quota` 也算）時，`llm.ts` 依 groq → gemini → openai 的順序改用下一個有設定金鑰與模型的服務執行同一個呼叫；全部用完才丟出 `RATE_LIMITED`。OpenAI 用 `max_completion_tokens` 而不是 `max_tokens`。
 - 格式驗證失敗重試時，不把上次的整份輸出貼回去，只附上錯誤清單（節省額度）。
 - prompt 的 JSON 範例只寫「該填什麼」的說明，不放具體內容（實測模型會照抄具體範例）。
 - 所有 prompt 放在 `lib/case/prompts/`，是回傳字串的函式，不要散落在 route 裡。

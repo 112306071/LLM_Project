@@ -81,7 +81,7 @@ async function main() {
 
   if (values.provider) {
     if (!isProvider(values.provider)) {
-      console.error('--provider 只能是 groq 或 gemini');
+      console.error('--provider 只能是 groq、gemini 或 openai');
       process.exit(1);
     }
     setDefaultProvider(values.provider);
@@ -90,7 +90,7 @@ async function main() {
   const files = values.all ? await curatedFiles() : positionals.map((p) => path.resolve(p));
   if (files.length === 0) {
     console.error(
-      '用法：npm run verify:case -- <案件檔…>｜--all [--structural-only] [--provider groq|gemini]',
+      '用法：npm run verify:case -- <案件檔…>｜--all [--structural-only] [--provider groq|gemini|openai]',
     );
     process.exit(1);
   }

@@ -93,7 +93,8 @@ export const DAILY_LIMIT_MIN_RETRY_SEC = 300;
  * Groq：「tokens per day (TPD)」「requests per day (RPD)」；Gemini：quotaId 含「PerDay」。
  */
 export function isDailyQuotaMessage(raw: string): boolean {
-  return /per ?day|\bTPD\b|\bRPD\b/i.test(raw);
+  // OpenAI 預付額度用完時回 insufficient_quota，同樣要換下一家
+  return /per ?day|\bTPD\b|\bRPD\b|insufficient_quota/i.test(raw);
 }
 
 /** Gemini 不一定給 retry-after 標頭，改從錯誤內容的 RetryInfo.retryDelay（例："37s"）讀。 */
@@ -204,9 +205,9 @@ export async function chat(
   const body: Record<string, unknown> = {
     model,
     messages,
-    temperature: opts.temperature ?? 0.7,
-    max_tokens: maxTokens,
+    [config.maxTokensParam]: maxTokens,
   };
+  if (config.supportsTemperature) body.temperature = opts.temperature ?? 0.7;
   if (opts.json) body.response_format = { type: 'json_object' };
   if (opts.reasoningEffort) {
     body.reasoning_effort = opts.reasoningEffort;

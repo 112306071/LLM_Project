@@ -89,6 +89,7 @@ function buildHardCase(): CaseFile {
   maid.secret = { content: '偷偷交了男朋友', revealWhen: '被問到晚上是否見過誰' };
   const wife = c.suspects.find((s) => s.id === 'wife')!;
   wife.secret = { content: '私下替娘家還債', revealWhen: '被問到家裡的錢' };
+  c.publicInfo.briefing += '當晚司機黃阿財也在洋樓裡。';
   return c;
 }
 
@@ -321,6 +322,19 @@ describe('checkStructure', () => {
       const c = buildHardCase();
       c.truth.keyContradictions[1].suspectId = 'butler';
       expectError(c, /至少 2 位不同嫌疑人/);
+    });
+
+    it('簡報沒寫出嫌疑人全名（例如改用英文名）', () => {
+      const c = clone();
+      const name = c.suspects[0].name;
+      c.publicInfo.briefing = c.publicInfo.briefing.replaceAll(name, 'Mr. Chou');
+      expectError(c, new RegExp(`缺少：${name}`));
+    });
+
+    it('簡報的發現時間和「發現經過」不一致', () => {
+      const c = clone();
+      c.publicInfo.discovery = '晚上 23:10，在書房發現屍體。';
+      expectError(c, /應寫出 23:10/);
     });
 
     it('關鍵矛盾的說謊者不能是無辜者', () => {

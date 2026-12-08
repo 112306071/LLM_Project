@@ -62,6 +62,27 @@ function findDuplicates(values: string[]): string[] {
 }
 
 /**
+ * 簡報與其他公開資訊要一致：每位嫌疑人的姓名都要照名單寫出（模型常改用英文名或只寫姓），
+ * 「發現經過」裡的時間也要出現在簡報中（避免簡報與發現經過的時間對不上）。
+ */
+export function checkBriefing(
+  publicInfo: { briefing: string; discovery: string },
+  suspectNames: string[],
+): string[] {
+  const errors: string[] = [];
+  const missing = suspectNames.filter((name) => !publicInfo.briefing.includes(name));
+  if (missing.length > 0) {
+    errors.push(`簡報要照嫌疑人名單寫出每個人的全名，缺少：${missing.join('、')}`);
+  }
+  const times = publicInfo.discovery.match(/\d{1,2}:\d{2}/g) ?? [];
+  const absent = times.filter((t) => !publicInfo.briefing.includes(t));
+  if (absent.length > 0) {
+    errors.push(`簡報裡發現屍體的時間要和「發現經過」一致，應寫出 ${absent.join('、')}`);
+  }
+  return errors;
+}
+
+/**
  * 結構檢查（純程式，不呼叫 LLM）。SPEC 6.3 第 1 步。
  * 錯誤訊息以繁體中文寫成，會直接當作 feedback 交給下一輪生成。
  */
@@ -219,6 +240,12 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
       errors.push(`簡報不可提到需要審問才能取得的證物「${clue.name}」`);
     }
   }
+  errors.push(
+    ...checkBriefing(
+      caseFile.publicInfo,
+      suspects.map((s) => s.name),
+    ),
+  );
   if (clues.every((c) => c.initiallyAvailable)) {
     errors.push('至少要有 1 項證物需要審問才能取得（initiallyAvailable=false）');
   }

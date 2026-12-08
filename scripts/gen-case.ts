@@ -128,7 +128,7 @@ async function main() {
 
   if (values.provider) {
     if (!isProvider(values.provider)) {
-      console.error('--provider 只能是 groq 或 gemini');
+      console.error('--provider 只能是 groq、gemini 或 openai');
       process.exit(1);
     }
     setDefaultProvider(values.provider);
@@ -153,7 +153,7 @@ async function main() {
     const d = values.difficulty as Difficulty | undefined;
     if (!d || !DIFFICULTIES.includes(d)) {
       console.error(
-        '用法：npm run gen:case -- --difficulty easy|normal|hard [--theme 主題] [--provider groq|gemini] [--skip-verify]｜--resume 草稿檔｜--show 案件檔',
+        '用法：npm run gen:case -- --difficulty easy|normal|hard [--theme 主題] [--provider groq|gemini|openai] [--skip-verify]｜--resume 草稿檔｜--show 案件檔',
       );
       process.exit(1);
     }

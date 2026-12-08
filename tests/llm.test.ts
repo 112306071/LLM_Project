@@ -91,6 +91,8 @@ describe('Groq → Gemini 接力（llm.ts）', () => {
     vi.stubEnv('GEMINI_API_KEY', 'gemini-key');
     vi.stubEnv('GEMINI_MODEL_BIG', 'gemini-big');
     vi.stubEnv('GEMINI_MODEL_SMALL', 'gemini-small');
+    vi.stubEnv('OPENAI_API_KEY', '');
+    vi.stubEnv('LLM_PROVIDER', '');
     vi.stubGlobal('fetch', fetchMock);
     fetchMock.mockReset();
     resetRateLimitState();
@@ -100,6 +102,45 @@ describe('Groq → Gemini 接力（llm.ts）', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  const useOpenAi = () => {
+    vi.stubEnv('OPENAI_API_KEY', 'openai-key');
+    vi.stubEnv('OPENAI_MODEL_BIG', 'openai-big');
+    vi.stubEnv('OPENAI_MODEL_SMALL', 'openai-small');
+  };
+  const sentBodies = () =>
+    fetchMock.mock.calls.map(
+      ([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>,
+    );
+
+  it('有設定 OpenAI 時排在最後接力；LLM_PROVIDER=openai 時改排第一', () => {
+    useOpenAi();
+    expect(providerOrder()).toEqual(['groq', 'gemini', 'openai']);
+    setDefaultProvider(null);
+    vi.stubEnv('LLM_PROVIDER', 'openai');
+    expect(providerOrder()).toEqual(['openai', 'groq', 'gemini']);
+  });
+
+  it('OpenAI 用 max_completion_tokens，不送 max_tokens', async () => {
+    useOpenAi();
+    setDefaultProvider('openai');
+    fetchMock.mockResolvedValueOnce(ok());
+    await llmJson('big', messages, Schema, { maxTokens: 1000 });
+    expect(calledUrls()).toEqual([PROVIDERS.openai.url]);
+    expect(sentBodies()[0]).toMatchObject({ model: 'openai-big', max_completion_tokens: 2000 });
+    expect(sentBodies()[0]).not.toHaveProperty('max_tokens');
+    expect(sentBodies()[0]).not.toHaveProperty('temperature');
+  });
+
+  it('OpenAI 預付額度用完（insufficient_quota）視為每日額度，換下一家', async () => {
+    useOpenAi();
+    setDefaultProvider('openai');
+    fetchMock
+      .mockResolvedValueOnce(tooMany({ error: { message: 'quota', code: 'insufficient_quota' } }))
+      .mockResolvedValueOnce(ok());
+    await llmJson('big', messages, Schema);
+    expect(calledUrls()).toEqual([PROVIDERS.openai.url, PROVIDERS.groq.url]);
   });
 
   it('正常時只用 Groq', async () => {

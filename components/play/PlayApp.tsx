@@ -5,8 +5,9 @@ import { use, useEffect } from 'react';
 import { browser } from 'react-dom';
 import { isPlayPhase, useGameStore } from '@/lib/game/store';
 import { BriefingScreen } from '@/components/briefing/BriefingScreen';
-import { AccusePlaceholder } from '@/components/accuse/AccusePlaceholder';
+import { AccuseScreen } from '@/components/accuse/AccuseScreen';
 import { GeneratingScreen } from '@/components/generating/GeneratingScreen';
+import { RevealScreen } from '@/components/reveal/RevealScreen';
 import { RoomScreen } from '@/components/room/RoomScreen';
 import { TitleShell } from '@/components/ui/TitleShell';
 
@@ -26,6 +27,7 @@ export function PlayApp() {
   if (!playable) return <TitleShell note="回到首頁…" />;
   if (phase === 'generating') return <GeneratingScreen />;
   if (phase === 'briefing') return <BriefingScreen />;
-  if (phase === 'accusing') return <AccusePlaceholder />;
+  if (phase === 'accusing') return <AccuseScreen />;
+  if (phase === 'revealed') return <RevealScreen />;
   return <RoomScreen />;
 }

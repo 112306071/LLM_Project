@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
-import { ApiError, isAbortError } from '@/lib/game/api';
+import { isAbortError } from '@/lib/game/api';
 import { askSuspect } from '@/lib/game/interrogate';
-import { RateLimitStop } from '@/lib/game/retry';
+import { friendlyError } from '@/lib/game/messages';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
 import { ChatPanel, type PendingAsk } from './ChatPanel';
@@ -12,16 +12,6 @@ import { CluePanel } from './CluePanel';
 import { SuspectList } from './SuspectList';
 
 const EMPTY: never[] = [];
-
-function errorMessage(error: unknown): string {
-  if (error instanceof RateLimitStop) {
-    return error.reason === 'quota'
-      ? 'AI 今日額度用完了。進度已經保存，之後可以回來繼續這一局。'
-      : 'AI 一直很忙，請稍後再問一次。';
-  }
-  if (error instanceof ApiError) return error.message;
-  return '發生錯誤，請再問一次。';
-}
 
 /** 審問室（SPEC 8-5）：上方列＋左欄嫌疑人／中欄對話／右欄證物與筆記。 */
 export function RoomScreen() {
@@ -84,7 +74,7 @@ export function RoomScreen() {
       });
       return true;
     } catch (caught) {
-      if (!isAbortError(caught)) setError(errorMessage(caught));
+      if (!isAbortError(caught)) setError(friendlyError(caught));
       return false;
     } finally {
       if (abortRef.current === controller) abortRef.current = null;

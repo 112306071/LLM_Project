@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
-import type { Clue, Difficulty, PublicCase } from '@/lib/case/types';
+import type { AccuseResult, Clue, Difficulty, PublicCase } from '@/lib/case/types';
 
 export type Phase =
   'home' | 'selecting' | 'generating' | 'briefing' | 'investigating' | 'accusing' | 'revealed';
@@ -36,6 +36,8 @@ export interface GameData {
   conversations: Record<string, ChatMessage[]>;
   notes: string;
   activeSuspectId?: string;
+  /** 結案結果（揭曉畫面用） */
+  result?: AccuseResult;
   /** data URL；過大時不 persist */
   sceneImage?: string;
 }
@@ -64,6 +66,8 @@ export interface GameActions {
   goAccuse: () => void;
   /** 從指認回到審問室（還有提問次數時） */
   backToRoom: () => void;
+  /** 結案：存下結果並進入揭曉 */
+  finishCase: (result: AccuseResult) => void;
 }
 
 /** 一次問答（偵探發問＋嫌疑人回覆）。 */
@@ -87,6 +91,7 @@ export const INITIAL_GAME: GameData = {
   sealed: undefined,
   publicCase: undefined,
   activeSuspectId: undefined,
+  result: undefined,
   sceneImage: undefined,
   questionsLeft: 0,
   hintsLeft: 0,
@@ -183,6 +188,7 @@ export function persistedPart(state: GameStore): GameData {
     conversations: state.conversations,
     notes: state.notes,
     activeSuspectId: state.activeSuspectId,
+    result: state.result,
     sceneImage: state.sceneImage,
   };
   if (data.sceneImage && data.sceneImage.length > MAX_PERSISTED_IMAGE_CHARS) {
@@ -215,6 +221,7 @@ export const useGameStore = create<GameStore>()(
       setNotes: (notes) => set({ notes: notes.slice(0, MAX_NOTES_CHARS) }),
       goAccuse: () => set({ phase: 'accusing' }),
       backToRoom: () => set((s) => (s.questionsLeft > 0 ? { phase: 'investigating' } : {})),
+      finishCase: (result) => set({ phase: 'revealed', result }),
     }),
     {
       name: 'interrogation-room:game',

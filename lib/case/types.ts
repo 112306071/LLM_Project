@@ -143,3 +143,66 @@ export interface VerificationResult {
   notTrivial: { passed: boolean; guessedCulpritId: string; confidence: number };
   structural: StructuralResult;
 }
+
+/* ---------- 結案（SPEC 6.6）：只有在玩家指認之後才會把真相送到前端 ---------- */
+
+/** 推理回顧用的審問紀錄，由前端從對話整理。 */
+export interface AccuseProgress {
+  unlockedClueIds: string[];
+  questionsBySuspect: Record<string, number>;
+  presentations: { suspectId: string; clueId: string; brokeLie: boolean }[];
+}
+
+export interface CaseReview {
+  contradictions: {
+    id: string;
+    description: string;
+    liarId: string;
+    clueFound: boolean;
+    presentedToLiar: boolean;
+    lieBroken: boolean;
+  }[];
+  /** 沒解鎖的證物：問誰、什麼話題 */
+  missedClues: { id: string; name: string; howToGet: string }[];
+  /** 誤導線索的真相（取自目標的秘密） */
+  redHerrings: {
+    id: string;
+    name: string;
+    targetId: string;
+    explanation: string;
+    questionsSpentOnTarget: number;
+  }[];
+  /** 建議的破案順序 */
+  idealPath: string[];
+}
+
+export type Grade = 'S' | 'A' | 'B' | 'C';
+
+export interface AccuseParts {
+  culprit: boolean;
+  evidence?: boolean;
+  motive?: boolean;
+  method?: boolean;
+  accomplice?: boolean;
+}
+
+export interface ScoreItem {
+  label: string;
+  points: number;
+}
+
+export interface AccuseResult {
+  /** 兇手是否正確 */
+  correct: boolean;
+  parts: AccuseParts;
+  score: number;
+  grade: Grade;
+  /** 得分明細，加總等於 score */
+  scoreBreakdown: ScoreItem[];
+  reveal: {
+    truth: Truth;
+    suspectsReveal: { id: string; secret?: string; lies: string[] }[];
+  };
+  review: CaseReview;
+  judgeComment: string;
+}

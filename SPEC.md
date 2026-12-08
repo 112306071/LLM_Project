@@ -8,6 +8,7 @@
 - `/api/interrogate` 輸入新增 `unlockedClueIds`（玩家已解鎖的證物，用來檢查出示的證物是否已取得）。
 - `brokeLie` 改由後端判斷（出示的證物在這位嫌疑人某條謊言的 `breaksOnClueIds` 裡），不由模型回傳。
 - 提問次數歸零時不自動跳轉：顯示「提問次數用完了」與「前往指認」按鈕，讓玩家看完最後一個回答。
+- 前端狀態新增 `newClueIds`（顯示「新」的證物；點開或出示後拿掉）；解鎖證物時在對話中加一行系統訊息「取得新證物：…」。
 
 **v1.4 變更（2026-12-08）**
 
@@ -292,6 +293,7 @@ export interface GameState {
   hintsLeft: number;
   hintsUsed: number;
   unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+  newClueIds: string[];          // 標「新」的證物，點開或出示後拿掉
   conversations: Record<string, ChatMessage[]>;   // key = suspectId
   notes: string;
   activeSuspectId?: string;
@@ -569,10 +571,11 @@ tests/                         Vitest
 
 ### M6 證物系統
 
-- [ ] 證物解鎖（從審問回覆）、「新」標記
-- [ ] 出示證物質問，兇手被對應證物戳破時依 `reactionWhenBroken` 反應
-- [ ] 筆記區
+- [x] 證物解鎖（從審問回覆）、「新」標記
+- [x] 出示證物質問，兇手被對應證物戳破時依 `reactionWhenBroken` 反應
+- [x] 筆記區
 - **驗收**：用精選 easy 案件「林家洋樓的那一夜」，能照 4 節的範例流程解鎖配電箱紀錄並戳破管家
+  - ✅ 2026-12-09：無頭瀏覽器＋OpenAI 小模型實測：管家先說「一直在廚房、燈都開著」；問女傭停電 → 解鎖配電箱紀錄（標「新」＋系統訊息）；對管家出示配電箱紀錄 → 回「……可能是我記錯了。中途我去後院倒過垃圾，沒注意到廚房跳電；不過我沒有上樓。」（`brokeLie = true`，「新」標記拿掉）；出示無關證物不算戳破；筆記與出示紀錄重新整理後仍在
 
 ### M7 結案與評分
 

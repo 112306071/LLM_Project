@@ -67,6 +67,9 @@ ${strictReminder ? `\n注意：${strictReminder}\n` : ''}
 }`;
 }
 
+/** 只出示證物、沒有輸入問題時，代替問題的一句話 */
+export const DEFAULT_PRESENT_QUESTION = '你怎麼解釋這個？';
+
 /** 偵探這一輪的發言；出示證物時附上證物內容，戳得破謊言時提示他照反應回應。 */
 export function suspectRoleUserPrompt(input: {
   question: string;
@@ -82,6 +85,6 @@ export function suspectRoleUserPrompt(input: {
       );
     }
   }
-  lines.push(`偵探：${input.question || '你怎麼解釋這個？'}`);
+  lines.push(`偵探：${input.question || DEFAULT_PRESENT_QUESTION}`);
   return lines.join('\n');
 }

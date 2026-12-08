@@ -7,7 +7,7 @@ import { askSuspect } from '@/lib/game/interrogate';
 import { RateLimitStop } from '@/lib/game/retry';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
-import { ChatPanel } from './ChatPanel';
+import { ChatPanel, type PendingAsk } from './ChatPanel';
 import { CluePanel } from './CluePanel';
 import { SuspectList } from './SuspectList';
 
@@ -23,7 +23,7 @@ function errorMessage(error: unknown): string {
   return '發生錯誤，請再問一次。';
 }
 
-/** 審問室（SPEC 8-5）：上方列＋左欄嫌疑人／中欄對話／右欄證物。 */
+/** 審問室（SPEC 8-5）：上方列＋左欄嫌疑人／中欄對話／右欄證物與筆記。 */
 export function RoomScreen() {
   const publicCase = useGameStore((s) => s.publicCase);
   const sealed = useGameStore((s) => s.sealed);
@@ -31,10 +31,13 @@ export function RoomScreen() {
   const hintsLeft = useGameStore((s) => s.hintsLeft);
   const conversations = useGameStore((s) => s.conversations);
   const unlockedClues = useGameStore((s) => s.unlockedClues);
+  const newClueIds = useGameStore((s) => s.newClueIds);
+  const notes = useGameStore((s) => s.notes);
   const storedActiveId = useGameStore((s) => s.activeSuspectId);
-  const { selectSuspect, recordExchange, goAccuse } = useGameStore.getState();
+  const { selectSuspect, recordExchange, goAccuse, markClueSeen, setNotes } =
+    useGameStore.getState();
 
-  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingAsk | null>(null);
   const [waitSec, setWaitSec] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -51,12 +54,12 @@ export function RoomScreen() {
   const active = suspects.find((s) => s.id === storedActiveId) ?? suspects[0];
   const messages = conversations[active.id] ?? EMPTY;
 
-  async function ask(question: string): Promise<boolean> {
+  async function ask({ question, presentedClueId }: PendingAsk): Promise<boolean> {
     if (!sealed) return false;
     const controller = new AbortController();
     abortRef.current = controller;
     const suspectId = active.id;
-    setPendingQuestion(question);
+    setPending({ question, presentedClueId });
     setError(null);
     try {
       const result = await askSuspect(
@@ -65,6 +68,7 @@ export function RoomScreen() {
           suspectId,
           history: messages,
           question,
+          presentedClueId,
           unlockedClueIds: unlockedClues.map((c) => c.id),
         },
         { signal: controller.signal, onWait: setWaitSec },
@@ -72,6 +76,7 @@ export function RoomScreen() {
       recordExchange({
         suspectId,
         question,
+        presentedClueId,
         reply: result.reply,
         brokeLie: result.brokeLie,
         unlockedClues: result.unlockedClues,
@@ -83,7 +88,7 @@ export function RoomScreen() {
       return false;
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
-      setPendingQuestion(null);
+      setPending(null);
       setWaitSec(null);
     }
   }
@@ -106,12 +111,12 @@ export function RoomScreen() {
         <div className="flex gap-2">
           <Button
             variant="ghost"
-            disabled={pendingQuestion !== null}
+            disabled={pending !== null}
             onClick={() => useGameStore.setState({ phase: 'briefing' })}
           >
             案情簡報
           </Button>
-          <Button variant="secondary" disabled={pendingQuestion !== null} onClick={goAccuse}>
+          <Button variant="secondary" disabled={pending !== null} onClick={goAccuse}>
             指認兇手
           </Button>
         </div>
@@ -123,7 +128,7 @@ export function RoomScreen() {
             suspects={suspects}
             conversations={conversations}
             activeId={active.id}
-            disabled={pendingQuestion !== null}
+            disabled={pending !== null}
             onSelect={(id) => {
               selectSuspect(id);
               setError(null);
@@ -133,7 +138,8 @@ export function RoomScreen() {
         <ChatPanel
           suspect={active}
           messages={messages}
-          pendingQuestion={pendingQuestion}
+          clues={unlockedClues}
+          pending={pending}
           waitSec={waitSec}
           error={error}
           questionsLeft={questionsLeft}
@@ -141,7 +147,13 @@ export function RoomScreen() {
           onAccuse={goAccuse}
         />
         <aside className="min-h-0 min-w-0 lg:overflow-y-auto">
-          <CluePanel clues={unlockedClues} />
+          <CluePanel
+            clues={unlockedClues}
+            newClueIds={newClueIds}
+            notes={notes}
+            onSeen={markClueSeen}
+            onNotesChange={setNotes}
+          />
         </aside>
       </div>
     </div>

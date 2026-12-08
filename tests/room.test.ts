@@ -3,7 +3,14 @@ import { toPublicCase } from '@/lib/case/toPublicCase';
 import { ApiError, type PostJson } from '@/lib/game/api';
 import { askSuspect, HISTORY_MESSAGES_SENT } from '@/lib/game/interrogate';
 import { MAX_WAITS_PER_STEP, RateLimitStop, withRateLimitRetry } from '@/lib/game/retry';
-import { applyExchange, newCaseState, type ChatMessage, type Exchange } from '@/lib/game/store';
+import {
+  applyExchange,
+  MAX_NOTES_CHARS,
+  newCaseState,
+  useGameStore,
+  type ChatMessage,
+  type Exchange,
+} from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
 
 const noSleep = async () => {};
@@ -89,6 +96,33 @@ describe('一次問答（applyExchange）', () => {
     expect(twice.unlockedClues.map((c) => c.id)).toEqual(['c2', 'c3', 'c1']);
   });
 
+  it('新證物標「新」，對話中加一行系統訊息', () => {
+    const c1 = { id: 'c1', name: '配電箱紀錄', description: 'd' };
+    const next = applyExchange(start, exchange({ unlockedClues: [c1] }));
+    expect(next.newClueIds).toEqual(['c1']);
+    expect(next.conversations.maid.at(-1)).toEqual({
+      role: 'system',
+      content: '取得新證物：配電箱紀錄',
+      at: 1,
+    });
+    // 已經有的證物再解鎖一次不會再標新、也不會再出現系統訊息
+    const again = applyExchange({ ...next, newClueIds: [] }, exchange({ unlockedClues: [c1] }));
+    expect(again.newClueIds).toEqual([]);
+    expect(again.conversations.maid.filter((m) => m.role === 'system')).toHaveLength(1);
+  });
+
+  it('出示過的證物就不再標「新」', () => {
+    const state = { ...start, newClueIds: ['c1', 'c4'] };
+    const next = applyExchange(state, exchange({ presentedClueId: 'c1', question: '' }));
+    expect(next.newClueIds).toEqual(['c4']);
+    expect(next.conversations.maid[0]).toEqual({
+      role: 'player',
+      content: '',
+      presentedClueId: 'c1',
+      at: 1,
+    });
+  });
+
   it('提問次數不會變成負數；出示的證物記在偵探的訊息上', () => {
     const next = applyExchange({ ...start, questionsLeft: 0 }, exchange({ presentedClueId: 'c2' }));
     expect(next.questionsLeft).toBe(0);
@@ -117,5 +151,17 @@ describe('askSuspect', () => {
     const sent = (bodies[0] as { history: ChatMessage[] }).history;
     expect(sent).toHaveLength(HISTORY_MESSAGES_SENT);
     expect(sent[0].content).toBe('18');
+  });
+});
+
+describe('證物標記與筆記（store actions）', () => {
+  it('點開證物拿掉「新」；筆記超過上限會截斷', () => {
+    useGameStore.setState({ newClueIds: ['c1', 'c4'], notes: '' });
+    useGameStore.getState().markClueSeen('c1');
+    expect(useGameStore.getState().newClueIds).toEqual(['c4']);
+    useGameStore.getState().setNotes('管家說燈都開著');
+    expect(useGameStore.getState().notes).toBe('管家說燈都開著');
+    useGameStore.getState().setNotes('x'.repeat(MAX_NOTES_CHARS + 10));
+    expect(useGameStore.getState().notes).toHaveLength(MAX_NOTES_CHARS);
   });
 });

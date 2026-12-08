@@ -8,6 +8,7 @@ import { llmJson } from '@/lib/ai/llm';
 import { AppError } from '@/lib/errors';
 import { checkLeak, SAFE_FALLBACK_REPLY } from './leakGuard';
 import {
+  DEFAULT_PRESENT_QUESTION,
   suspectRoleSystemPrompt,
   suspectRoleUserPrompt,
   type RoleContext,
@@ -84,7 +85,7 @@ export function recentHistory(
     if (m.role === 'suspect') return { role: 'assistant', content: m.content };
     const clue = m.presentedClueId ? clues.find((c) => c.id === m.presentedClueId) : undefined;
     const prefix = clue ? `（偵探出示了證物「${clue.name}」）\n` : '';
-    return { role: 'user', content: `${prefix}偵探：${m.content}` };
+    return { role: 'user', content: `${prefix}偵探：${m.content || DEFAULT_PRESENT_QUESTION}` };
   });
 }
 

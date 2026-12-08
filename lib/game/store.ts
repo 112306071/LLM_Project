@@ -31,6 +31,8 @@ export interface GameData {
   hintsLeft: number;
   hintsUsed: number;
   unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+  /** 審問中新解鎖、玩家還沒點開看過的證物（顯示「新」） */
+  newClueIds: string[];
   conversations: Record<string, ChatMessage[]>;
   notes: string;
   activeSuspectId?: string;
@@ -54,6 +56,10 @@ export interface GameActions {
   selectSuspect: (suspectId: string) => void;
   /** 一次問答完成：記錄對話、扣提問次數、加入新解鎖的證物 */
   recordExchange: (exchange: Exchange) => void;
+  /** 點開證物：拿掉「新」標記 */
+  markClueSeen: (clueId: string) => void;
+  /** 筆記區（自動保存） */
+  setNotes: (notes: string) => void;
   /** 進入指認 */
   goAccuse: () => void;
   /** 從指認回到審問室（還有提問次數時） */
@@ -86,6 +92,7 @@ export const INITIAL_GAME: GameData = {
   hintsLeft: 0,
   hintsUsed: 0,
   unlockedClues: [],
+  newClueIds: [],
   conversations: {},
   notes: '',
 };
@@ -120,24 +127,41 @@ export function isPlayPhase(phase: Phase): boolean {
   return phase !== 'home' && phase !== 'selecting';
 }
 
-/** 把一次問答套用到狀態上（純函式，方便測試）。提問次數不會低於 0；已解鎖的證物不重複加入。 */
-export function applyExchange(
-  state: Pick<GameData, 'conversations' | 'questionsLeft' | 'unlockedClues'>,
-  exchange: Exchange,
-): Pick<GameData, 'conversations' | 'questionsLeft' | 'unlockedClues'> {
+/** 筆記長度上限（localStorage 空間有限） */
+export const MAX_NOTES_CHARS = 5000;
+
+type ExchangeState = Pick<
+  GameData,
+  'conversations' | 'questionsLeft' | 'unlockedClues' | 'newClueIds'
+>;
+
+/**
+ * 把一次問答套用到狀態上（純函式，方便測試）：記錄對話、扣 1 次提問（不低於 0）、
+ * 加入新解鎖的證物（不重複），並在對話中加一行系統訊息、標上「新」。
+ */
+export function applyExchange(state: ExchangeState, exchange: Exchange): ExchangeState {
   const { suspectId, question, presentedClueId, reply, brokeLie, at } = exchange;
   const player: ChatMessage = { role: 'player', content: question, at };
   if (presentedClueId) player.presentedClueId = presentedClueId;
   const suspect: ChatMessage = { role: 'suspect', content: reply, brokeLie, at };
   const known = new Set(state.unlockedClues.map((c) => c.id));
   const fresh = exchange.unlockedClues.filter((c) => !known.has(c.id));
+  const notices: ChatMessage[] = fresh.map((c) => ({
+    role: 'system',
+    content: `取得新證物：${c.name}`,
+    at,
+  }));
   return {
     conversations: {
       ...state.conversations,
-      [suspectId]: [...(state.conversations[suspectId] ?? []), player, suspect],
+      [suspectId]: [...(state.conversations[suspectId] ?? []), player, suspect, ...notices],
     },
     questionsLeft: Math.max(0, state.questionsLeft - 1),
     unlockedClues: [...state.unlockedClues, ...fresh],
+    newClueIds: [
+      ...state.newClueIds.filter((id) => id !== presentedClueId),
+      ...fresh.map((c) => c.id),
+    ],
   };
 }
 
@@ -155,6 +179,7 @@ export function persistedPart(state: GameStore): GameData {
     hintsLeft: state.hintsLeft,
     hintsUsed: state.hintsUsed,
     unlockedClues: state.unlockedClues,
+    newClueIds: state.newClueIds,
     conversations: state.conversations,
     notes: state.notes,
     activeSuspectId: state.activeSuspectId,
@@ -185,6 +210,9 @@ export const useGameStore = create<GameStore>()(
       goHome: () => set({ ...INITIAL_GAME }),
       selectSuspect: (suspectId) => set({ activeSuspectId: suspectId }),
       recordExchange: (exchange) => set((s) => applyExchange(s, exchange)),
+      markClueSeen: (clueId) =>
+        set((s) => ({ newClueIds: s.newClueIds.filter((id) => id !== clueId) })),
+      setNotes: (notes) => set({ notes: notes.slice(0, MAX_NOTES_CHARS) }),
       goAccuse: () => set({ phase: 'accusing' }),
       backToRoom: () => set((s) => (s.questionsLeft > 0 ? { phase: 'investigating' } : {})),
     }),

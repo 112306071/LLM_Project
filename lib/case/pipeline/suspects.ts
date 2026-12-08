@@ -43,7 +43,7 @@ export async function runSuspect(draft: CaseDraft, suspectId: string): Promise<C
       { role: 'user', content: suspectUserPrompt(draft, suspectId) },
     ],
     suspectDetailSchemaFor(draft, suspectId),
-    { temperature: 0.9, maxTokens: 2500, reasoningEffort: 'medium', label: `suspect:${suspectId}` },
+    { temperature: 0.9, maxTokens: 4000, reasoningEffort: 'medium', label: `suspect:${suspectId}` },
   );
 
   const suspect = mergeSuspect(draft, suspectId, data);

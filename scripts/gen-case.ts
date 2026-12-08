@@ -86,11 +86,19 @@ async function newOutline(
   console.log(
     `▶ 大綱（${difficulty}${theme ? `，主題：${theme}` : '，隨機主題'}，第 ${attempt} 次嘗試）…`,
   );
-  const draft = await withRateLimitWait('大綱', () =>
-    runOutline({ difficulty, theme, feedback, attempt }),
-  );
-  console.log(`  ✓ ${draft.outline.publicInfo.title}｜草稿：${await saveDraft(draft)}`);
-  return draft;
+  try {
+    const draft = await withRateLimitWait('大綱', () =>
+      runOutline({ difficulty, theme, feedback, attempt }),
+    );
+    console.log(`  ✓ ${draft.outline.publicInfo.title}｜草稿：${await saveDraft(draft)}`);
+    return draft;
+  } catch (error) {
+    // 大綱格式連錯兩次也算一次失敗的嘗試，還有次數就換一份新大綱
+    if (!(error instanceof AppError) || error.code !== 'LLM_INVALID_OUTPUT') throw error;
+    if (attempt >= MAX_ATTEMPTS) throw error;
+    console.log(`  ✗ 大綱格式不符，算作第 ${attempt} 次失敗：${error.message}`);
+    return newOutline(difficulty, theme, attempt + 1, feedback);
+  }
 }
 
 const STEP_LABEL: Record<VerifyStep, string> = {

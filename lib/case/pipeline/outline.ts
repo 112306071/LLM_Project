@@ -24,7 +24,7 @@ export async function runOutline(input: OutlineInput): Promise<CaseDraft> {
       { role: 'user', content: outlineUserPrompt(theme) },
     ],
     outlineSchemaFor(input.difficulty),
-    { temperature: 0.9, maxTokens: 5500, reasoningEffort: 'medium', label: 'outline' },
+    { temperature: 0.9, maxTokens: 6000, reasoningEffort: 'medium', label: 'outline' },
   );
 
   if (!outline.truth.accompliceId) delete outline.truth.accompliceId;

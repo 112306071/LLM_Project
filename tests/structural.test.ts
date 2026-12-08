@@ -323,6 +323,12 @@ describe('checkStructure', () => {
       expectError(c, /至少 2 位不同嫌疑人/);
     });
 
+    it('關鍵矛盾的說謊者不能是無辜者', () => {
+      const c = clone();
+      c.truth.keyContradictions[0].suspectId = 'maid';
+      expectError(c, /說謊者 maid 是無辜者/);
+    });
+
     it('hard 要求全部無辜者都有秘密', () => {
       const c = buildHardCase();
       delete c.suspects.find((s) => s.id === 'wife')!.secret;

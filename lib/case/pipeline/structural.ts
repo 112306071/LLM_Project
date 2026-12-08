@@ -171,6 +171,12 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
   }
   for (const k of truth.keyContradictions) {
     const liar = suspects.find((s) => s.id === k.suspectId);
+    // 無辜者的小謊由秘密處理；關鍵矛盾若指向無辜者，會和誤導線索疊加，把偵探推向錯的人
+    if (liar && isInnocent(liar.id)) {
+      errors.push(
+        `關鍵矛盾 ${k.id} 的說謊者 ${k.suspectId} 是無辜者，關鍵矛盾只能是兇手或共犯的謊言`,
+      );
+    }
     if (
       liar &&
       !liar.lies.some((lie) => lie.breaksOnClueIds.some((id) => k.clueIds.includes(id)))

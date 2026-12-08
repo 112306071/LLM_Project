@@ -66,10 +66,33 @@ export type Outline = z.infer<typeof OutlineBaseSchema>;
 export type OutlineSuspect = z.infer<typeof OutlineSuspectSchema>;
 export type KeyClueSketch = z.infer<typeof KeyClueSketchSchema>;
 
+/** 模型常把死者（victim）也放進 actorIds；SPEC 規定只放嫌疑人，直接刪掉即可，不必重叫模型。 */
+function dropNonSuspectActors(o: Outline): Outline {
+  const ids = new Set(o.suspects.map((s) => s.id));
+  const timeline = o.truth.timeline.map((e) => ({
+    ...e,
+    actorIds: e.actorIds.filter((id) => ids.has(id)),
+  }));
+  return { ...o, truth: { ...o.truth, timeline } };
+}
+
+/**
+ * 模型常把誤導目標指到兇手或共犯身上；誤導目標本來就可由程式決定（SPEC 6.2「outline 產出」），
+ * 所以不合格時直接改選一位無辜者（優先選標了 hasSecret 的人），不為此重叫模型。
+ */
+export function normalizeOutline(o: Outline): Outline {
+  o = dropNonSuspectActors(o);
+  const guilty = new Set([o.truth.culpritId, o.truth.accompliceId ?? null]);
+  const innocents = o.suspects.filter((s) => !guilty.has(s.id));
+  if (innocents.some((s) => s.id === o.redHerringTargetId)) return o;
+  const pick = innocents.find((s) => s.hasSecret) ?? innocents[0];
+  return pick ? { ...o, redHerringTargetId: pick.id } : o;
+}
+
 /** 依難度產生 outline 的 schema，數量與引用錯誤在這一層就擋下（觸發 chatJson 重試）。 */
 export function outlineSchemaFor(difficulty: Difficulty) {
   const config = DIFFICULTY_CONFIG[difficulty];
-  return OutlineBaseSchema.superRefine((o, ctx) => {
+  return OutlineBaseSchema.transform(normalizeOutline).superRefine((o, ctx) => {
     const issue = (message: string, path: (string | number)[] = []) =>
       ctx.addIssue({ code: 'custom', message, path });
 
@@ -131,6 +154,15 @@ export function outlineSchemaFor(difficulty: Difficulty) {
     if (!o.truth.keyContradictions.some((k) => k.suspectId === o.truth.culpritId)) {
       issue('至少要有 1 個關鍵矛盾是兇手的謊言', ['truth', 'keyContradictions']);
     }
+    o.truth.keyContradictions.forEach((k, i) => {
+      if (exists(k.suspectId) && isInnocent(k.suspectId)) {
+        issue('關鍵矛盾的說謊者只能是兇手或共犯，不可以是無辜者', [
+          'truth',
+          'keyContradictions',
+          i,
+        ]);
+      }
+    });
     if (config.contradictionsSpread) {
       const liars = new Set(o.truth.keyContradictions.map((k) => k.suspectId));
       if (liars.size < 2) {

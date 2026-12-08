@@ -67,7 +67,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
   hard: {
     suspectCount: 5,
     keyContradictions: 3,
-    contradictionStyle: '分散在不同人的證詞',
+    contradictionStyle: '分散在兇手與共犯兩人的證詞',
     contradictionsSpread: true,
     redHerrings: 3,
     redHerringsSameTarget: true,

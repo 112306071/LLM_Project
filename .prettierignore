@@ -3,3 +3,5 @@ node_modules
 package-lock.json
 next-env.d.ts
 *.md
+# 案件檔由 verify:case 以 JSON.stringify 寫回，不用 Prettier 排版
+data/cases/

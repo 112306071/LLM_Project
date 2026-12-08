@@ -86,7 +86,7 @@ export async function runClues(draft: CaseDraft): Promise<CaseDraft> {
       { role: 'user', content: cluesUserPrompt() },
     ],
     cluesSchemaFor(draft),
-    { temperature: 0.9, maxTokens: 2200, reasoningEffort: 'low', label: 'clues' },
+    { temperature: 0.9, maxTokens: 3000, reasoningEffort: 'low', label: 'clues' },
   );
 
   const suspectIds = new Set(draft.outline.suspects.map((s) => s.id));

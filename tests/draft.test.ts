@@ -155,19 +155,40 @@ describe('outlineSchemaFor', () => {
     expect(messages(o).join()).toContain('證物不能由兇手或共犯透露');
   });
 
-  it('easy 不可有共犯、誤導目標必須是無辜者', () => {
+  it('easy 不可有共犯', () => {
     const o = easyOutline();
     o.truth.accompliceId = 'maid';
-    o.redHerringTargetId = 'butler';
-    const errors = messages(o).join();
-    expect(errors).toContain('此難度沒有共犯');
-    expect(errors).toContain('redHerringTargetId 必須是無辜嫌疑人');
+    expect(messages(o).join()).toContain('此難度沒有共犯');
   });
 
-  it('actorIds 放了死者', () => {
+  it('誤導目標指到兇手時，由程式改選有秘密的無辜者', () => {
     const o = easyOutline();
-    o.truth.timeline[0].actorIds = ['victim'];
-    expect(messages(o).join()).toContain('actorIds 只能放嫌疑人 id');
+    o.redHerringTargetId = 'butler';
+    for (const s of o.suspects) s.hasSecret = s.id === 'nephew';
+    const r = schema.safeParse(o);
+    expect(r.success && r.data.redHerringTargetId).toBe('nephew');
+  });
+
+  it('誤導目標不存在時，改選無辜者', () => {
+    const o = easyOutline();
+    o.redHerringTargetId = 'ghost';
+    for (const s of o.suspects) s.hasSecret = false;
+    const r = schema.safeParse(o);
+    expect(r.success && r.data.redHerringTargetId).not.toBe('ghost');
+    expect(r.success && r.data.redHerringTargetId).not.toBe('butler');
+  });
+
+  it('關鍵矛盾的說謊者不可以是無辜者', () => {
+    const o = easyOutline();
+    o.truth.keyContradictions[0].suspectId = 'maid';
+    expect(messages(o).join()).toContain('說謊者只能是兇手或共犯');
+  });
+
+  it('actorIds 放了死者時由程式刪掉', () => {
+    const o = easyOutline();
+    o.truth.timeline[0].actorIds = ['victim', ...o.truth.timeline[0].actorIds];
+    const r = schema.safeParse(o);
+    expect(r.success && r.data.truth.timeline[0].actorIds).not.toContain('victim');
   });
 
   it('id 必須是英文 slug', () => {

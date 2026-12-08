@@ -3,7 +3,6 @@ import { requireEnv } from '@/lib/env';
 import { AppError } from '@/lib/errors';
 import { getDefaultProvider, PROVIDERS, type Provider } from './providers';
 
-const REQUEST_TIMEOUT_MS = 90_000;
 const DEFAULT_RETRY_AFTER_SEC = 30;
 /** 服務暫時過載（HTTP 503）時建議的等待秒數 */
 const OVERLOADED_RETRY_AFTER_SEC = 15;
@@ -223,11 +222,16 @@ export async function chat(
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(config.requestTimeoutMs),
     });
   } catch (cause) {
     // 逾時多半是服務端排隊太久，跟 503 一樣當成「忙碌，稍後重試」
     if (cause instanceof Error && cause.name === 'TimeoutError') {
+      if (process.env.NODE_ENV !== 'production') {
+        console.info(
+          `[${provider}] ${opts.label ?? 'chat'} 逾時（${config.requestTimeoutMs / 1000} 秒沒有回應）`,
+        );
+      }
       throw new AppError(
         'RATE_LIMITED',
         `AI 服務回應逾時，請 ${OVERLOADED_RETRY_AFTER_SEC} 秒後再試`,

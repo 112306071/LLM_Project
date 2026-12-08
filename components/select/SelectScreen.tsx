@@ -119,7 +119,7 @@ export function SelectScreen() {
         >
           <span className="text-xl font-semibold text-amber-300">AI 隨機生成</span>
           <span className="text-sm text-stone-300">
-            由 AI 寫一宗全新的命案，主題隨機（舊時代與現代都有可能），約需 3～10 分鐘。
+            由 AI 寫一宗全新的命案，主題隨機（舊時代與現代都有可能），約需 5～15 分鐘。
           </span>
           <span className="text-xs text-stone-500">
             AI 每天的免費額度有限，用完時請改選上面的精選案件。

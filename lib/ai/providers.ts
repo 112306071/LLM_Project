@@ -17,6 +17,8 @@ export interface ProviderConfig {
   maxTokensParam: 'max_tokens' | 'max_completion_tokens';
   /** OpenAI 推理模型只接受預設 temperature（1），送其他值會 400 */
   supportsTemperature: boolean;
+  /** 單次請求的逾時（毫秒）。OpenAI 推理模型寫長篇 JSON 常超過 90 秒 */
+  requestTimeoutMs: number;
 }
 
 export const PROVIDERS: Record<Provider, ProviderConfig> = {
@@ -29,6 +31,7 @@ export const PROVIDERS: Record<Provider, ProviderConfig> = {
     maxTokensScale: 1,
     maxTokensParam: 'max_tokens',
     supportsTemperature: true,
+    requestTimeoutMs: 90_000,
   },
   gemini: {
     url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
@@ -39,6 +42,7 @@ export const PROVIDERS: Record<Provider, ProviderConfig> = {
     maxTokensScale: 2,
     maxTokensParam: 'max_tokens',
     supportsTemperature: true,
+    requestTimeoutMs: 90_000,
   },
   openai: {
     url: 'https://api.openai.com/v1/chat/completions',
@@ -50,6 +54,7 @@ export const PROVIDERS: Record<Provider, ProviderConfig> = {
     maxTokensScale: 2,
     maxTokensParam: 'max_completion_tokens',
     supportsTemperature: false,
+    requestTimeoutMs: 240_000,
   },
 };
 

@@ -50,6 +50,25 @@ export interface GameActions {
   backToSelect: () => void;
   /** 回到首頁並清掉這一局 */
   goHome: () => void;
+  /** 審問室左欄切換嫌疑人 */
+  selectSuspect: (suspectId: string) => void;
+  /** 一次問答完成：記錄對話、扣提問次數、加入新解鎖的證物 */
+  recordExchange: (exchange: Exchange) => void;
+  /** 進入指認 */
+  goAccuse: () => void;
+  /** 從指認回到審問室（還有提問次數時） */
+  backToRoom: () => void;
+}
+
+/** 一次問答（偵探發問＋嫌疑人回覆）。 */
+export interface Exchange {
+  suspectId: string;
+  question: string;
+  presentedClueId?: string;
+  reply: string;
+  brokeLie: boolean;
+  unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+  at: number;
 }
 
 export type GameStore = GameData & GameActions;
@@ -101,6 +120,27 @@ export function isPlayPhase(phase: Phase): boolean {
   return phase !== 'home' && phase !== 'selecting';
 }
 
+/** 把一次問答套用到狀態上（純函式，方便測試）。提問次數不會低於 0；已解鎖的證物不重複加入。 */
+export function applyExchange(
+  state: Pick<GameData, 'conversations' | 'questionsLeft' | 'unlockedClues'>,
+  exchange: Exchange,
+): Pick<GameData, 'conversations' | 'questionsLeft' | 'unlockedClues'> {
+  const { suspectId, question, presentedClueId, reply, brokeLie, at } = exchange;
+  const player: ChatMessage = { role: 'player', content: question, at };
+  if (presentedClueId) player.presentedClueId = presentedClueId;
+  const suspect: ChatMessage = { role: 'suspect', content: reply, brokeLie, at };
+  const known = new Set(state.unlockedClues.map((c) => c.id));
+  const fresh = exchange.unlockedClues.filter((c) => !known.has(c.id));
+  return {
+    conversations: {
+      ...state.conversations,
+      [suspectId]: [...(state.conversations[suspectId] ?? []), player, suspect],
+    },
+    questionsLeft: Math.max(0, state.questionsLeft - 1),
+    unlockedClues: [...state.unlockedClues, ...fresh],
+  };
+}
+
 /** 現場圖太大時不存（localStorage 約 5MB 上限）。 */
 export const MAX_PERSISTED_IMAGE_CHARS = 1_500_000;
 
@@ -143,6 +183,10 @@ export const useGameStore = create<GameStore>()(
       backToSelect: () =>
         set((s) => ({ ...INITIAL_GAME, phase: 'selecting', difficulty: s.difficulty })),
       goHome: () => set({ ...INITIAL_GAME }),
+      selectSuspect: (suspectId) => set({ activeSuspectId: suspectId }),
+      recordExchange: (exchange) => set((s) => applyExchange(s, exchange)),
+      goAccuse: () => set({ phase: 'accusing' }),
+      backToRoom: () => set((s) => (s.questionsLeft > 0 ? { phase: 'investigating' } : {})),
     }),
     {
       name: 'interrogation-room:game',

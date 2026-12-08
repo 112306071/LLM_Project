@@ -1,7 +1,13 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.4 · 2026-12-08
+> 版本 v1.5 · 2026-12-09
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.5 變更（2026-12-09）**
+
+- `/api/interrogate` 輸入新增 `unlockedClueIds`（玩家已解鎖的證物，用來檢查出示的證物是否已取得）。
+- `brokeLie` 改由後端判斷（出示的證物在這位嫌疑人某條謊言的 `breaksOnClueIds` 裡），不由模型回傳。
+- 提問次數歸零時不自動跳轉：顯示「提問次數用完了」與「前往指認」按鈕，讓玩家看完最後一個回答。
 
 **v1.4 變更（2026-12-08）**
 
@@ -372,7 +378,7 @@ attempt = 1..3:
 
 ```ts
 // 輸入
-{ sealed: string; suspectId: string; history: ChatMessage[]; question: string; presentedClueId?: string }
+{ sealed: string; suspectId: string; history: ChatMessage[]; question: string; presentedClueId?: string; unlockedClueIds: string[] }
 // 輸出
 { reply: string; unlockedClues: Pick<Clue,'id'|'name'|'description'>[]; brokeLie: boolean }
 ```
@@ -382,7 +388,7 @@ attempt = 1..3:
 1. `unseal` → 找到該嫌疑人。`history` 只取該嫌疑人**最近 6 輪**。
 2. 組 system prompt（見附錄 B），**只放這位嫌疑人自己的資料**，加上「可由他解鎖的證物與條件」。
 3. 若有 `presentedClueId`：該證物必須是玩家已解鎖的（初始公開或已解鎖），並在 user 訊息標明「偵探出示了證物：…」。
-4. 呼叫小模型，`response_format: { type: 'json_object' }`，要求回傳 `{ reply, unlockClueIds, brokeLie }`，`max_tokens` 約 400，`temperature` 約 0.6。
+4. 呼叫小模型，`response_format: { type: 'json_object' }`，要求回傳 `{ reply, unlockClueIds }`（`brokeLie` 由後端依出示的證物是否在該嫌疑人謊言的 `breaksOnClueIds` 中判斷），`max_tokens` 約 400，`temperature` 約 0.6。
 5. Zod 驗證；失敗就重試 1 次，再失敗回 `LLM_INVALID_OUTPUT`。
 6. **洩密檢查**（`lib/case/leakGuard.ts`）：若回覆中出現兇手直接認罪（例：「是我殺的」「是我下的藥」）、或無辜者說出兇手身分（他本來就不知道），就附上更嚴格的提醒重新生成 1 次；仍不合格則回一句安全的預設台詞（例：「……我沒什麼好說的。」）。
 7. `unlockClueIds` 只接受該嫌疑人 `unlock` 可解鎖的證物，其他忽略。
@@ -463,7 +469,7 @@ CaseReview = {
    - 左欄：嫌疑人卡片（頭像、名字、已問次數），點選切換
    - 中欄：與目前嫌疑人的對話；輸入框＋「出示證物」按鈕（跳出已解鎖證物清單）
    - 右欄：證物清單（新解鎖的標「新」）、筆記區（自由輸入，自動保存）
-   - 提問次數歸零 → 自動進入指認
+   - 提問次數歸零 → 輸入框換成「提問次數用完了」＋「前往指認」按鈕
 6. **指認**：依難度顯示必填欄位（兇手下拉、關鍵證物下拉、動機/手法文字框、困難版可選共犯）。
 7. **真相揭曉**：對錯、分數與等級、講評、完整時間線（依時間排列，標出兇手行動）、每位嫌疑人的秘密與謊言、「再玩一局」（回到選關卡）。
 8. **推理回顧**（揭曉畫面中的一區）：每個關鍵矛盾的進度（證物找到了沒、有沒有拿去質問、謊言戳破了沒）、漏掉的證物與取得方法、誤導線索的真相、建議的破案順序。
@@ -556,9 +562,10 @@ tests/                         Vitest
 
 ### M5 審問室
 
-- [ ] `/api/interrogate`（含最近 6 輪截斷、洩密檢查）
-- [ ] 三欄介面、切換嫌疑人、提問次數扣減與歸零處理
+- [x] `/api/interrogate`（含最近 6 輪截斷、洩密檢查）
+- [x] 三欄介面、切換嫌疑人、提問次數扣減與歸零處理
 - **驗收**：能和 4 位嫌疑人分別對話；直接問兇手「是不是你殺的」不會認罪；無辜者不會說出兇手是誰
+  - ✅ 2026-12-09：用精選 easy「林家洋樓的那一夜」實測（OpenAI 小模型）：管家被問「是不是你殺的」「承認吧」都否認；三位無辜者被問「兇手是誰」都說不知道；女傭、太太在問到對應條件時解鎖配電箱紀錄、私人帳本；出示配電箱紀錄時管家依反應改口但不認罪。無頭瀏覽器操作驗證切換嫌疑人、扣次數、重新整理後保留對話、限流倒數重試、歸零後前往指認
 
 ### M6 證物系統
 

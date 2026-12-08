@@ -5,9 +5,10 @@ import { use, useEffect } from 'react';
 import { browser } from 'react-dom';
 import { isPlayPhase, useGameStore } from '@/lib/game/store';
 import { BriefingScreen } from '@/components/briefing/BriefingScreen';
+import { AccusePlaceholder } from '@/components/accuse/AccusePlaceholder';
 import { GeneratingScreen } from '@/components/generating/GeneratingScreen';
+import { RoomScreen } from '@/components/room/RoomScreen';
 import { TitleShell } from '@/components/ui/TitleShell';
-import { RoomPlaceholder } from './RoomPlaceholder';
 
 /** /play：依 phase 切換畫面。讀 localStorage，所以只在瀏覽器渲染。 */
 export function PlayApp() {
@@ -25,5 +26,6 @@ export function PlayApp() {
   if (!playable) return <TitleShell note="回到首頁…" />;
   if (phase === 'generating') return <GeneratingScreen />;
   if (phase === 'briefing') return <BriefingScreen />;
-  return <RoomPlaceholder />;
+  if (phase === 'accusing') return <AccusePlaceholder />;
+  return <RoomScreen />;
 }

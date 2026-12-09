@@ -6,8 +6,8 @@
 import { IMAGE_SIZE, type ImageKind } from './imageStyle';
 
 export const IMAGE_TIMEOUT_MS = 60_000;
-/** OpenAI 生圖較慢（中畫質約 10～60 秒） */
-export const OPENAI_IMAGE_TIMEOUT_MS = 150_000;
+/** OpenAI 生圖通常 25～35 秒；偶爾會卡很久，90 秒沒回應就改用備援，不讓玩家一直等 */
+export const OPENAI_IMAGE_TIMEOUT_MS = 90_000;
 
 /** OpenAI 生圖的尺寸（只支援固定幾種）：現場圖用橫向，肖像用正方形 */
 const OPENAI_SIZE: Record<ImageRequest['kind'], string> = {

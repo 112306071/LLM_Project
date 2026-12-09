@@ -237,3 +237,10 @@ describe('interrogate()', () => {
     expect(parsed.success).toBe(false);
   });
 });
+
+describe('證物透露規則', () => {
+  it('prompt 要求說出證物內容就一定要回報 id', () => {
+    const prompt = suspectRoleSystemPrompt(buildRoleContext(easyCase, 'maid'));
+    expect(prompt).toContain('就一定要把它的 id 放進 unlockClueIds');
+  });
+});

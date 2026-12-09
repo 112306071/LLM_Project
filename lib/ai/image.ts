@@ -15,6 +15,18 @@ const OPENAI_SIZE: Record<ImageRequest['kind'], string> = {
   portrait: '1024x1024',
 };
 const OPENAI_QUALITIES = ['low', 'medium', 'high'] as const;
+type OpenAiQuality = (typeof OPENAI_QUALITIES)[number];
+
+/**
+ * 畫質：現場圖用 OPENAI_IMAGE_QUALITY（預設 medium）；肖像只會縮成小頭像，
+ * 用 OPENAI_PORTRAIT_QUALITY（預設 low，費用約 medium 的四分之一）。
+ */
+export function openaiQuality(kind: ImageKind): OpenAiQuality {
+  const [name, fallback]: [string, OpenAiQuality] =
+    kind === 'portrait' ? ['OPENAI_PORTRAIT_QUALITY', 'low'] : ['OPENAI_IMAGE_QUALITY', 'medium'];
+  const value = process.env[name]?.trim();
+  return OPENAI_QUALITIES.find((q) => q === value) ?? fallback;
+}
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -52,8 +64,6 @@ export async function openaiImage(req: ImageRequest, fetcher: FetchLike): Promis
   const key = process.env.OPENAI_API_KEY?.trim();
   const model = process.env.OPENAI_IMAGE_MODEL?.trim();
   if (!key || !model) return null;
-  const qualityEnv = process.env.OPENAI_IMAGE_QUALITY?.trim();
-  const quality = OPENAI_QUALITIES.find((q) => q === qualityEnv) ?? 'medium';
 
   const response = await fetcher('https://api.openai.com/v1/images/generations', {
     method: 'POST',
@@ -62,7 +72,7 @@ export async function openaiImage(req: ImageRequest, fetcher: FetchLike): Promis
       model,
       prompt: req.prompt,
       size: OPENAI_SIZE[req.kind],
-      quality,
+      quality: openaiQuality(req.kind),
       n: 1,
       // JPEG 比 PNG 小很多，存進 localStorage 才不會爆
       output_format: 'jpeg',

@@ -4,6 +4,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import type { PublicClue, PublicSuspect } from '@/lib/case/types';
 import type { ChatMessage } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
+import { Portrait } from '@/components/ui/Portrait';
 
 export const MAX_QUESTION_CHARS = 300;
 
@@ -69,11 +70,14 @@ export function ChatPanel(props: Props) {
       aria-label={`審問${suspect.name}`}
       className="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
     >
-      <header className="rounded-md border border-stone-700 bg-stone-900/60 px-4 py-3">
-        <h2 className="text-lg font-semibold">{suspect.name}</h2>
-        <p className="text-sm text-stone-400">
-          {suspect.age} 歲・{suspect.occupation}・與死者：{suspect.relationToVictim}
-        </p>
+      <header className="flex items-center gap-4 rounded-md border border-stone-700 bg-stone-900/60 px-4 py-3">
+        <Portrait suspect={suspect} size="xl" />
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl font-bold tracking-wide">{suspect.name}</h2>
+          <p className="text-sm text-stone-400">
+            {suspect.age} 歲・{suspect.occupation}・與死者：{suspect.relationToVictim}
+          </p>
+        </div>
       </header>
 
       <div
@@ -90,7 +94,7 @@ export function ChatPanel(props: Props) {
           <Bubble
             key={`${m.at}-${i}`}
             message={m}
-            speaker={suspect.name}
+            suspect={suspect}
             clueName={clueName(m.presentedClueId)}
           />
         ))}
@@ -98,14 +102,10 @@ export function ChatPanel(props: Props) {
           <>
             <Bubble
               message={{ role: 'player', content: pending.question, at: 0 }}
-              speaker=""
+              suspect={suspect}
               clueName={clueName(pending.presentedClueId)}
             />
-            <p className="text-sm text-stone-400">
-              {waitSec !== null
-                ? `AI 休息中，${waitSec} 秒後自動再試…`
-                : `${suspect.name}正在思考…`}
-            </p>
+            <Typing suspect={suspect} waitSec={waitSec} />
           </>
         )}
       </div>
@@ -208,13 +208,42 @@ export function ChatPanel(props: Props) {
   );
 }
 
+/** 嫌疑人還在回答：頭像＋跳動的「…」；遇到流量限制時改顯示倒數。 */
+function Typing({ suspect, waitSec }: { suspect: PublicSuspect; waitSec: number | null }) {
+  return (
+    <div className="flex animate-fade-in items-end gap-2">
+      <Portrait suspect={suspect} size="sm" />
+      {waitSec !== null ? (
+        <p className="rounded-lg bg-stone-800/70 px-3 py-2 text-sm text-stone-400">
+          AI 休息中，{waitSec} 秒後自動再試…
+        </p>
+      ) : (
+        <p
+          role="status"
+          aria-label={`${suspect.name}正在回答`}
+          className="flex gap-1 rounded-lg rounded-bl-none bg-stone-800 px-4 py-3"
+        >
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              aria-hidden
+              style={{ animationDelay: `${i * 0.18}s` }}
+              className="size-2 animate-typing rounded-full bg-stone-300"
+            />
+          ))}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Bubble({
   message,
-  speaker,
+  suspect,
   clueName,
 }: {
   message: ChatMessage;
-  speaker: string;
+  suspect: PublicSuspect;
   clueName?: string;
 }) {
   if (message.role === 'system') {
@@ -225,23 +254,32 @@ function Bubble({
     );
   }
   const mine = message.role === 'player';
+  if (mine) {
+    return (
+      <div className="flex flex-col items-end gap-1">
+        <span className="text-xs text-stone-500">你</span>
+        {clueName && (
+          <span className="rounded bg-amber-900/60 px-2 py-0.5 text-xs text-amber-100">
+            出示證物「{clueName}」
+          </span>
+        )}
+        {message.content && (
+          <p className="max-w-[85%] whitespace-pre-line rounded-lg rounded-br-none bg-amber-700/40 px-3 py-2 leading-7 text-amber-50">
+            {message.content}
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
-    <div className={`flex flex-col gap-1 ${mine ? 'items-end' : 'items-start'}`}>
-      <span className="text-xs text-stone-500">{mine ? '你' : speaker}</span>
-      {mine && clueName && (
-        <span className="rounded bg-amber-900/60 px-2 py-0.5 text-xs text-amber-100">
-          出示證物「{clueName}」
-        </span>
-      )}
-      {message.content && (
-        <p
-          className={`max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 leading-7 ${
-            mine ? 'bg-amber-700/40 text-amber-50' : 'bg-stone-800 text-stone-100'
-          }`}
-        >
+    <div className="flex items-end gap-2">
+      <Portrait suspect={suspect} size="sm" />
+      <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-1">
+        <span className="text-xs text-stone-500">{suspect.name}</span>
+        <p className="whitespace-pre-line rounded-lg rounded-bl-none bg-stone-800 px-3 py-2 leading-7 text-stone-100">
           {message.content}
         </p>
-      )}
+      </div>
     </div>
   );
 }

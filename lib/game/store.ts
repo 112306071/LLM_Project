@@ -42,6 +42,8 @@ export interface GameData {
   result?: AccuseResult;
   /** data URL；過大時不 persist */
   sceneImage?: string;
+  /** 嫌疑人頭像（key 為 suspectId，縮小後的 data URL） */
+  portraits: Record<string, string>;
 }
 
 export interface GameActions {
@@ -74,6 +76,8 @@ export interface GameActions {
   addHint: (hint: string) => void;
   /** 現場圖生成完成 */
   setSceneImage: (caseId: string, image: string) => void;
+  /** 嫌疑人頭像生成完成 */
+  setPortrait: (caseId: string, suspectId: string, image: string) => void;
 }
 
 /** 一次問答（偵探發問＋嫌疑人回覆）。 */
@@ -99,6 +103,7 @@ export const INITIAL_GAME: GameData = {
   activeSuspectId: undefined,
   result: undefined,
   sceneImage: undefined,
+  portraits: {},
   questionsLeft: 0,
   hintsLeft: 0,
   hintsUsed: 0,
@@ -179,6 +184,8 @@ export function applyExchange(state: ExchangeState, exchange: Exchange): Exchang
 
 /** 現場圖太大時不存（localStorage 約 5MB 上限）。 */
 export const MAX_PERSISTED_IMAGE_CHARS = 1_500_000;
+/** 頭像已在前端縮小（約 20KB）；異常大的不存 */
+export const MAX_PERSISTED_PORTRAIT_CHARS = 200_000;
 
 export function persistedPart(state: GameStore): GameData {
   const data: GameData = {
@@ -198,6 +205,11 @@ export function persistedPart(state: GameStore): GameData {
     activeSuspectId: state.activeSuspectId,
     result: state.result,
     sceneImage: state.sceneImage,
+    portraits: Object.fromEntries(
+      Object.entries(state.portraits).filter(
+        ([, image]) => image.length <= MAX_PERSISTED_PORTRAIT_CHARS,
+      ),
+    ),
   };
   if (data.sceneImage && data.sceneImage.length > MAX_PERSISTED_IMAGE_CHARS) {
     data.sceneImage = undefined;
@@ -239,6 +251,10 @@ export const useGameStore = create<GameStore>()(
       // 圖回來時玩家可能已經換了案件，只存到同一個案件
       setSceneImage: (caseId, image) =>
         set((s) => (s.publicCase?.id === caseId ? { sceneImage: image } : {})),
+      setPortrait: (caseId, suspectId, image) =>
+        set((s) =>
+          s.publicCase?.id === caseId ? { portraits: { ...s.portraits, [suspectId]: image } } : {},
+        ),
     }),
     {
       name: 'interrogation-room:game',

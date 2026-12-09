@@ -83,7 +83,7 @@ export function GeneratingScreen() {
     const canRetry = stopped.reason !== 'quota';
     return (
       <div className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold">沒能生成案件</h1>
+        <h1 className="font-serif text-3xl font-bold">沒能生成案件</h1>
         <p role="alert" className="text-stone-300">
           {stopped.message}
         </p>
@@ -103,7 +103,7 @@ export function GeneratingScreen() {
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-6 py-16">
       <header className="text-center">
         <p className="text-sm text-amber-400">AI 隨機生成｜難度：{DIFFICULTY_LABEL[difficulty]}</p>
-        <h1 className="mt-2 text-3xl font-bold">正在撰寫命案…</h1>
+        <h1 className="mt-2 font-serif text-4xl font-black tracking-wide">正在撰寫命案…</h1>
         <p className="mt-2 text-sm text-stone-400">
           第 {progress?.attempt ?? 1} 次嘗試（最多 {MAX_ATTEMPTS} 次）・已經過{' '}
           {formatElapsed(elapsed)}

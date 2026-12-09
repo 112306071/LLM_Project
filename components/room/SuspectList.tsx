@@ -2,6 +2,7 @@
 
 import type { PublicSuspect } from '@/lib/case/types';
 import type { ChatMessage } from '@/lib/game/store';
+import { Portrait } from '@/components/ui/Portrait';
 
 interface Props {
   suspects: PublicSuspect[];
@@ -34,12 +35,7 @@ export function SuspectList({ suspects, conversations, activeId, disabled, onSel
                     : 'border-stone-700 hover:border-stone-500'
                 }`}
               >
-                <span
-                  aria-hidden
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-stone-700 text-lg font-bold text-amber-200"
-                >
-                  {s.name.slice(0, 1)}
-                </span>
+                <Portrait suspect={s} size="lg" />
                 <span className="min-w-0">
                   <span className="block font-medium">{s.name}</span>
                   <span className="block truncate text-xs text-stone-400">

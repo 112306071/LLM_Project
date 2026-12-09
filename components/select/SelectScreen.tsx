@@ -7,6 +7,7 @@ import { ApiError, isAbortError, postJson } from '@/lib/game/api';
 import { DIFFICULTY_LABEL } from '@/lib/game/labels';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
+import { Folder } from '@/components/ui/Folder';
 
 type ListState =
   | { status: 'loading' }
@@ -56,11 +57,13 @@ export function SelectScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto flex w-full max-w-4xl flex-1 animate-fade-in flex-col gap-8 px-6 py-12">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-800 pb-5">
         <div>
-          <p className="text-sm text-amber-400">難度：{DIFFICULTY_LABEL[difficulty]}</p>
-          <h1 className="text-3xl font-bold">選擇案件</h1>
+          <p className="text-sm tracking-[0.3em] text-amber-500/80">
+            第二步・難度：{DIFFICULTY_LABEL[difficulty]}
+          </p>
+          <h1 className="mt-1 font-serif text-4xl font-bold tracking-widest">選擇案件</h1>
         </div>
         <Button variant="secondary" onClick={goHome}>
           ← 改選難度
@@ -73,10 +76,10 @@ export function SelectScreen() {
         </p>
       )}
 
-      <section aria-label="精選案件" className="grid gap-4 sm:grid-cols-2">
+      <section aria-label="精選案件" className="grid gap-6 sm:grid-cols-2">
         {list.status === 'loading' &&
           [0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-36 animate-pulse rounded-lg bg-stone-800/60" />
+            <div key={i} className="mt-6 h-36 animate-pulse rounded-md bg-stone-800/60" />
           ))}
         {list.status === 'error' && (
           <div className="flex flex-col items-start gap-3 rounded-lg border border-red-800 p-5 sm:col-span-2">
@@ -93,38 +96,42 @@ export function SelectScreen() {
           </div>
         )}
         {list.status === 'ready' &&
-          list.cases.map((c) => (
-            <button
+          list.cases.map((c, i) => (
+            <Folder
               key={c.id}
-              type="button"
+              tab={`案件 No.${String(i + 1).padStart(3, '0')}`}
+              stamp="精選"
               disabled={loadingCaseId !== null}
               onClick={() => openCase(c.id)}
-              className="flex flex-col gap-2 rounded-lg border border-stone-700 bg-stone-900/60 p-5 text-left transition-colors hover:border-amber-500 disabled:opacity-60"
             >
-              <span className="text-xs text-stone-500">精選案件</span>
-              <span className="text-xl font-semibold">{c.title}</span>
+              <span className="pr-12 font-serif text-xl font-bold tracking-wide">{c.title}</span>
               <span className="text-sm text-stone-300">{c.setting}</span>
-              <span className="mt-auto text-sm text-stone-400">
+              <span className="mt-auto border-t border-dashed border-stone-700 pt-2 text-sm text-stone-400">
                 死者：{c.victimName}
-                {loadingCaseId === c.id && <span className="ml-2 text-amber-400">載入中…</span>}
+                {loadingCaseId === c.id && (
+                  <span className="ml-2 animate-pulse text-amber-400">調閱卷宗中…</span>
+                )}
               </span>
-            </button>
+            </Folder>
           ))}
 
-        <button
-          type="button"
+        <Folder
+          tab="未建檔"
+          blank
           disabled={loadingCaseId !== null}
           onClick={generate}
-          className="flex flex-col gap-2 rounded-lg border border-dashed border-amber-700 bg-amber-950/20 p-5 text-left transition-colors hover:border-amber-400 disabled:opacity-60 sm:col-span-2"
+          className="sm:col-span-2"
         >
-          <span className="text-xl font-semibold text-amber-300">AI 隨機生成</span>
+          <span className="font-serif text-xl font-bold tracking-wide text-amber-300">
+            AI 隨機生成
+          </span>
           <span className="text-sm text-stone-300">
             由 AI 寫一宗全新的命案，主題隨機（舊時代與現代都有可能），約需 5～15 分鐘。
           </span>
           <span className="text-xs text-stone-500">
             AI 每天的免費額度有限，用完時請改選上面的精選案件。
           </span>
-        </button>
+        </Folder>
       </section>
     </div>
   );

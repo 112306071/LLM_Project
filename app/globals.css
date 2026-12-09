@@ -9,10 +9,109 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  /* 標題用明體，營造卷宗、舊報紙的氣氛（只用系統字體，不另外下載） */
+  --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'MingLiU', serif;
+}
+
+@theme {
+  /* 卷宗紙張與資料夾的顏色 */
+  --color-folder: #2a2219;
+  --color-folder-edge: #4a3b28;
+  --color-paper: #1b1712;
+
+  --animate-fade-up: fade-up 0.9s ease-out both;
+  --animate-fade-in: fade-in 0.6s ease-out both;
+  --animate-flicker: flicker 7s ease-in-out infinite;
+  --animate-sway: sway 6s ease-in-out infinite;
+  --animate-stamp: stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.4s both;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* 吊燈偶爾閃一下 */
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    46% {
+      opacity: 1;
+    }
+    47% {
+      opacity: 0.55;
+    }
+    48% {
+      opacity: 0.95;
+    }
+    50% {
+      opacity: 0.6;
+    }
+    52% {
+      opacity: 1;
+    }
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(-1.5deg);
+    }
+    50% {
+      transform: rotate(1.5deg);
+    }
+  }
+  /* 印章蓋下來：從大且透明縮到原尺寸 */
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(2.6) rotate(-12deg);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(-12deg);
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
 }

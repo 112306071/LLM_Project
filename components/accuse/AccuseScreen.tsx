@@ -84,7 +84,7 @@ export function AccuseScreen() {
     >
       <header>
         <p className="text-sm text-amber-400">{publicCase.publicInfo.title}</p>
-        <h1 className="mt-1 text-3xl font-bold">指認兇手</h1>
+        <h1 className="mt-1 font-serif text-4xl font-black tracking-widest">指認兇手</h1>
         <p className="mt-2 text-stone-400">說出你的推理。提交後就會揭曉真相，不能再修改。</p>
       </header>
 

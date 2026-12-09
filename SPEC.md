@@ -1,7 +1,13 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.8 · 2026-12-09
+> 版本 v1.9 · 2026-12-09
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.9 變更（2026-12-09）**
+
+- 介面改版：新增開場畫面（標題＋「開始」按鈕，有存檔時可直接繼續上一局）；選難度、選關卡改為卷宗資料夾樣式；簡報現場圖放大為 16:9；對話加上「…」回答中動畫與頭像；揭曉畫面的等級改為蓋下來的印章（尊重「減少動態效果」設定）。
+- 嫌疑人頭像（1.2 加分功能）：前端在現場圖請求結束後，背景向 `/api/image`（`kind: 'portrait'`）要每位嫌疑人的頭像，一次最多兩張，同一位在一次瀏覽中只要一次；縮成 256×256 JPEG 後存在 `portraits`（隨存檔保存）。沒有頭像時顯示名字首字。
+- OpenAI 肖像畫質另由 `OPENAI_PORTRAIT_QUALITY` 設定（預設 low：只當小頭像用，費用約 medium 的四分之一）。
 
 **v1.8 變更（2026-12-09）**
 
@@ -79,7 +85,7 @@
 
 ### 1.2 加分功能（MVP 完成後再挑）
 
-- 嫌疑人頭像、被戳破時的表情變化
+- 嫌疑人頭像（v1.9 已完成）、被戳破時的表情變化
 - 線索板：拖曳連線證物與證詞，標出矛盾
 - 案件主題選擇（民初台北、校園、太空站…）
 - 嫌疑人語音（TTS）與語音提問（Groq Whisper）
@@ -144,7 +150,8 @@ OPENAI_MODEL_BIG=
 OPENAI_MODEL_SMALL=
 LLM_PROVIDER=groq                  # 優先使用的服務：groq | gemini | openai
 OPENAI_IMAGE_MODEL=                # 選用：有填就優先用 OpenAI 生圖（例 gpt-image-2.6-sunburst）
-OPENAI_IMAGE_QUALITY=medium        # low | medium | high
+OPENAI_IMAGE_QUALITY=medium        # low | medium | high（現場圖）
+OPENAI_PORTRAIT_QUALITY=low        # 肖像（只當小頭像用）
 ```
 
 ---
@@ -317,6 +324,7 @@ export interface GameState {
   activeSuspectId?: string;
   result?: AccuseResult;
   sceneImage?: string;           // data URL；過大時不 persist
+  portraits: Record<string, string>; // 嫌疑人頭像（key 為 suspectId，前端縮成 256×256 JPEG）
 }
 
 export interface ChatMessage {
@@ -466,6 +474,7 @@ CaseReview = {
 - 尺寸：scene 16:9（例 1024×576）；portrait 1:1（512×512）。OpenAI 只支援固定尺寸：scene 1536×1024、portrait 1024×1024，輸出 JPEG（壓縮 80，存進 localStorage 才不會太大）。
 - 順序：OpenAI（有設定 `OPENAI_IMAGE_MODEL` 時）→ Cloudflare（有金鑰時）→ `IMAGE_FALLBACK=pollinations` 時改用 Pollinations → 再失敗回傳 `null`，前端顯示預設插圖。
 - 前端同一個案件在一次瀏覽中只要一次圖；生成好的圖存在 `sceneImage`（過大不 persist）。
+- 頭像：現場圖請求結束後才開始畫，一次最多兩張，每位嫌疑人在一次瀏覽中只要一次；前端縮成 256×256 JPEG 存在 `portraits`。OpenAI 肖像畫質用 `OPENAI_PORTRAIT_QUALITY`（預設 low）。
 - **教訓（發想期實測）**：只丟「現場圖」這種短 prompt，生出來的是現代公寓。image prompt 必須是具體的英文描述（地點、年代、時間、關鍵物件、光線、風格），由 `clues` 步驟依劇本寫出（精選案件由 Claude 手寫）。
 
 ---
@@ -487,7 +496,8 @@ CaseReview = {
 
 畫面都在 `app/page.tsx`（首頁、選關卡）與 `app/play/page.tsx`（依 `phase` 切換）中。介面文字一律繁體中文。
 
-1. **首頁**：遊戲標題、難度三選一（附一句說明）、「繼續上一局」（localStorage 有存檔時顯示）。
+0. **開場畫面**：遊戲標題與「開始」按鈕；有存檔時另有「繼續上一局」。這次瀏覽按過「開始」後回首頁不再顯示，重新整理頁面才會再出現。
+1. **首頁（選難度）**：難度三選一（卷宗資料夾樣式，附一句說明）、「繼續上一局」（localStorage 有存檔時顯示）、回標題畫面。
 2. **選關卡**：列出該難度的 4 份精選案件（標題、時代場景、死者，不得劇透），以及「AI 隨機生成」卡片（註明約需 3 分鐘、主題隨機）。可返回改選難度。
 3. **生成中**：步驟進度（大綱 → 嫌疑人 n/N → 證物 → 驗證 → 第 N 次嘗試）；遇到每分鐘限流時顯示倒數；可取消並回到選關卡。
 4. **案情簡報**：現場圖（非同步載入，先顯示骨架）、案件標題、簡報、死者資訊、嫌疑人名單、「開始調查」。

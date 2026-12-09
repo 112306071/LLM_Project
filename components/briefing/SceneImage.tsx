@@ -28,14 +28,17 @@ export function SceneImage({ setting }: { setting: string }) {
 
   if (image) {
     return (
-      <figure className="overflow-hidden rounded-lg border border-stone-800">
+      <figure className="relative aspect-video w-full overflow-hidden rounded-lg border border-stone-800 shadow-2xl shadow-black/60">
         {/* data URL，不需要 next/image 的最佳化 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image}
           alt={`案發現場：${setting}`}
-          className="h-48 w-full object-cover sm:h-72"
+          className="h-full w-full animate-fade-in object-cover"
         />
+        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-8 pb-2 text-xs text-stone-300">
+          案發現場｜{setting}
+        </figcaption>
       </figure>
     );
   }
@@ -45,7 +48,7 @@ export function SceneImage({ setting }: { setting: string }) {
       {loading && (
         <p
           aria-live="polite"
-          className="absolute right-3 bottom-3 animate-pulse rounded bg-stone-950/80 px-2 py-1 text-xs text-stone-300"
+          className="absolute top-3 right-3 animate-pulse rounded bg-stone-950/80 px-2 py-1 text-xs text-stone-300"
         >
           現場圖繪製中…
         </p>

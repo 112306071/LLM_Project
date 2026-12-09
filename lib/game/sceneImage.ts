@@ -21,6 +21,11 @@ export function requestSceneImage(
   return pending;
 }
 
+/** 這個案件的現場圖請求（還沒發過就是 undefined）；頭像要等它結束才開始畫。 */
+export function sceneImageRequest(caseId: string): Promise<string | null> | undefined {
+  return requests.get(caseId);
+}
+
 /** 測試用：清掉請求紀錄 */
 export function resetSceneImageRequests(): void {
   requests.clear();

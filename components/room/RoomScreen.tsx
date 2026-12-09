@@ -132,7 +132,9 @@ export function RoomScreen() {
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 lg:h-dvh">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 pb-3">
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-bold">{publicInfo.title}</h1>
+          <h1 className="truncate font-serif text-xl font-bold tracking-wide">
+            {publicInfo.title}
+          </h1>
           <p className="text-sm text-stone-400">
             剩餘提問{' '}
             <span

@@ -68,19 +68,32 @@ describe('生圖服務（image.ts）', () => {
     });
   });
 
-  it('OpenAI 畫質可由環境變數調整，肖像用正方形；不合法的畫質用 medium', async () => {
+  it('OpenAI 畫質可由環境變數調整，肖像用正方形；不合法的畫質用預設值', async () => {
     vi.stubEnv('OPENAI_API_KEY', 'sk-test');
     vi.stubEnv('OPENAI_IMAGE_MODEL', 'gpt-image-x');
     vi.stubEnv('OPENAI_IMAGE_QUALITY', 'low');
+    const first = fakeFetch(openaiJson('QQ=='));
+    await generateImage(req, first.fetcher);
+    expect(JSON.parse(String(first.calls[0].init?.body)).quality).toBe('low');
+    vi.stubEnv('OPENAI_IMAGE_QUALITY', 'ultra');
+    const second = fakeFetch(openaiJson('QQ=='));
+    await generateImage(req, second.fetcher);
+    expect(JSON.parse(String(second.calls[0].init?.body)).quality).toBe('medium');
+  });
+
+  it('肖像用正方形，畫質另由 OPENAI_PORTRAIT_QUALITY 設定（預設 low）', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
+    vi.stubEnv('OPENAI_IMAGE_MODEL', 'gpt-image-x');
+    vi.stubEnv('OPENAI_IMAGE_QUALITY', 'high');
     const first = fakeFetch(openaiJson('QQ=='));
     await generateImage({ ...req, kind: 'portrait' }, first.fetcher);
     expect(JSON.parse(String(first.calls[0].init?.body))).toMatchObject({
       size: '1024x1024',
       quality: 'low',
     });
-    vi.stubEnv('OPENAI_IMAGE_QUALITY', 'ultra');
+    vi.stubEnv('OPENAI_PORTRAIT_QUALITY', 'medium');
     const second = fakeFetch(openaiJson('QQ=='));
-    await generateImage(req, second.fetcher);
+    await generateImage({ ...req, kind: 'portrait' }, second.fetcher);
     expect(JSON.parse(String(second.calls[0].init?.body)).quality).toBe('medium');
   });
 

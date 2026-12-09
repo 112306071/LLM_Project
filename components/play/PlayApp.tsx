@@ -10,6 +10,7 @@ import { GeneratingScreen } from '@/components/generating/GeneratingScreen';
 import { RevealScreen } from '@/components/reveal/RevealScreen';
 import { RoomScreen } from '@/components/room/RoomScreen';
 import { TitleShell } from '@/components/ui/TitleShell';
+import { usePortraitLoader } from './usePortraitLoader';
 
 /** /play：依 phase 切換畫面。讀 localStorage，所以只在瀏覽器渲染。 */
 export function PlayApp() {
@@ -18,6 +19,7 @@ export function PlayApp() {
   const phase = useGameStore((s) => s.phase);
   const hasCase = useGameStore((s) => Boolean(s.sealed && s.publicCase));
   const playable = isPlayPhase(phase) && (phase === 'generating' || hasCase);
+  usePortraitLoader();
 
   // 沒有進行中的案件（例如直接打開 /play）就回首頁
   useEffect(() => {

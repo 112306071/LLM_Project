@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import type { AccuseParts } from '@/lib/case/types';
+import type { AccuseParts, Grade } from '@/lib/case/types';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
 import { ReviewSection } from './ReviewSection';
@@ -33,7 +33,7 @@ export function RevealScreen() {
   const guilty = new Set([truth.culpritId, truth.accompliceId].filter(Boolean));
 
   return (
-    <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-10">
+    <article className="mx-auto flex w-full max-w-3xl flex-1 animate-fade-in flex-col gap-10 px-6 py-10">
       <header
         className={`flex flex-col gap-4 rounded-lg border p-6 sm:flex-row sm:items-center sm:justify-between ${
           result.correct ? 'border-emerald-700 bg-emerald-950/30' : 'border-red-800 bg-red-950/30'
@@ -41,7 +41,7 @@ export function RevealScreen() {
       >
         <div>
           <p className="text-sm text-stone-400">{publicCase.publicInfo.title}</p>
-          <h1 className="mt-1 text-3xl font-bold">
+          <h1 className="mt-1 font-serif text-4xl font-black tracking-wide">
             {result.correct ? '破案了！' : '真兇另有其人'}
           </h1>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -52,15 +52,12 @@ export function RevealScreen() {
             ))}
           </ul>
         </div>
-        <div className="text-center">
-          <p className="text-6xl font-black text-amber-400">{result.grade}</p>
-          <p className="text-stone-300">{result.score} 分</p>
-        </div>
+        <GradeStamp grade={result.grade} score={result.score} correct={result.correct} />
       </header>
 
       {(result.scoreBreakdown ?? []).length > 0 && (
         <section aria-labelledby="breakdown" className="flex flex-col gap-2">
-          <h2 id="breakdown" className="text-xl font-semibold">
+          <h2 id="breakdown" className="font-serif text-2xl font-bold tracking-wide">
             得分明細
           </h2>
           <table className="w-full text-sm">
@@ -95,7 +92,7 @@ export function RevealScreen() {
       )}
 
       <section aria-labelledby="comment" className="flex flex-col gap-2">
-        <h2 id="comment" className="text-xl font-semibold">
+        <h2 id="comment" className="font-serif text-2xl font-bold tracking-wide">
           講評
         </h2>
         <p className="leading-8 text-stone-200">{result.judgeComment}</p>
@@ -190,5 +187,23 @@ export function RevealScreen() {
         </Button>
       </footer>
     </article>
+  );
+}
+
+/** 等級印章：結案時「蓋」下來（減少動態效果時直接顯示）。 */
+function GradeStamp({ grade, score, correct }: { grade: Grade; score: number; correct: boolean }) {
+  const color = correct ? 'border-red-600 text-red-500' : 'border-stone-500 text-stone-400';
+  return (
+    <div className="flex flex-col items-center gap-2 self-center px-4">
+      <div
+        role="img"
+        aria-label={`等級 ${grade}，${score} 分`}
+        className={`flex size-28 animate-stamp flex-col items-center justify-center rounded-full border-4 border-double bg-black/20 font-serif mix-blend-screen ${color}`}
+      >
+        <span className="text-[0.65rem] tracking-[0.4em]">{correct ? '結案' : '誤判'}</span>
+        <span className="text-6xl leading-none font-black">{grade}</span>
+      </div>
+      <p className="animate-fade-in text-stone-300 [animation-delay:900ms]">{score} 分</p>
+    </div>
   );
 }

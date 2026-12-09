@@ -1,12 +1,12 @@
 /** 預設的現場插圖：AI 現場圖還沒好或生成失敗時顯示。 */
 export function ScenePlaceholder({ setting }: { setting: string }) {
   return (
-    <figure className="overflow-hidden rounded-lg border border-stone-800">
+    <figure className="relative aspect-video w-full overflow-hidden rounded-lg border border-stone-800">
       <svg
         viewBox="0 0 800 300"
         role="img"
         aria-label="案發現場示意圖：昏暗的房間、檯燈與書桌"
-        className="h-48 w-full sm:h-64"
+        className="h-full w-full"
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
@@ -28,7 +28,7 @@ export function ScenePlaceholder({ setting }: { setting: string }) {
         <rect x="560" y="188" width="70" height="12" fill="#e7e5e4" opacity="0.7" />
         <circle cx="420" cy="192" r="8" fill="#78350f" />
       </svg>
-      <figcaption className="bg-stone-900/80 px-4 py-2 text-xs text-stone-500">
+      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-8 pb-2 text-xs text-stone-400">
         現場示意圖｜{setting}
       </figcaption>
     </figure>

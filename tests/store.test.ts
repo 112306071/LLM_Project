@@ -5,6 +5,7 @@ import {
   INITIAL_GAME,
   isPlayPhase,
   MAX_PERSISTED_IMAGE_CHARS,
+  MAX_PERSISTED_PORTRAIT_CHARS,
   newCaseState,
   persistedPart,
   useGameStore,
@@ -51,6 +52,24 @@ describe('遊戲狀態（store.ts）', () => {
     expect(Object.values(saved).some((v) => typeof v === 'function')).toBe(false);
     expect(saved.sceneImage).toBeUndefined();
     expect(persistedPart({ ...store, sceneImage: 'data:small' }).sceneImage).toBe('data:small');
+  });
+
+  it('頭像只存到同一個案件；異常大的頭像不存', () => {
+    const { startCase, setPortrait } = useGameStore.getState();
+    startCase({ sealed: 'S', publicCase, source: 'curated' });
+    setPortrait(publicCase.id, 'wife', 'data:wife');
+    setPortrait('another-case', 'butler', 'data:butler');
+    expect(useGameStore.getState().portraits).toEqual({ wife: 'data:wife' });
+
+    const big = 'x'.repeat(MAX_PERSISTED_PORTRAIT_CHARS + 1);
+    const saved = persistedPart({
+      ...useGameStore.getState(),
+      portraits: { wife: 'data:wife', maid: big },
+    });
+    expect(saved.portraits).toEqual({ wife: 'data:wife' });
+
+    startCase({ sealed: 'S2', publicCase, source: 'curated' });
+    expect(useGameStore.getState().portraits).toEqual({});
   });
 
   it('切換流程：選難度 → 生成 → 開局 → 調查 → 回選關卡', () => {

@@ -68,6 +68,8 @@ export interface GameActions {
   backToRoom: () => void;
   /** 結案：存下結果並進入揭曉 */
   finishCase: (result: AccuseResult) => void;
+  /** 現場圖生成完成 */
+  setSceneImage: (caseId: string, image: string) => void;
 }
 
 /** 一次問答（偵探發問＋嫌疑人回覆）。 */
@@ -222,6 +224,9 @@ export const useGameStore = create<GameStore>()(
       goAccuse: () => set({ phase: 'accusing' }),
       backToRoom: () => set((s) => (s.questionsLeft > 0 ? { phase: 'investigating' } : {})),
       finishCase: (result) => set({ phase: 'revealed', result }),
+      // 圖回來時玩家可能已經換了案件，只存到同一個案件
+      setSceneImage: (caseId, image) =>
+        set((s) => (s.publicCase?.id === caseId ? { sceneImage: image } : {})),
     }),
     {
       name: 'interrogation-room:game',

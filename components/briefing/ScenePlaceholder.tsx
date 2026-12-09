@@ -1,4 +1,4 @@
-/** 預設的現場插圖（M8 才會換成 AI 生成的現場圖）。 */
+/** 預設的現場插圖：AI 現場圖還沒好或生成失敗時顯示。 */
 export function ScenePlaceholder({ setting }: { setting: string }) {
   return (
     <figure className="overflow-hidden rounded-lg border border-stone-800">
@@ -29,7 +29,7 @@ export function ScenePlaceholder({ setting }: { setting: string }) {
         <circle cx="420" cy="192" r="8" fill="#78350f" />
       </svg>
       <figcaption className="bg-stone-900/80 px-4 py-2 text-xs text-stone-500">
-        現場示意圖（AI 現場圖之後加入）｜{setting}
+        現場示意圖｜{setting}
       </figcaption>
     </figure>
   );

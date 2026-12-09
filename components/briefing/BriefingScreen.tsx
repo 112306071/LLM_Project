@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { DIFFICULTY_LABEL, difficultyRules } from '@/lib/game/labels';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
-import { ScenePlaceholder } from './ScenePlaceholder';
+import { SceneImage } from './SceneImage';
 
 export function BriefingScreen() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export function BriefingScreen() {
 
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10">
-      <ScenePlaceholder setting={publicInfo.setting} />
+      <SceneImage setting={publicInfo.setting} />
 
       <header>
         <p className="text-sm text-amber-400">

@@ -1,7 +1,11 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.6 · 2026-12-09
+> 版本 v1.7 · 2026-12-09
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.7 變更（2026-12-09）**
+
+- 生圖可選用 OpenAI（付費，有設定 `OPENAI_IMAGE_MODEL` 時優先使用）：順序改為 OpenAI → Cloudflare → Pollinations → 預設插圖，每一層都是「有設定才用」。OpenAI 現場圖 1536×1024、肖像 1024×1024，JPEG 輸出，畫質由 `OPENAI_IMAGE_QUALITY` 設定（預設 medium）。
 
 **v1.6 變更（2026-12-09）**
 
@@ -94,7 +98,7 @@
 | LLM | Groq API（OpenAI 相容格式） | 大模型：`openai/gpt-oss-120b`；小模型：`qwen/qwen3.8-27b`（原定的 `llama-3.1-8b-instant` 已從 Groq 下架，2026-12-05 改）。模型名稱一律從環境變數讀 |
 | LLM 接力 | Google Gemini API（AI Studio 免費方案，OpenAI 相容端點） | 只在 Groq **每日**額度用完時使用（見附錄 A）。模型名稱同樣從環境變數讀，接上時依實際可用的免費模型決定 |
 | LLM（選用，付費） | OpenAI API | 使用者自行儲值。可設為優先服務（`LLM_PROVIDER=openai`），或排在最後接力。模型名稱從環境變數讀 |
-| 生圖 | Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell` | 備援：Pollinations.ai（實作時再確認其當下的 API 規則） |
+| 生圖 | OpenAI（選用，付費）`gpt-image-2.6-sunburst` → Cloudflare Workers AI `@cf/black-forest-labs/flux-1-schnell` | 備援：Pollinations.ai（免費版每個 IP 每 45 秒 1 張、有浮水印） |
 | 測試 | Vitest | 純邏輯（評分、加密、schema、結構檢查）要有單元測試 |
 | 部署 | Vercel 免費方案 | |
 
@@ -133,6 +137,8 @@ OPENAI_API_KEY=                    # OpenAI 金鑰（付費，選用）
 OPENAI_MODEL_BIG=
 OPENAI_MODEL_SMALL=
 LLM_PROVIDER=groq                  # 優先使用的服務：groq | gemini | openai
+OPENAI_IMAGE_MODEL=                # 選用：有填就優先用 OpenAI 生圖（例 gpt-image-2.6-sunburst）
+OPENAI_IMAGE_QUALITY=medium        # low | medium | high
 ```
 
 ---
@@ -447,8 +453,9 @@ CaseReview = {
 - prompt 取自 `imagePrompts`，再接上固定風格後綴（`lib/ai/imageStyle.ts`）：
   - scene：`noir digital illustration, moody lamp light, cinematic, no people, no text, no labels`
   - portrait：`noir portrait illustration, head and shoulders, dark plain background, no text`
-- 尺寸：scene 16:9（例 1024×576）；portrait 1:1（512×512）。
-- Cloudflare 失敗 → `IMAGE_FALLBACK=pollinations` 時改用 Pollinations → 再失敗回傳 `null`，前端顯示預設插圖。
+- 尺寸：scene 16:9（例 1024×576）；portrait 1:1（512×512）。OpenAI 只支援固定尺寸：scene 1536×1024、portrait 1024×1024，輸出 JPEG（壓縮 80，存進 localStorage 才不會太大）。
+- 順序：OpenAI（有設定 `OPENAI_IMAGE_MODEL` 時）→ Cloudflare（有金鑰時）→ `IMAGE_FALLBACK=pollinations` 時改用 Pollinations → 再失敗回傳 `null`，前端顯示預設插圖。
+- 前端同一個案件在一次瀏覽中只要一次圖；生成好的圖存在 `sceneImage`（過大不 persist）。
 - **教訓（發想期實測）**：只丟「現場圖」這種短 prompt，生出來的是現代公寓。image prompt 必須是具體的英文描述（地點、年代、時間、關鍵物件、光線、風格），由 `clues` 步驟依劇本寫出（精選案件由 Claude 手寫）。
 
 ---
@@ -511,7 +518,7 @@ components/
 lib/
   ai/groq.ts                   chat(model, messages, opts) + JSON 模式 + 429 處理 + 每分鐘額度節流
   ai/llm.ts                    統一入口：先用 Groq，每日額度用完改用 Gemini（OpenAI 相容端點）
-  ai/image.ts                  Cloudflare + Pollinations 備援
+  ai/image.ts                  OpenAI（選用）→ Cloudflare → Pollinations 備援
   ai/imageStyle.ts
   case/types.ts  schemas.ts  difficulty.ts  seal.ts  toPublicCase.ts  leakGuard.ts  themes.ts  catalog.ts（讀精選案件）
   case/prompts/                context.ts outline.ts suspects.ts clues.ts verifySolve.ts verifyTrivial.ts suspectRole.ts hint.ts judge.ts
@@ -594,8 +601,9 @@ tests/                         Vitest
 
 ### M8 生圖
 
-- [ ] `lib/ai/image.ts`、`/api/image`、簡報頁非同步載入現場圖
+- [x] `lib/ai/image.ts`、`/api/image`、簡報頁非同步載入現場圖
 - **驗收**：新案件的現場圖與劇本相符（地點、年代、關鍵物件）；Cloudflare 失敗時能退回備援或預設圖
+  - ✅ 2026-12-09：主力改用 OpenAI `gpt-image-2.6-sunburst`（v1.7）。「林家洋樓的那一夜」現場圖畫出 1970 年代日式書房、榻榻米旁打翻的茶杯、桌上帳本、檯燈、雨窗與桌面少了紙鎮的痕跡，約 30 秒、314 KB。以 Pollinations 備援實測也能出圖（約 5～8 秒，細節較少、有浮水印）。服務失敗時依序退回下一層，全部失敗顯示預設插圖；重新整理不重複要圖。Cloudflare 未設定金鑰（選用），以單元測試驗證其呼叫與退回。
 
 ### M9 提示、打磨與部署
 

@@ -17,7 +17,7 @@ export function SuspectList({ suspects, conversations, activeId, disabled, onSel
   return (
     <nav aria-label="嫌疑人" className="flex flex-col gap-2">
       <h2 className="px-1 text-sm font-semibold text-stone-400">嫌疑人</h2>
-      <ul className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+      <ul className="flex flex-col gap-2">
         {suspects.map((s) => {
           const asked = (conversations[s.id] ?? []).filter((m) => m.role === 'player').length;
           const active = s.id === activeId;

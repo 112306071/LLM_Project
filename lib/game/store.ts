@@ -30,6 +30,8 @@ export interface GameData {
   questionsLeft: number;
   hintsLeft: number;
   hintsUsed: number;
+  /** 拿到的提示（新的在後） */
+  hints: string[];
   unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
   /** 審問中新解鎖、玩家還沒點開看過的證物（顯示「新」） */
   newClueIds: string[];
@@ -68,6 +70,8 @@ export interface GameActions {
   backToRoom: () => void;
   /** 結案：存下結果並進入揭曉 */
   finishCase: (result: AccuseResult) => void;
+  /** 拿到一則提示：扣提示次數 */
+  addHint: (hint: string) => void;
   /** 現場圖生成完成 */
   setSceneImage: (caseId: string, image: string) => void;
 }
@@ -98,6 +102,7 @@ export const INITIAL_GAME: GameData = {
   questionsLeft: 0,
   hintsLeft: 0,
   hintsUsed: 0,
+  hints: [],
   unlockedClues: [],
   newClueIds: [],
   conversations: {},
@@ -185,6 +190,7 @@ export function persistedPart(state: GameStore): GameData {
     questionsLeft: state.questionsLeft,
     hintsLeft: state.hintsLeft,
     hintsUsed: state.hintsUsed,
+    hints: state.hints,
     unlockedClues: state.unlockedClues,
     newClueIds: state.newClueIds,
     conversations: state.conversations,
@@ -224,6 +230,12 @@ export const useGameStore = create<GameStore>()(
       goAccuse: () => set({ phase: 'accusing' }),
       backToRoom: () => set((s) => (s.questionsLeft > 0 ? { phase: 'investigating' } : {})),
       finishCase: (result) => set({ phase: 'revealed', result }),
+      addHint: (hint) =>
+        set((s) =>
+          s.hintsLeft > 0
+            ? { hints: [...s.hints, hint], hintsLeft: s.hintsLeft - 1, hintsUsed: s.hintsUsed + 1 }
+            : {},
+        ),
       // 圖回來時玩家可能已經換了案件，只存到同一個案件
       setSceneImage: (caseId, image) =>
         set((s) => (s.publicCase?.id === caseId ? { sceneImage: image } : {})),

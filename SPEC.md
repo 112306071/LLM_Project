@@ -1,7 +1,13 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.7 · 2026-12-09
+> 版本 v1.8 · 2026-12-09
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.8 變更（2026-12-09）**
+
+- 提示改為「程式決定下一步、大模型只負責措辭」：依推理進度挑出下一步（該問誰 → 該對照哪兩項資訊 → 補動機線索 → 去指認），模型看不到真相；模型失敗或洩密時直接用程式寫好的提示。`/api/hint` 輸入新增選填的 `progress`（每人提問次數、出示紀錄）。
+- 前端狀態新增 `hints: string[]`（拿到的提示）；困難版沒有提示，不顯示按鈕。
+- 存檔無法解密（`INVALID_SEALED`）時提示玩家回首頁開始新的一局。
 
 **v1.7 變更（2026-12-09）**
 
@@ -303,6 +309,7 @@ export interface GameState {
   questionsLeft: number;
   hintsLeft: number;
   hintsUsed: number;
+  hints: string[];               // 拿到的提示
   unlockedClues: Pick<Clue, 'id' | 'name' | 'description'>[];
   newClueIds: string[];          // 標「新」的證物，點開或出示後拿掉
   conversations: Record<string, ChatMessage[]>;   // key = suspectId
@@ -408,7 +415,10 @@ attempt = 1..3:
 
 ### 6.5 提示
 
-`/api/hint`：`{ sealed, unlockedClueIds, notes }` → `{ hint }`。大模型。提示只指出「該對照哪兩項資訊」或「該去問誰」，**不得說出兇手**。
+`/api/hint`：`{ sealed, unlockedClueIds, notes, progress?: { questionsBySuspect, presentations } }` → `{ hint }`。大模型。提示只指出「該對照哪兩項資訊」或「該去問誰」，**不得說出兇手**。
+
+- 下一步由程式決定（`lib/case/hint.ts`）：第一個還沒戳破的關鍵矛盾 → 證物沒拿到就提示去問誰、問什麼；拿到了就提示把它和誰的說法對照；矛盾都戳破了 → 提示還沒拿到的非誤導證物（補動機／手法），最後提示去指認。
+- 大模型只拿到「下一步」與玩家筆記（看不到真相），把它改寫成一句提示；回覆仍過一次洩密檢查。模型失敗、忙碌或洩密時，直接回傳程式寫好的提示。
 
 ### 6.6 結案
 
@@ -607,7 +617,8 @@ tests/                         Vitest
 
 ### M9 提示、打磨與部署
 
-- [ ] `/api/hint`、手機版分頁、錯誤與 loading 狀態全面檢查
+- [x] `/api/hint`、手機版分頁、錯誤與 loading 狀態全面檢查
+  - 2026-12-09：提示實測（簡單「林家洋樓」，約 4 秒）：「去問問陳秀蘭，當晚有沒有停電、廚房是什麼情況…」，沒有洩漏兇手；困難版不顯示提示。手機版分頁（嫌疑人／對話／證物與筆記）、點選嫌疑人自動切到對話、新證物在分頁標「新」，寬度不溢出。所有 AI 請求都有 loading 與可重試的錯誤訊息；生圖失敗退回預設插圖
 - [ ] 部署 Vercel，設定環境變數
 - **驗收**：線上版完整玩完三種難度各一局
 

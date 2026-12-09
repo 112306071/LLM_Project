@@ -4,6 +4,7 @@ import type { PublicClue } from '@/lib/case/types';
 import { MAX_NOTES_CHARS } from '@/lib/game/store';
 
 interface Props {
+  hints: string[];
   clues: PublicClue[];
   newClueIds: string[];
   notes: string;
@@ -11,10 +12,27 @@ interface Props {
   onNotesChange: (notes: string) => void;
 }
 
-/** 右欄：已取得的證物（新解鎖的標「新」，點一下表示看過）＋筆記區。 */
-export function CluePanel({ clues, newClueIds, notes, onSeen, onNotesChange }: Props) {
+/** 右欄：拿到的提示、已取得的證物（新解鎖的標「新」，點一下表示看過）＋筆記區。 */
+export function CluePanel({ hints, clues, newClueIds, notes, onSeen, onNotesChange }: Props) {
   return (
     <div className="flex flex-col gap-6">
+      {hints.length > 0 && (
+        <section aria-labelledby="hint-list" className="flex flex-col gap-2">
+          <h2 id="hint-list" className="px-1 text-sm font-semibold text-stone-400">
+            提示（{hints.length}）
+          </h2>
+          <ol className="flex flex-col gap-2">
+            {hints.map((hint, i) => (
+              <li
+                key={`${i}-${hint}`}
+                className="rounded-md border border-sky-900 bg-sky-950/30 p-3 text-sm leading-6 text-sky-100"
+              >
+                {hint}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <section aria-labelledby="clue-list" className="flex flex-col gap-2">
         <h2 id="clue-list" className="px-1 text-sm font-semibold text-stone-400">
           證物（{clues.length}）

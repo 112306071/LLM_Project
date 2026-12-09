@@ -165,3 +165,16 @@ describe('證物標記與筆記（store actions）', () => {
     expect(useGameStore.getState().notes).toHaveLength(MAX_NOTES_CHARS);
   });
 });
+
+describe('錯誤訊息（friendlyError）', () => {
+  it('依錯誤種類給玩家看得懂的說明', async () => {
+    const { friendlyError } = await import('@/lib/game/messages');
+    expect(friendlyError(new RateLimitStop('quota'))).toContain('今日額度用完');
+    expect(friendlyError(new RateLimitStop('busy'))).toContain('稍後再試');
+    expect(friendlyError(new ApiError('INVALID_SEALED', 'x'))).toContain('回首頁開始新的一局');
+    expect(friendlyError(new ApiError('LLM_INVALID_OUTPUT', 'AI 回覆格式不對'))).toBe(
+      'AI 回覆格式不對',
+    );
+    expect(friendlyError(new Error('boom'))).toBe('發生錯誤，請再試一次。');
+  });
+});

@@ -1,0 +1,113 @@
+/**
+ * 提示（SPEC 6.5）：程式依推理進度決定「下一步」，大模型只負責把它寫成一句提示。
+ * 模型看不到真相（不知道誰是兇手），提示也只會指出該問誰、該對照哪兩項資訊。
+ */
+import { z } from 'zod';
+import { llmJson } from '@/lib/ai/llm';
+import { AppError } from '@/lib/errors';
+import { buildReview, howToGet } from '@/lib/game/review';
+import { checkLeak } from './leakGuard';
+import { hintSystemPrompt, hintUserPrompt } from './prompts/hint';
+import type { AccuseProgress, CaseFile } from './types';
+
+const id = z.string().trim().min(1).max(60);
+
+export const HintRequestSchema = z.object({
+  sealed: z.string().min(1).max(500_000),
+  unlockedClueIds: z.array(id).max(60),
+  notes: z.string().max(5000).default(''),
+  /** 審問紀錄（比 SPEC 原本的輸入多，用來判斷證物有沒有拿去質問過） */
+  progress: z
+    .object({
+      questionsBySuspect: z.record(z.string(), z.number().int().min(0).max(100)),
+      presentations: z
+        .array(z.object({ suspectId: id, clueId: id, brokeLie: z.boolean() }))
+        .max(100),
+    })
+    .optional(),
+});
+export type HintRequest = z.infer<typeof HintRequestSchema>;
+
+export const HintReplySchema = z.object({ hint: z.string().trim().min(1).max(200) });
+
+/** 下一步：kind 決定提示的方向，text 是不靠模型也能直接給玩家的提示。 */
+export interface HintStep {
+  kind: 'ask' | 'compare' | 'motive' | 'accuse';
+  text: string;
+}
+
+function nameOf(caseFile: CaseFile, suspectId?: string): string {
+  return caseFile.suspects.find((s) => s.id === suspectId)?.name ?? '某人';
+}
+
+/** 把「偵探問到當晚有沒有停電…」這種條件改成「當晚有沒有停電…」 */
+function topic(condition: string): string {
+  return condition.replace(/^偵探(?:問到|問起|提到)?/, '').trim();
+}
+
+export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep {
+  const progress: AccuseProgress = {
+    unlockedClueIds: request.unlockedClueIds,
+    questionsBySuspect: request.progress?.questionsBySuspect ?? {},
+    presentations: request.progress?.presentations ?? [],
+  };
+  const review = buildReview(caseFile, progress);
+  const found = new Set(progress.unlockedClueIds);
+
+  for (const k of caseFile.truth.keyContradictions) {
+    const status = review.contradictions.find((c) => c.id === k.id);
+    if (status?.lieBroken) continue;
+    const clues = caseFile.clues.filter((c) => k.clueIds.includes(c.id));
+    const missing = clues.find((c) => !c.initiallyAvailable && !found.has(c.id));
+    if (missing?.unlock) {
+      return {
+        kind: 'ask',
+        text: `試著問問${nameOf(caseFile, missing.unlock.suspectId)}：${topic(missing.unlock.condition)}。`,
+      };
+    }
+    const clueNames = clues.map((c) => `「${c.name}」`).join('、');
+    const liar = caseFile.suspects.find((s) => s.id === k.suspectId);
+    const lie = liar?.lies.find((l) => l.breaksOnClueIds.some((cid) => k.clueIds.includes(cid)));
+    return {
+      kind: 'compare',
+      text: lie
+        ? `把${clueNames}和${liar?.name}說的「${lie.claim}」對照看看，再拿證物去問他。`
+        : `把${clueNames}和${nameOf(caseFile, k.suspectId)}的說法對照看看。`,
+    };
+  }
+
+  // 關鍵矛盾都戳破了：普通／困難還要動機與手法，提示還沒拿到的非誤導證物
+  const pending = caseFile.clues.find(
+    (c) => !c.isRedHerring && !c.initiallyAvailable && !found.has(c.id) && c.unlock,
+  );
+  if (pending)
+    return { kind: 'motive', text: `${howToGet(caseFile, pending)}，也許能補上動機或手法。` };
+  return { kind: 'accuse', text: '關鍵的矛盾你都掌握了，整理一下筆記，可以去指認了。' };
+}
+
+export async function giveHint(
+  caseFile: CaseFile,
+  request: HintRequest,
+): Promise<{ hint: string }> {
+  const step = nextHintStep(caseFile, request);
+  const guiltyNames = caseFile.suspects
+    .filter((s) => s.isCulprit || s.isAccomplice)
+    .map((s) => s.name);
+  try {
+    const { data } = await llmJson(
+      'big',
+      [
+        { role: 'system', content: hintSystemPrompt() },
+        { role: 'user', content: hintUserPrompt(step, request.notes) },
+      ],
+      HintReplySchema,
+      { temperature: 0.5, maxTokens: 600, reasoningEffort: 'low', label: 'hint' },
+    );
+    // 模型看不到真相，理論上不會指認兇手；仍然檢查一次
+    if (!checkLeak(data.hint, { speakerGuilty: false, guiltyNames }).leaked) return data;
+  } catch (error) {
+    // 提示是輔助功能：AI 忙碌或格式錯誤時直接用程式寫好的提示，不讓玩家白等
+    if (!(error instanceof AppError)) throw error;
+  }
+  return { hint: step.text };
+}

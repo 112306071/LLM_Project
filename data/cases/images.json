@@ -1,0 +1,114 @@
+{
+  "easy-01": {
+    "scene": "/cases/easy-01/scene.jpg",
+    "portraits": {
+      "butler": "/cases/easy-01/portrait-butler.jpg",
+      "maid": "/cases/easy-01/portrait-maid.jpg",
+      "nephew": "/cases/easy-01/portrait-nephew.jpg",
+      "wife": "/cases/easy-01/portrait-wife.jpg"
+    }
+  },
+  "easy-02": {
+    "scene": "/cases/easy-02/scene.jpg",
+    "portraits": {
+      "sales": "/cases/easy-02/portrait-sales.jpg",
+      "guard": "/cases/easy-02/portrait-guard.jpg",
+      "accountant": "/cases/easy-02/portrait-accountant.jpg",
+      "son": "/cases/easy-02/portrait-son.jpg"
+    }
+  },
+  "easy-03": {
+    "scene": "/cases/easy-03/scene.jpg",
+    "portraits": {
+      "projectionist": "/cases/easy-03/portrait-projectionist.jpg",
+      "clerk": "/cases/easy-03/portrait-clerk.jpg",
+      "brother": "/cases/easy-03/portrait-brother.jpg",
+      "wife": "/cases/easy-03/portrait-wife.jpg"
+    }
+  },
+  "easy-04": {
+    "scene": "/cases/easy-04/scene.jpg",
+    "portraits": {
+      "streamer": "/cases/easy-04/portrait-streamer.jpg",
+      "student": "/cases/easy-04/portrait-student.jpg",
+      "nurse": "/cases/easy-04/portrait-nurse.jpg",
+      "courier": "/cases/easy-04/portrait-courier.jpg"
+    }
+  },
+  "normal-01": {
+    "scene": "/cases/normal-01/scene.jpg",
+    "portraits": {
+      "partner": "/cases/normal-01/portrait-partner.jpg",
+      "apprentice": "/cases/normal-01/portrait-apprentice.jpg",
+      "daughter": "/cases/normal-01/portrait-daughter.jpg",
+      "maid": "/cases/normal-01/portrait-maid.jpg"
+    }
+  },
+  "normal-02": {
+    "scene": "/cases/normal-02/scene.jpg",
+    "portraits": {
+      "actor": "/cases/normal-02/portrait-actor.jpg",
+      "actress": "/cases/normal-02/portrait-actress.jpg",
+      "stage_manager": "/cases/normal-02/portrait-stage_manager.jpg",
+      "admin": "/cases/normal-02/portrait-admin.jpg"
+    }
+  },
+  "normal-03": {
+    "scene": "/cases/normal-03/scene.jpg",
+    "portraits": {
+      "son_in_law": "/cases/normal-03/portrait-son_in_law.jpg",
+      "apprentice": "/cases/normal-03/portrait-apprentice.jpg",
+      "wife": "/cases/normal-03/portrait-wife.jpg",
+      "customer": "/cases/normal-03/portrait-customer.jpg"
+    }
+  },
+  "normal-04": {
+    "scene": "/cases/normal-04/scene.jpg",
+    "portraits": {
+      "cofounder": "/cases/normal-04/portrait-cofounder.jpg",
+      "wife": "/cases/normal-04/portrait-wife.jpg",
+      "assistant": "/cases/normal-04/portrait-assistant.jpg",
+      "host": "/cases/normal-04/portrait-host.jpg"
+    }
+  },
+  "hard-01": {
+    "scene": "/cases/hard-01/scene.jpg",
+    "portraits": {
+      "son": "/cases/hard-01/portrait-son.jpg",
+      "chemist": "/cases/hard-01/portrait-chemist.jpg",
+      "wife": "/cases/hard-01/portrait-wife.jpg",
+      "butler": "/cases/hard-01/portrait-butler.jpg",
+      "foreman": "/cases/hard-01/portrait-foreman.jpg"
+    }
+  },
+  "hard-02": {
+    "scene": "/cases/hard-02/scene.jpg",
+    "portraits": {
+      "manager": "/cases/hard-02/portrait-manager.jpg",
+      "drummer": "/cases/hard-02/portrait-drummer.jpg",
+      "singer": "/cases/hard-02/portrait-singer.jpg",
+      "bartender": "/cases/hard-02/portrait-bartender.jpg",
+      "accountant": "/cases/hard-02/portrait-accountant.jpg"
+    }
+  },
+  "hard-03": {
+    "scene": "/cases/hard-03/scene.jpg",
+    "portraits": {
+      "appraiser": "/cases/hard-03/portrait-appraiser.jpg",
+      "driver": "/cases/hard-03/portrait-driver.jpg",
+      "son": "/cases/hard-03/portrait-son.jpg",
+      "granddaughter": "/cases/hard-03/portrait-granddaughter.jpg",
+      "housekeeper": "/cases/hard-03/portrait-housekeeper.jpg"
+    }
+  },
+  "hard-04": {
+    "scene": "/cases/hard-04/scene.jpg",
+    "portraits": {
+      "captain": "/cases/hard-04/portrait-captain.jpg",
+      "manager": "/cases/hard-04/portrait-manager.jpg",
+      "player": "/cases/hard-04/portrait-player.jpg",
+      "analyst": "/cases/hard-04/portrait-analyst.jpg",
+      "assistant": "/cases/hard-04/portrait-assistant.jpg"
+    }
+  }
+}

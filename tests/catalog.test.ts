@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as listRoute } from '@/app/api/case/list/route';
 import { POST as loadRoute } from '@/app/api/case/load/route';
 import { DIFFICULTIES, DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { allCuratedCases, listCases, loadCase } from '@/lib/case/catalog';
+import { curatedImages } from '@/lib/case/curatedImages';
 import { checkStructure } from '@/lib/case/pipeline/structural';
 import { unseal } from '@/lib/case/seal';
 import { AppError } from '@/lib/errors';
@@ -73,6 +76,25 @@ describe('精選案件', () => {
   });
 });
 
+describe('精選案件事先畫好的圖（data/cases/images.json）', () => {
+  it('每份案件都有現場圖與每位嫌疑人的頭像，檔案都在 public/ 裡', () => {
+    for (const c of allCuratedCases()) {
+      const images = curatedImages(c.id);
+      expect(images?.scene, c.id).toBeDefined();
+      expect(Object.keys(images?.portraits ?? {}).sort(), c.id).toEqual(
+        c.suspects.map((s) => s.id).sort(),
+      );
+      for (const path of [images?.scene ?? '', ...Object.values(images?.portraits ?? {})]) {
+        expect(existsSync(join(process.cwd(), 'public', path)), path).toBe(true);
+      }
+    }
+  });
+
+  it('不是精選案件就沒有圖', () => {
+    expect(curatedImages('nope')).toBeUndefined();
+  });
+});
+
 describe('/api/case/list、/api/case/load', () => {
   beforeEach(() => {
     vi.stubEnv('CASE_SECRET', TEST_SECRET);
@@ -117,6 +139,12 @@ describe('/api/case/list、/api/case/load', () => {
       expect(text).not.toContain(c.description);
     }
     expect(unseal(body.sealed)).toEqual(full);
+  });
+
+  it('load 一併回傳事先畫好的圖', async () => {
+    const res = await loadRoute(post({ caseId: 'easy-01' }));
+    const body = (await res.json()) as { images: { scene: string } | null };
+    expect(body.images?.scene).toBe('/cases/easy-01/scene.jpg');
   });
 
   it('load 找不到案件時回 400', async () => {

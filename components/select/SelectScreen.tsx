@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import type { CaseSummary, PublicCase } from '@/lib/case/types';
+import type { CaseImages, CaseSummary, PublicCase } from '@/lib/case/types';
 import { ApiError, isAbortError, postJson } from '@/lib/game/api';
 import { DIFFICULTY_LABEL } from '@/lib/game/labels';
 import { useGameStore } from '@/lib/game/store';
@@ -39,11 +39,12 @@ export function SelectScreen() {
     setLoadingCaseId(caseId);
     setLoadError(null);
     try {
-      const { sealed, publicCase } = await postJson<{ sealed: string; publicCase: PublicCase }>(
-        '/api/case/load',
-        { caseId },
-      );
-      startCase({ sealed, publicCase, source: 'curated' });
+      const { sealed, publicCase, images } = await postJson<{
+        sealed: string;
+        publicCase: PublicCase;
+        images: CaseImages | null;
+      }>('/api/case/load', { caseId });
+      startCase({ sealed, publicCase, source: 'curated', images });
       router.push('/play');
     } catch (error) {
       setLoadError(error instanceof ApiError ? error.message : '載入案件失敗，請再試一次');

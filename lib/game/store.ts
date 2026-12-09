@@ -5,7 +5,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
-import type { AccuseResult, Clue, Difficulty, PublicCase } from '@/lib/case/types';
+import type { AccuseResult, CaseImages, Clue, Difficulty, PublicCase } from '@/lib/case/types';
 
 export type Phase =
   'home' | 'selecting' | 'generating' | 'briefing' | 'investigating' | 'accusing' | 'revealed';
@@ -40,9 +40,9 @@ export interface GameData {
   activeSuspectId?: string;
   /** 結案結果（揭曉畫面用） */
   result?: AccuseResult;
-  /** data URL；過大時不 persist */
+  /** data URL（即時生成，過大時不 persist）或精選案件的圖片路徑 */
   sceneImage?: string;
-  /** 嫌疑人頭像（key 為 suspectId，縮小後的 data URL） */
+  /** 嫌疑人頭像（key 為 suspectId；縮小後的 data URL 或精選案件的圖片路徑） */
   portraits: Record<string, string>;
 }
 
@@ -52,7 +52,13 @@ export interface GameActions {
   /** 選關卡選了「AI 隨機生成」 */
   startGenerating: () => void;
   /** 載入精選案件或 AI 生成完成 → 案情簡報 */
-  startCase: (input: { sealed: string; publicCase: PublicCase; source: CaseSource }) => void;
+  startCase: (input: {
+    sealed: string;
+    publicCase: PublicCase;
+    source: CaseSource;
+    /** 精選案件事先畫好的圖 */
+    images?: CaseImages | null;
+  }) => void;
   beginInvestigation: () => void;
   /** 回到選關卡（保留難度） */
   backToSelect: () => void;
@@ -115,7 +121,12 @@ export const INITIAL_GAME: GameData = {
 };
 
 /** 開新的一局：提問與提示次數依難度設定，初始公開的證物先解鎖。 */
-export function newCaseState(sealed: string, publicCase: PublicCase, source: CaseSource): GameData {
+export function newCaseState(
+  sealed: string,
+  publicCase: PublicCase,
+  source: CaseSource,
+  images?: CaseImages | null,
+): GameData {
   const config = DIFFICULTY_CONFIG[publicCase.difficulty];
   return {
     ...INITIAL_GAME,
@@ -131,6 +142,8 @@ export function newCaseState(sealed: string, publicCase: PublicCase, source: Cas
       name,
       description,
     })),
+    sceneImage: images?.scene,
+    portraits: { ...images?.portraits },
   };
 }
 
@@ -229,7 +242,8 @@ export const useGameStore = create<GameStore>()(
           difficulty: s.difficulty,
           caseSource: 'ai',
         })),
-      startCase: ({ sealed, publicCase, source }) => set(newCaseState(sealed, publicCase, source)),
+      startCase: ({ sealed, publicCase, source, images }) =>
+        set(newCaseState(sealed, publicCase, source, images)),
       beginInvestigation: () => set({ phase: 'investigating' }),
       backToSelect: () =>
         set((s) => ({ ...INITIAL_GAME, phase: 'selecting', difficulty: s.difficulty })),

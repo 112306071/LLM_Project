@@ -124,6 +124,12 @@ export interface PublicCase {
   initialClues: PublicClue[];
 }
 
+/** 精選案件事先畫好的圖（網站上的路徑，例如 /cases/easy-01/scene.jpg）；portraits 的 key 為 suspectId。 */
+export interface CaseImages {
+  scene?: string;
+  portraits: Record<string, string>;
+}
+
 /** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */
 export interface CaseSummary {
   id: string;

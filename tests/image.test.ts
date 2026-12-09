@@ -108,6 +108,39 @@ describe('生圖服務（image.ts）', () => {
     expect(calls[1].url).toContain('api.cloudflare.com');
   });
 
+  it('OpenAI 逾時或 5xx → 重試一次；成功就不用備援', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
+    vi.stubEnv('OPENAI_IMAGE_MODEL', 'gpt-image-x');
+    const timeout = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    const first = fakeFetch(timeout, openaiJson('T0s='));
+    expect(await generateImage(req, first.fetcher)).toBe('data:image/jpeg;base64,T0s=');
+    expect(first.calls.map((c) => c.url)).toEqual([
+      'https://api.openai.com/v1/images/generations',
+      'https://api.openai.com/v1/images/generations',
+    ]);
+
+    const second = fakeFetch(jsonError(503), jsonError(502), cfJson('Q0Y='));
+    expect(await generateImage(req, second.fetcher)).toBe('data:image/jpeg;base64,Q0Y=');
+    expect(second.calls).toHaveLength(3);
+    expect(second.calls[2].url).toContain('api.cloudflare.com');
+  });
+
+  it('OpenAI 額度用完（429）不重試，直接換 Cloudflare', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
+    vi.stubEnv('OPENAI_IMAGE_MODEL', 'gpt-image-x');
+    const { fetcher, calls } = fakeFetch(jsonError(429), cfJson('Q0Y='));
+    expect(await generateImage(req, fetcher)).toBe('data:image/jpeg;base64,Q0Y=');
+    expect(calls).toHaveLength(2);
+  });
+
+  it('剩下的時間不夠就不再嘗試', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-test');
+    vi.stubEnv('OPENAI_IMAGE_MODEL', 'gpt-image-x');
+    const { fetcher, calls } = fakeFetch(openaiJson('T0s='));
+    expect(await generateImage(req, fetcher, { budgetMs: 5_000 })).toBeNull();
+    expect(calls).toHaveLength(0);
+  });
+
   it('Cloudflare flux 回 base64 JSON → data URL；只送 prompt 與 steps', async () => {
     const { fetcher, calls } = fakeFetch(cfJson('QUJD'));
     expect(await generateImage(req, fetcher)).toBe('data:image/jpeg;base64,QUJD');

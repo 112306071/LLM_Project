@@ -30,6 +30,21 @@ describe('遊戲狀態（store.ts）', () => {
     expect(state.unlockedClues.map((c) => c.id)).toEqual(publicCase.initialClues.map((c) => c.id));
   });
 
+  it('精選案件有事先畫好的圖時直接用', () => {
+    const images = {
+      scene: '/cases/x/scene.jpg',
+      portraits: { wife: '/cases/x/portrait-wife.jpg' },
+    };
+    const state = newCaseState('SEALED', publicCase, 'curated', images);
+    expect(state.sceneImage).toBe('/cases/x/scene.jpg');
+    expect(state.portraits).toEqual({ wife: '/cases/x/portrait-wife.jpg' });
+    expect(state.portraits).not.toBe(images.portraits);
+    expect(newCaseState('SEALED', publicCase, 'ai', null)).toMatchObject({
+      sceneImage: undefined,
+      portraits: {},
+    });
+  });
+
   it('有案件且還沒揭曉才算有存檔', () => {
     const state = newCaseState('SEALED', publicCase, 'ai');
     expect(hasSavedGame(INITIAL_GAME)).toBe(false);

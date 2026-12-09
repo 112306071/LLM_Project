@@ -1,7 +1,12 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.9 · 2026-12-09
+> 版本 v1.10 · 2026-12-09
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.10 變更（2026-12-09）**
+
+- 精選案件的現場圖與頭像事先畫好（`npm run gen:images`，只用 OpenAI）：圖片在 `public/cases/<caseId>/`，對照表在 `data/cases/images.json`。`/api/case/load` 回應新增 `images`（沒有圖時為 `null`），開局時直接放進 `sceneImage`、`portraits`，玩家不必等、也不花生圖費用。
+- 生圖：OpenAI 每次最多等 110 秒，逾時、連線中斷或 5xx 時重試一次（額度用完、內容不符規定等不重試）；整個請求的總時限 285 秒（`/api/image` 的 maxDuration 是 300 秒），剩下的時間不夠就不再試下一個服務。
 
 **v1.9 變更（2026-12-09）**
 
@@ -352,7 +357,7 @@ export interface ChatMessage {
 | 端點 | 輸入 | 輸出 |
 | --- | --- | --- |
 | `/api/case/list` | `{ difficulty }` | `{ cases: CaseSummary[] }` |
-| `/api/case/load` | `{ caseId }` | `{ sealed, publicCase }` |
+| `/api/case/load` | `{ caseId }` | `{ sealed, publicCase, images }`（`images`：事先畫好的圖片路徑，沒有時為 `null`） |
 
 ```ts
 /** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */
@@ -473,6 +478,8 @@ CaseReview = {
   - portrait：`noir portrait illustration, head and shoulders, dark plain background, no text`
 - 尺寸：scene 16:9（例 1024×576）；portrait 1:1（512×512）。OpenAI 只支援固定尺寸：scene 1536×1024、portrait 1024×1024，輸出 JPEG（壓縮 80，存進 localStorage 才不會太大）。
 - 順序：OpenAI（有設定 `OPENAI_IMAGE_MODEL` 時）→ Cloudflare（有金鑰時）→ `IMAGE_FALLBACK=pollinations` 時改用 Pollinations → 再失敗回傳 `null`，前端顯示預設插圖。
+- OpenAI 每次最多等 110 秒；逾時、連線中斷或 5xx 時重試一次，額度用完（429）、內容不符規定（400）等不重試。整個請求總時限 285 秒，剩下不到 15 秒就不再試下一個服務。
+- **精選案件**的圖事先畫好（`scripts/gen-images.ts`，只用 OpenAI，頭像縮成 256×256），存在 `public/cases/<caseId>/scene.jpg`、`portrait-<suspectId>.jpg`，對照表 `data/cases/images.json`。`/api/case/load` 一併回傳，前端開局時直接使用，不再呼叫 `/api/image`。
 - 前端同一個案件在一次瀏覽中只要一次圖；生成好的圖存在 `sceneImage`（過大不 persist）。
 - 頭像：現場圖請求結束後才開始畫，一次最多兩張，每位嫌疑人在一次瀏覽中只要一次；前端縮成 256×256 JPEG 存在 `portraits`。OpenAI 肖像畫質用 `OPENAI_PORTRAIT_QUALITY`（預設 low）。
 - **教訓（發想期實測）**：只丟「現場圖」這種短 prompt，生出來的是現代公寓。image prompt 必須是具體的英文描述（地點、年代、時間、關鍵物件、光線、風格），由 `clues` 步驟依劇本寫出（精選案件由 Claude 手寫）。
@@ -548,6 +555,7 @@ lib/
 data/cases/                    easy/ normal/ hard/，每個資料夾 4 份精選案件 JSON（僅後端讀取）
 scripts/
   gen-case.ts                  CLI：npm run gen:case -- --difficulty easy [--theme 主題] [--provider groq|gemini]｜--resume 草稿｜--show 案件檔
+  gen-images.ts                CLI：npm run gen:images [-- --case id] [--force] [--dry-run]：精選案件的圖事先畫好
   verify-case.ts               CLI：npm run verify:case -- <案件檔>，對案件跑結構＋AI 驗證並寫回 meta.verification
 tmp/                           CLI 生成的案件與草稿（不提交）
 tests/                         Vitest

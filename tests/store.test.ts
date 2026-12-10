@@ -23,7 +23,7 @@ describe('遊戲狀態（store.ts）', () => {
       difficulty: 'easy',
       caseSource: 'curated',
       questionsLeft: 30,
-      hintsLeft: 3,
+      hintsLeft: 5,
       hintsUsed: 0,
       conversations: {},
     });
@@ -116,14 +116,14 @@ describe('難度規則摘要（labels.ts）', () => {
     expect(difficultyRules('easy')).toEqual([
       '4 位嫌疑人',
       '提問 30 次',
-      '提示 3 次',
+      '提示 5 次',
       '結案要答：兇手＋關鍵證物',
     ]);
-    expect(difficultyRules('normal')).toContain('提示 2 次（每次 −10 分）');
+    expect(difficultyRules('normal')).toContain('提示 3 次（每次 −5 分）');
     expect(difficultyRules('hard')).toEqual([
       '5 位嫌疑人（含 1 名共犯）',
-      '提問 12 次',
-      '沒有提示',
+      '提問 16 次',
+      '提示 1 次（每次 −10 分）',
       '結案要答：兇手＋動機＋手法',
     ]);
   });

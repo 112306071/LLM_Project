@@ -222,10 +222,16 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
   }
 
   // --- 證物 ---
+  const spots = caseFile.spots ?? [];
+  const inScene = new Set(spots.flatMap((s) => (s.clueId ? [s.clueId] : [])));
   for (const clue of clues) {
     if (!clue.initiallyAvailable) {
       if (!clue.unlock) {
-        errors.push(`證物 ${clue.id}「${clue.name}」不是初始公開，卻沒有設定 unlock`);
+        if (!inScene.has(clue.id)) {
+          errors.push(
+            `證物 ${clue.id}「${clue.name}」不是初始公開，卻沒有設定 unlock，也沒有放在調查點`,
+          );
+        }
       } else if (!suspectExists(clue.unlock.suspectId)) {
         errors.push(`證物 ${clue.id} 的 unlock.suspectId「${clue.unlock.suspectId}」不存在`);
       }
@@ -259,6 +265,9 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
     }
   }
 
+  // --- 調查現場（v1.11；有調查點時才檢查） ---
+  if (caseFile.spots) errors.push(...checkSpots(caseFile));
+
   // --- 嫌疑人內部引用 ---
   for (const suspect of suspects) {
     suspect.lies.forEach((lie, index) => {
@@ -288,4 +297,56 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
   }
 
   return { passed: errors.length === 0, errors };
+}
+
+export const MIN_SPOTS = 4;
+export const MAX_SPOTS = 7;
+
+/** 調查點：數量、id、證物引用，以及不必審問就拿得到的關鍵證物數（DifficultyConfig.freeKeyClues）。 */
+export function checkSpots(caseFile: CaseFile): string[] {
+  const errors: string[] = [];
+  const spots = caseFile.spots ?? [];
+  const config = DIFFICULTY_CONFIG[caseFile.difficulty];
+  if (spots.length < MIN_SPOTS || spots.length > MAX_SPOTS) {
+    errors.push(`調查點要有 ${MIN_SPOTS}～${MAX_SPOTS} 個（現在 ${spots.length} 個）`);
+  }
+  const duplicateIds = findDuplicates(spots.map((s) => s.id));
+  if (duplicateIds.length > 0) errors.push(`調查點 id 重複：${duplicateIds.join('、')}`);
+
+  const clueById = new Map(caseFile.clues.map((c) => [c.id, c]));
+  const placed = spots.flatMap((s) => (s.clueId ? [s.clueId] : []));
+  for (const spot of spots) {
+    if (!spot.clueId) continue;
+    const clue = clueById.get(spot.clueId);
+    if (!clue) errors.push(`調查點 ${spot.id} 的證物「${spot.clueId}」不存在`);
+    else if (clue.initiallyAvailable) {
+      errors.push(`調查點 ${spot.id} 放的證物 ${clue.id} 已經是初始公開，不必再藏在現場`);
+    }
+  }
+  const duplicateClues = findDuplicates(placed);
+  if (duplicateClues.length > 0) {
+    errors.push(`同一項證物放在多個調查點：${duplicateClues.join('、')}`);
+  }
+
+  const free = new Set([
+    ...caseFile.clues.filter((c) => c.initiallyAvailable).map((c) => c.id),
+    ...placed,
+  ]);
+  const keyClueIds = [...new Set(caseFile.truth.keyContradictions.flatMap((k) => k.clueIds))];
+  if (config.freeKeyClues === 'all') {
+    const needed = caseFile.clues.filter((c) => !c.isRedHerring && !free.has(c.id));
+    if (needed.length > 0) {
+      errors.push(
+        `此難度的關鍵證物與動機證物都要在現場找得到：${needed.map((c) => c.id).join('、')} 還需要審問`,
+      );
+    }
+  } else {
+    const count = keyClueIds.filter((id) => free.has(id)).length;
+    if (count < config.freeKeyClues) {
+      errors.push(
+        `此難度至少要有 ${config.freeKeyClues} 項關鍵證物不必審問就拿得到（初始公開或放在調查點），現在 ${count} 項`,
+      );
+    }
+  }
+  return errors;
 }

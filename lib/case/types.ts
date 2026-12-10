@@ -12,6 +12,8 @@ export interface CaseFile {
   clues: Clue[];
   /** 英文描述，給生圖模型使用；portraits 的 key 為 suspectId。 */
   imagePrompts: { scene: string; portraits: Record<string, string> };
+  /** 調查現場（v1.11）；舊存檔與 M11 之前的 AI 案件沒有 */
+  spots?: SceneSpot[];
   meta: {
     createdAt: string;
     models: { big: string; small: string };
@@ -109,6 +111,28 @@ export interface Clue {
   pointsToSuspectId?: string;
 }
 
+/** 調查點：description 與 clueId 只在真相檔裡，調查時才由後端回傳。 */
+export interface SceneSpot {
+  /** 's1', 's2'… */
+  id: string;
+  /** 例：'打翻的茶杯' */
+  name: string;
+  /** 調查時看到的情況（不可說出誰是兇手、誰在說謊） */
+  description: string;
+  /** 在這裡找到的證物 */
+  clueId?: string;
+}
+
+/** 調查點在現場圖上的位置（百分比，以圖片左上角為原點）。和圖片綁在一起，不放在真相檔。 */
+export interface SpotArea {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type PublicSpot = Pick<SceneSpot, 'id' | 'name'>;
+
 export type PublicSuspect = Pick<
   Suspect,
   'id' | 'name' | 'age' | 'occupation' | 'relationToVictim'
@@ -122,12 +146,16 @@ export interface PublicCase {
   publicInfo: PublicInfo;
   suspects: PublicSuspect[];
   initialClues: PublicClue[];
+  /** 調查點（只有名稱，看不到描述與藏了什麼） */
+  spots: PublicSpot[];
 }
 
 /** 精選案件事先畫好的圖（網站上的路徑，例如 /cases/easy-01/scene.jpg）；portraits 的 key 為 suspectId。 */
 export interface CaseImages {
   scene?: string;
   portraits: Record<string, string>;
+  /** 調查點在現場圖上的位置（key 為 spotId） */
+  spots?: Record<string, SpotArea>;
 }
 
 /** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */

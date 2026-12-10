@@ -276,7 +276,7 @@
       "id": "c3",
       "name": "寫給蔡淑芬的信",
       "description": "攤在辦公桌上、吳金城親筆寫的信：「淑芬：妳跟順航的人私下見面，我已經知道了。明天來我辦公室把話說清楚，否則妳就不用再來上班。」",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "accountant"
     },
@@ -301,6 +301,41 @@
       "son": "A tense young Taiwanese man in his mid-twenties, work jacket over a T-shirt, rolled sleeves, 1980s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "磅秤與砝碼",
+      "description": "磅秤的秤盤空空的，旁邊木盒裡的一組鐵砝碼排得整整齊齊，只有最大的那顆位置是空的。那顆砝碼有好幾斤重，拿來打人足以致命。"
+    },
+    {
+      "id": "s2",
+      "name": "桌上攤開的信",
+      "description": "桌上攤著一張信紙，是吳金城的筆跡，像是寫好了還沒交出去。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s3",
+      "name": "辦公桌抽屜",
+      "description": "抽屜沒有上鎖，最上面是三張提貨單，金額都被紅筆圈了起來。",
+      "clueId": "c4"
+    },
+    {
+      "id": "s4",
+      "name": "窗戶",
+      "description": "窗戶從裡面鎖著，外面是港邊的大雨。窗下的地板有幾道已經乾掉的水漬——有人淋了雨進來過，而且離現在不算太久。"
+    },
+    {
+      "id": "s5",
+      "name": "通往一樓的樓梯",
+      "description": "樓梯通到一樓倉庫。入夜後大門會鎖上，只剩側門能進出，進出都要打卡，不然警鈴會響。側門的打卡架就在樓梯下面，上面插著幾張出勤卡。",
+      "clueId": "c1"
+    },
+    {
+      "id": "s6",
+      "name": "電話與檔案櫃",
+      "description": "黑色電話擺在檔案櫃上，話筒掛得好好的。抽屜裡是一整排按月份排好的貨單，看不出被翻動過。"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

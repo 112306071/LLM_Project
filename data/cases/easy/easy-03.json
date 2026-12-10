@@ -280,7 +280,7 @@
       "id": "c3",
       "name": "後門邊的打火機",
       "description": "戲院後門邊撿到的銅製打火機，外殼刻著「文雄」兩個字，旁邊地上有兩根還很新的菸蒂。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "brother"
     },
@@ -305,6 +305,41 @@
       "wife": "A capable Taiwanese woman in her fifties, hair in a neat bun, plain dark cheongsam, 1960s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "牆邊的鐵片盒",
+      "description": "牆邊靠著一個大鐵片盒，盒緣沾著血。標籤寫著「第四卷」，盒子是空的——這種片盒是裝放映拷貝用的。"
+    },
+    {
+      "id": "s2",
+      "name": "沒掛好的電話",
+      "description": "電話話筒擱在桌上沒掛回去，像是講到一半被打斷。電話旁的便條紙上抄著片商的電話號碼。"
+    },
+    {
+      "id": "s3",
+      "name": "書桌抽屜",
+      "description": "抽屜裡有一疊信，最上面那封是片商寄來的，信紙空白處還有老闆的筆跡。",
+      "clueId": "c4"
+    },
+    {
+      "id": "s4",
+      "name": "放映室的窗口",
+      "description": "從這扇小窗看得到放映室裡的放映機。一卷片子大約放二十分鐘，放映師得守在機器旁換片。今晚放映順不順利，前面售票亭的人應該最清楚。"
+    },
+    {
+      "id": "s5",
+      "name": "售票亭",
+      "description": "售票亭的櫃台上攤著當晚的營業日報表，是售票員黃秀英的字跡。",
+      "clueId": "c1"
+    },
+    {
+      "id": "s6",
+      "name": "戲院後門",
+      "description": "戲院後門邊的地上有個銅製打火機，旁邊還有兩根很新的菸蒂。",
+      "clueId": "c3"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

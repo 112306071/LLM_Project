@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { llmJson } from '@/lib/ai/llm';
 import { AppError } from '@/lib/errors';
-import { buildReview, howToGet } from '@/lib/game/review';
+import { buildReview, howToGet, spotOf } from '@/lib/game/review';
 import { checkLeak } from './leakGuard';
 import { hintSystemPrompt, hintUserPrompt } from './prompts/hint';
 import type { AccuseProgress, CaseFile } from './types';
@@ -32,7 +32,7 @@ export const HintReplySchema = z.object({ hint: z.string().trim().min(1).max(200
 
 /** 下一步：kind 決定提示的方向，text 是不靠模型也能直接給玩家的提示。 */
 export interface HintStep {
-  kind: 'ask' | 'compare' | 'motive' | 'accuse';
+  kind: 'search' | 'ask' | 'compare' | 'motive' | 'accuse';
   text: string;
 }
 
@@ -59,6 +59,11 @@ export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep
     if (status?.lieBroken) continue;
     const clues = caseFile.clues.filter((c) => k.clueIds.includes(c.id));
     const missing = clues.find((c) => !c.initiallyAvailable && !found.has(c.id));
+    const spot = missing && spotOf(caseFile, missing);
+    // 現場找得到的證物先叫玩家去調查（不花提問次數）
+    if (spot) {
+      return { kind: 'search', text: `去調查現場的「${spot.name}」，仔細看看那裡有什麼。` };
+    }
     if (missing?.unlock) {
       return {
         kind: 'ask',
@@ -78,7 +83,11 @@ export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep
 
   // 關鍵矛盾都戳破了：普通／困難還要動機與手法，提示還沒拿到的非誤導證物
   const pending = caseFile.clues.find(
-    (c) => !c.isRedHerring && !c.initiallyAvailable && !found.has(c.id) && c.unlock,
+    (c) =>
+      !c.isRedHerring &&
+      !c.initiallyAvailable &&
+      !found.has(c.id) &&
+      (c.unlock || spotOf(caseFile, c)),
   );
   if (pending)
     return { kind: 'motive', text: `${howToGet(caseFile, pending)}，也許能補上動機或手法。` };

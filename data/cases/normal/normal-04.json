@@ -308,7 +308,7 @@
       "id": "c3",
       "name": "撕碎的離婚協議書",
       "description": "鄭宇凡帳篷垃圾桶裡撕碎的文件，拼起來是一份離婚協議書，雙方欄位都還沒簽名，妻子欄印著王思妤的名字。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "wife"
     },
@@ -352,6 +352,45 @@
       "host": "A hearty Taiwanese campsite owner in his mid-fifties, sun-tanned face, outdoor vest, cap, 2020s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "草叢裡的營釘槌",
+      "description": "鑄鐵營釘槌掉在草叢裡，槌頭沾著血。每頂帳篷外的工具箱都配了一把，營地裡誰都拿得到。"
+    },
+    {
+      "id": "s2",
+      "name": "帳篷裡的筆電",
+      "description": "筆電還開著，但螢幕已經鎖住，要密碼才打得開。鄭宇凡最近在忙什麼？他的妻子王思妤也許知道。"
+    },
+    {
+      "id": "s3",
+      "name": "木棧板",
+      "description": "鄭宇凡就倒在這片木棧板上。木板被露水打濕，看得到幾個模糊的鞋印，是從溪邊步道那頭過來的。"
+    },
+    {
+      "id": "s4",
+      "name": "溪邊步道",
+      "description": "溪邊步道連著營地的每一頂帳篷，沒有路燈，晚上只有月光。從其他帳篷走過來大約五分鐘。"
+    },
+    {
+      "id": "s5",
+      "name": "帳篷裡的垃圾桶",
+      "description": "帳篷裡的垃圾桶有一疊撕碎的紙，拼起來是一份文件。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s6",
+      "name": "營地入口的柵欄",
+      "description": "營地唯一的聯外道路上有一道柵欄，會自動辨識車牌。你請營主調出了當晚的紀錄。",
+      "clueId": "c2"
+    },
+    {
+      "id": "s7",
+      "name": "死者的智慧手錶",
+      "description": "鄭宇凡手腕上戴著公司配發的智慧手錶，每位員工都有一支，心跳和步數會同步到公司的健康平台。平台的資料由特助林佳穎管理。"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

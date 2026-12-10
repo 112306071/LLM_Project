@@ -333,7 +333,7 @@
       "id": "c3",
       "name": "學徒抽屜裡的懷錶",
       "description": "陳俊傑工作台抽屜裡的一只舊懷錶，不是店裡的貨，錶殼內夾著一張紙條：「阿傑：週五晚上送來，修理費 30 元。張」",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "apprentice"
     },
@@ -377,6 +377,39 @@
       "maid": "A plump, kind Taiwanese housemaid in her fifties, hair tied back, cotton blouse and apron, 1950s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "地上的鐘擺",
+      "description": "沾血的黃銅鐘擺躺在地板上，是旁邊那座待修落地鐘的零件，沉甸甸的。"
+    },
+    {
+      "id": "s2",
+      "name": "拆開的落地鐘",
+      "description": "落地鐘的門板開著，機芯外露，鐘擺被拆了下來。這座鐘送修好幾天了，一直擺在工作間裡，店裡的人都知道。"
+    },
+    {
+      "id": "s3",
+      "name": "工作台與抽屜",
+      "description": "工作台上擺滿拆開的懷錶和工具，老闆修到一半的錶還開著蓋。抽屜沒上鎖，裡面是客人寄賣的金錶和一本寄賣登記簿——錶有沒有問題，外行人看不出來，得問熟悉店裡生意的人。"
+    },
+    {
+      "id": "s4",
+      "name": "窗外的颱風",
+      "description": "百葉窗外風雨交加，颱風越來越近。這種晚上大家都守著收音機聽颱風消息——廚房那台收音機，一整晚都是女傭林桂枝在聽。"
+    },
+    {
+      "id": "s5",
+      "name": "學徒的小工作台",
+      "description": "工作間角落是學徒陳俊傑的小工作台，抽屜裡有一只舊懷錶，看起來不是店裡的貨。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s6",
+      "name": "工作間外的走廊",
+      "description": "工作間外是一條走廊，一頭通往後門，另一頭是上二樓的後樓梯。後門的門閂沒有扣上。"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

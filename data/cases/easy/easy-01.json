@@ -289,7 +289,7 @@
       "id": "c3",
       "name": "撕碎的借據",
       "description": "書房字紙簍裡撕成數片的借據，借款人：林志遠，金額新台幣五萬元，日期是案發當天。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "nephew"
     },
@@ -314,6 +314,46 @@
       "wife": "A dignified Taiwanese woman in her sixties, pearl earrings, dark qipao, 1970s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "書桌上的帳本",
+      "description": "攤開的是茶行的出貨帳，旁邊疊著幾本舊帳簿，每一頁都記得整整齊齊。林振邦生前最後在看的就是這些帳——不過真正要緊的帳，大概不會攤在桌面上。"
+    },
+    {
+      "id": "s2",
+      "name": "桌面上的圓形印子",
+      "description": "桌面上有一圈沒積灰的圓形印子，大小正好是一個紙鎮的底座。平常壓帳單的銅製紙鎮不見了，很可能就是凶器，被兇手帶走了。"
+    },
+    {
+      "id": "s3",
+      "name": "書桌抽屜",
+      "description": "最上層的抽屜沒有上鎖，裡面壓著一本皮面的私人帳本，好幾頁都被紅筆圈過。",
+      "clueId": "c4"
+    },
+    {
+      "id": "s4",
+      "name": "打翻的茶杯",
+      "description": "茶杯翻倒在地板上，茶水早就涼了，只留下一小灘水漬。看起來是林振邦倒下時一起打翻的。"
+    },
+    {
+      "id": "s5",
+      "name": "走廊與後樓梯",
+      "description": "書房門外是二樓走廊，盡頭的後樓梯直通一樓廚房和後門——從廚房上來，不必經過客廳。樓梯口的牆上有個配電箱，旁邊用繩子掛著一本紀錄簿。",
+      "clueId": "c1"
+    },
+    {
+      "id": "s6",
+      "name": "窗戶",
+      "description": "窗戶從裡面扣上，窗台上沒有泥巴或腳印，外面的雨下得正大。兇手不是從窗戶進出的。"
+    },
+    {
+      "id": "s7",
+      "name": "字紙簍",
+      "description": "書桌腳邊的字紙簍裡，有一張被撕成好幾片的紙，拼起來還看得出字。",
+      "clueId": "c3"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-04T00:00:00.000Z",
     "models": {

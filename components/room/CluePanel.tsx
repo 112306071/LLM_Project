@@ -1,19 +1,25 @@
 'use client';
 
-import type { PublicClue } from '@/lib/case/types';
+import type { PublicClue, PublicSuspect } from '@/lib/case/types';
 import { MAX_NOTES_CHARS } from '@/lib/game/store';
+import { PresentMenu } from './PresentMenu';
 
 interface Props {
   hints: string[];
   clues: PublicClue[];
   newClueIds: string[];
   notes: string;
+  suspects: PublicSuspect[];
+  /** 等待回覆時不能切換嫌疑人 */
+  presentDisabled: boolean;
   onSeen: (clueId: string) => void;
+  onPresent: (suspectId: string, clueId: string) => void;
   onNotesChange: (notes: string) => void;
 }
 
-/** 右欄：拿到的提示、已取得的證物（新解鎖的標「新」，點一下表示看過）＋筆記區。 */
-export function CluePanel({ hints, clues, newClueIds, notes, onSeen, onNotesChange }: Props) {
+/** 右欄：拿到的提示、已取得的證物（新解鎖的標「新」，點一下表示看過；「拿給…看」直接去質問）＋筆記區。 */
+export function CluePanel(props: Props) {
+  const { hints, clues, newClueIds, notes, onSeen, onNotesChange } = props;
   return (
     <div className="flex flex-col gap-6">
       {hints.length > 0 && (
@@ -38,21 +44,22 @@ export function CluePanel({ hints, clues, newClueIds, notes, onSeen, onNotesChan
           證物（{clues.length}）
         </h2>
         {clues.length === 0 ? (
-          <p className="px-1 text-sm text-stone-500">還沒有證物，試著從審問中問出來。</p>
+          <p className="px-1 text-sm text-stone-500">還沒有證物，先調查現場，或從審問中問出來。</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {clues.map((c) => {
               const isNew = newClueIds.includes(c.id);
               return (
-                <li key={c.id}>
+                <li
+                  key={c.id}
+                  className={`flex flex-col gap-2 rounded-md border p-3 ${
+                    isNew ? 'border-amber-500 bg-amber-950/30' : 'border-stone-700 bg-stone-900/60'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => isNew && onSeen(c.id)}
-                    className={`w-full rounded-md border p-3 text-left ${
-                      isNew
-                        ? 'border-amber-500 bg-amber-950/30'
-                        : 'cursor-default border-stone-700 bg-stone-900/60'
-                    }`}
+                    className={`w-full text-left ${isNew ? '' : 'cursor-default'}`}
                   >
                     <span className="flex items-center gap-2">
                       <span className="font-medium text-amber-300">{c.name}</span>
@@ -66,6 +73,12 @@ export function CluePanel({ hints, clues, newClueIds, notes, onSeen, onNotesChan
                       {c.description}
                     </span>
                   </button>
+                  <PresentMenu
+                    suspects={props.suspects}
+                    clueName={c.name}
+                    disabled={props.presentDisabled}
+                    onPick={(suspectId) => props.onPresent(suspectId, c.id)}
+                  />
                 </li>
               );
             })}

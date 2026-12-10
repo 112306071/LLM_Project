@@ -3,6 +3,7 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { PublicClue, PublicSuspect } from '@/lib/case/types';
 import type { ChatMessage } from '@/lib/game/store';
+import { suggestQuestions } from '@/lib/game/suggestions';
 import { Button } from '@/components/ui/Button';
 import { Portrait } from '@/components/ui/Portrait';
 
@@ -23,15 +24,20 @@ interface Props {
   waitSec: number | null;
   error: string | null;
   questionsLeft: number;
+  /** 死者名字（建議問題用） */
+  victimName: string;
+  /** 準備出示的證物（證物卡「拿給…看」也會設定） */
+  presentedId: string | null;
+  onPresentedChange: (clueId: string | null) => void;
   onAsk: (ask: PendingAsk) => Promise<boolean>;
   onAccuse: () => void;
 }
 
 /** 中欄：與目前嫌疑人的對話＋輸入框＋出示證物。 */
 export function ChatPanel(props: Props) {
-  const { suspect, messages, clues, pending, waitSec, error, questionsLeft } = props;
+  const { suspect, messages, clues, pending, waitSec, error, questionsLeft, presentedId } = props;
+  const setPresentedId = props.onPresentedChange;
   const [draft, setDraft] = useState('');
-  const [presentedId, setPresentedId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const busy = pending !== null;
@@ -40,6 +46,11 @@ export function ChatPanel(props: Props) {
   const presented = clues.find((c) => c.id === presentedId);
   const canSend = (question.length > 0 || presented !== undefined) && !busy;
   const clueName = (id?: string) => clues.find((c) => c.id === id)?.name;
+  const suggestions = suggestQuestions({
+    victimName: props.victimName,
+    clues,
+    askedQuestions: messages.filter((m) => m.role === 'player').map((m) => m.content),
+  });
 
   // 有新訊息就捲到最下面
   useEffect(() => {
@@ -55,6 +66,12 @@ export function ChatPanel(props: Props) {
       setDraft('');
       setPresentedId(null);
     }
+  }
+
+  /** 點建議問題：直接送出這個問題（不帶出示的證物，也不動輸入框） */
+  async function askSuggestion(text: string) {
+    if (busy || outOfQuestions) return;
+    await props.onAsk({ question: text });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -165,6 +182,25 @@ export function ChatPanel(props: Props) {
                 ✕
               </button>
             </p>
+          )}
+          {suggestions.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <p className="text-xs text-stone-500">不知道問什麼？點一下直接提問（扣 1 次）：</p>
+              <ul aria-label="建議問題" className="flex flex-wrap gap-1.5">
+                {suggestions.map((text) => (
+                  <li key={text}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void askSuggestion(text)}
+                      className="rounded-full border border-stone-600 px-3 py-1 text-left text-sm text-stone-200 transition-colors hover:border-amber-500 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <label htmlFor="question" className="sr-only">
             向{suspect.name}提問

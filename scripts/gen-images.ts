@@ -10,13 +10,13 @@
  * 最後依實際存在的檔案重寫 data/cases/images.json。頭像用 macOS 的 sips 縮成 256×256。
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openaiImage } from '@/lib/ai/image';
 import { buildImagePrompt, type ImageKind } from '@/lib/ai/imageStyle';
 import { allCuratedCases } from '@/lib/case/catalog';
-import type { ImageManifest } from '@/lib/case/curatedImages';
+import { type ImageManifest, ImageManifestSchema } from '@/lib/case/curatedImages';
 import type { CaseFile } from '@/lib/case/types';
 import { forEachLimited } from '@/lib/game/portraits';
 
@@ -90,8 +90,11 @@ function shrink(file: string) {
   }
 }
 
-/** 依實際存在的檔案重寫對照表 */
-function writeManifest(cases: CaseFile[]) {
+/** 依實際存在的檔案重寫對照表；人工標好的調查點位置（spots）原樣保留 */
+function writeManifest(cases: CaseFile[], redrawnScenes: Set<string>) {
+  const previous = ImageManifestSchema.parse(
+    JSON.parse(readFileSync(join(ROOT, 'data/cases/images.json'), 'utf8')),
+  );
   const manifest: ImageManifest = {};
   for (const c of cases) {
     const scene = webPath(c.id, 'scene');
@@ -102,7 +105,11 @@ function writeManifest(cases: CaseFile[]) {
     );
     const hasScene = existsSync(diskPath(scene));
     if (!hasScene && Object.keys(portraits).length === 0) continue;
-    manifest[c.id] = { ...(hasScene ? { scene } : {}), portraits };
+    const spots = previous[c.id]?.spots;
+    manifest[c.id] = { ...(hasScene ? { scene } : {}), portraits, ...(spots ? { spots } : {}) };
+    if (spots && redrawnScenes.has(c.id)) {
+      console.log(`  ⚠ ${c.id} 的現場圖重畫了，調查點位置（images.json 的 spots）要重新對照檢查`);
+    }
   }
   writeFileSync(join(ROOT, 'data/cases/images.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
@@ -142,7 +149,8 @@ async function main() {
   await forEachLimited(tasks, CONCURRENCY, async (task) => {
     if (!(await draw(task))) failed.push(label(task));
   });
-  const manifest = writeManifest(all);
+  const redrawn = new Set(tasks.filter((t) => t.kind === 'scene').map((t) => t.caseFile.id));
+  const manifest = writeManifest(all, redrawn);
   console.log(`\n對照表已更新：${Object.keys(manifest).length} 份案件有圖`);
   if (failed.length) {
     console.log(`失敗 ${failed.length} 張（再跑一次會只補畫這些）：\n  ${failed.join('\n  ')}`);

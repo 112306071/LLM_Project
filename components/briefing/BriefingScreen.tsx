@@ -99,7 +99,11 @@ export function BriefingScreen() {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-stone-500">其他證物要在審問中問出來才會出現。</p>
+          <p className="text-xs text-stone-500">
+            {publicCase.spots?.length
+              ? '其他證物要調查現場或在審問中問出來才會出現。'
+              : '其他證物要在審問中問出來才會出現。'}
+          </p>
         </section>
       )}
 

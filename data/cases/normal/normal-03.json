@@ -318,7 +318,7 @@
       "id": "c3",
       "name": "櫃台上的紙條",
       "description": "櫃台上一張用原子筆寫的紙條，字跡潦草：「把底片還我！否則後果自負。——林」",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "customer"
     },
@@ -326,7 +326,7 @@
       "id": "c4",
       "name": "金飾店當票",
       "description": "樓上客廳桌上的一張當票，典當人：李秀琴，典當物：金手鐲一只，日期是案發當天下午。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "wife"
     },
@@ -358,6 +358,46 @@
       "customer": "A stiff, formal Taiwanese civil servant in his mid-forties, thick-framed glasses, grey suit and tie, 1980s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "倒地的三腳架",
+      "description": "鐵製三腳架倒在地上，一隻腳上沾著血。這腳架很重，平常立在暗房牆角。"
+    },
+    {
+      "id": "s2",
+      "name": "打翻的顯影盤",
+      "description": "顯影盤翻倒，藥水灑了一地，空氣裡都是停影液刺鼻的醋酸味。這種藥水沾到衣服上，顏色和味道好幾天都洗不掉。"
+    },
+    {
+      "id": "s3",
+      "name": "晾著的底片",
+      "description": "繩子上晾著一條條還沒剪開的底片，是白天客人的。照相館的學徒晚上常拿剩下的底片練習拍夜景。"
+    },
+    {
+      "id": "s4",
+      "name": "窗戶",
+      "description": "暗房的小窗外是對面的樓房。從二樓的窗戶往下看，正好看得到照相館門口的騎樓。"
+    },
+    {
+      "id": "s5",
+      "name": "店面的櫃台",
+      "description": "前面店面的櫃台上壓著一張紙條，字跡很潦草。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s6",
+      "name": "二樓的洗衣籃",
+      "description": "二樓浴室旁的洗衣籃裡，最上面是一件白襯衫，離很遠就聞得到一股酸味。",
+      "clueId": "c2"
+    },
+    {
+      "id": "s7",
+      "name": "樓上客廳",
+      "description": "樓上客廳的桌上放著一張當票。",
+      "clueId": "c4"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

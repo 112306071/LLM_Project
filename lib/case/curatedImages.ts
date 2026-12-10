@@ -4,11 +4,14 @@
  */
 import { z } from 'zod';
 import manifest from '@/data/cases/images.json';
+import { SpotAreaSchema } from './schemas';
 import type { CaseImages } from './types';
 
 export const CaseImagesSchema = z.object({
   scene: z.string().startsWith('/cases/').optional(),
   portraits: z.record(z.string(), z.string().startsWith('/cases/')),
+  /** 調查點在現場圖上的位置（人工對照圖片標出，SPEC 6.7） */
+  spots: z.record(z.string(), SpotAreaSchema).optional(),
 });
 export const ImageManifestSchema = z.record(z.string(), CaseImagesSchema);
 export type ImageManifest = z.infer<typeof ImageManifestSchema>;

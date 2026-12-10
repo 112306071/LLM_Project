@@ -5,7 +5,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
-import type { AccuseResult, CaseImages, Clue, Difficulty, PublicCase } from '@/lib/case/types';
+import type {
+  AccuseResult,
+  CaseImages,
+  Clue,
+  Difficulty,
+  PublicCase,
+  PublicClue,
+  SpotArea,
+} from '@/lib/case/types';
 
 export type Phase =
   'home' | 'selecting' | 'generating' | 'briefing' | 'investigating' | 'accusing' | 'revealed';
@@ -20,6 +28,15 @@ export interface ChatMessage {
 }
 
 export type CaseSource = 'curated' | 'ai';
+
+/** 審問室中欄：調查現場或對話 */
+export type RoomView = 'scene' | 'chat';
+
+/** 調查過的地點（SPEC 6.8） */
+export interface Investigation {
+  description: string;
+  clueId?: string;
+}
 
 export interface GameData {
   phase: Phase;
@@ -44,6 +61,12 @@ export interface GameData {
   sceneImage?: string;
   /** 嫌疑人頭像（key 為 suspectId；縮小後的 data URL 或精選案件的圖片路徑） */
   portraits: Record<string, string>;
+  /** 審問室中欄顯示調查現場或對話 */
+  roomView: RoomView;
+  /** 調查過的地點（key 為 spotId） */
+  investigations: Record<string, Investigation>;
+  /** 調查點在現場圖上的位置（key 為 spotId）；沒有位置的放在圖下方按鈕列 */
+  spotAreas: Record<string, SpotArea>;
 }
 
 export interface GameActions {
@@ -64,8 +87,12 @@ export interface GameActions {
   backToSelect: () => void;
   /** 回到首頁並清掉這一局 */
   goHome: () => void;
-  /** 審問室左欄切換嫌疑人 */
+  /** 審問室左欄切換嫌疑人（中欄切回對話） */
   selectSuspect: (suspectId: string) => void;
+  /** 審問室中欄切換調查現場／對話 */
+  setRoomView: (view: RoomView) => void;
+  /** 調查完一個地點：記下描述，找到的證物加入並標「新」 */
+  recordInvestigation: (spotId: string, result: InvestigationResult) => void;
   /** 一次問答完成：記錄對話、扣提問次數、加入新解鎖的證物 */
   recordExchange: (exchange: Exchange) => void;
   /** 點開證物：拿掉「新」標記 */
@@ -84,6 +111,12 @@ export interface GameActions {
   setSceneImage: (caseId: string, image: string) => void;
   /** 嫌疑人頭像生成完成 */
   setPortrait: (caseId: string, suspectId: string, image: string) => void;
+}
+
+/** /api/investigate 的回應 */
+export interface InvestigationResult {
+  spot: { id: string; name: string; description: string };
+  clue: PublicClue | null;
 }
 
 /** 一次問答（偵探發問＋嫌疑人回覆）。 */
@@ -110,6 +143,9 @@ export const INITIAL_GAME: GameData = {
   result: undefined,
   sceneImage: undefined,
   portraits: {},
+  roomView: 'chat',
+  investigations: {},
+  spotAreas: {},
   questionsLeft: 0,
   hintsLeft: 0,
   hintsUsed: 0,
@@ -144,6 +180,30 @@ export function newCaseState(
     })),
     sceneImage: images?.scene,
     portraits: { ...images?.portraits },
+    // 有調查點的案件從現場開始，玩家不必先猜要問什麼
+    roomView: publicCase.spots.length > 0 ? 'scene' : 'chat',
+    spotAreas: { ...images?.spots },
+  };
+}
+
+type InvestigationState = Pick<GameData, 'investigations' | 'unlockedClues' | 'newClueIds'>;
+
+/** 把一次調查套用到狀態上（純函式）：記下結果，找到的證物加入（不重複）並標「新」。不扣提問次數。 */
+export function applyInvestigation(
+  state: InvestigationState,
+  spotId: string,
+  result: InvestigationResult,
+): InvestigationState {
+  const { clue } = result;
+  const investigation: Investigation = { description: result.spot.description };
+  if (clue) investigation.clueId = clue.id;
+  const fresh = clue && !state.unlockedClues.some((c) => c.id === clue.id) ? clue : undefined;
+  return {
+    investigations: { ...state.investigations, [spotId]: investigation },
+    unlockedClues: fresh
+      ? [...state.unlockedClues, { id: fresh.id, name: fresh.name, description: fresh.description }]
+      : state.unlockedClues,
+    newClueIds: fresh ? [...state.newClueIds, fresh.id] : state.newClueIds,
   };
 }
 
@@ -218,6 +278,9 @@ export function persistedPart(state: GameStore): GameData {
     activeSuspectId: state.activeSuspectId,
     result: state.result,
     sceneImage: state.sceneImage,
+    roomView: state.roomView,
+    investigations: state.investigations,
+    spotAreas: state.spotAreas,
     portraits: Object.fromEntries(
       Object.entries(state.portraits).filter(
         ([, image]) => image.length <= MAX_PERSISTED_PORTRAIT_CHARS,
@@ -248,7 +311,9 @@ export const useGameStore = create<GameStore>()(
       backToSelect: () =>
         set((s) => ({ ...INITIAL_GAME, phase: 'selecting', difficulty: s.difficulty })),
       goHome: () => set({ ...INITIAL_GAME }),
-      selectSuspect: (suspectId) => set({ activeSuspectId: suspectId }),
+      selectSuspect: (suspectId) => set({ activeSuspectId: suspectId, roomView: 'chat' }),
+      setRoomView: (roomView) => set({ roomView }),
+      recordInvestigation: (spotId, result) => set((s) => applyInvestigation(s, spotId, result)),
       recordExchange: (exchange) => set((s) => applyExchange(s, exchange)),
       markClueSeen: (clueId) =>
         set((s) => ({ newClueIds: s.newClueIds.filter((id) => id !== clueId) })),
@@ -272,9 +337,22 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: 'interrogation-room:game',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: persistedPart,
+      migrate: migrateSave,
     },
   ),
 );
+
+/**
+ * 舊存檔升級：v1（v1.11 之前）的 publicCase 沒有 spots，補成空陣列；
+ * 缺少的新欄位由 persist 合併時用初始值補上。
+ */
+export function migrateSave(persisted: unknown, version: number): GameData {
+  const data = (persisted ?? {}) as Partial<GameData>;
+  if (version < 2 && data.publicCase && !Array.isArray(data.publicCase.spots)) {
+    return { ...INITIAL_GAME, ...data, publicCase: { ...data.publicCase, spots: [] } };
+  }
+  return { ...INITIAL_GAME, ...data };
+}

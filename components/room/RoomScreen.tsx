@@ -5,25 +5,31 @@ import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
 import { isAbortError } from '@/lib/game/api';
 import { requestHint } from '@/lib/game/hint';
 import { askSuspect } from '@/lib/game/interrogate';
+import { investigateSpot } from '@/lib/game/investigate';
 import { friendlyError } from '@/lib/game/messages';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
 import { ChatPanel, type PendingAsk } from './ChatPanel';
 import { CluePanel } from './CluePanel';
+import { ScenePanel } from './ScenePanel';
 import { SuspectList } from './SuspectList';
 
 const EMPTY: never[] = [];
 
-type Tab = 'suspects' | 'chat' | 'clues';
+/** 對話時間戳（放在元件外：只在事件處理中呼叫） */
+const now = () => Date.now();
+
+type Tab = 'scene' | 'suspects' | 'chat' | 'clues';
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'scene', label: '現場' },
   { id: 'suspects', label: '嫌疑人' },
   { id: 'chat', label: '對話' },
-  { id: 'clues', label: '證物與筆記' },
+  { id: 'clues', label: '證物' },
 ];
 
 /**
- * 審問室（SPEC 8-5）：上方列＋左欄嫌疑人／中欄對話／右欄證物與筆記。
- * 手機版（lg 以下）三欄改成分頁。
+ * 審問室（SPEC 8-5）：上方列＋左欄（調查現場、嫌疑人）／中欄（現場或對話）／右欄證物與筆記。
+ * 手機版（lg 以下）改成分頁。
  */
 export function RoomScreen() {
   const publicCase = useGameStore((s) => s.publicCase);
@@ -36,10 +42,24 @@ export function RoomScreen() {
   const notes = useGameStore((s) => s.notes);
   const storedActiveId = useGameStore((s) => s.activeSuspectId);
   const hints = useGameStore((s) => s.hints);
-  const { selectSuspect, recordExchange, goAccuse, markClueSeen, setNotes, addHint } =
-    useGameStore.getState();
+  const roomView = useGameStore((s) => s.roomView);
+  const sceneImage = useGameStore((s) => s.sceneImage);
+  const spotAreas = useGameStore((s) => s.spotAreas);
+  const investigations = useGameStore((s) => s.investigations);
+  const {
+    selectSuspect,
+    setRoomView,
+    recordExchange,
+    recordInvestigation,
+    goAccuse,
+    markClueSeen,
+    setNotes,
+    addHint,
+  } = useGameStore.getState();
 
-  const [tab, setTab] = useState<Tab>('chat');
+  const [tab, setTab] = useState<Tab>(roomView === 'scene' ? 'scene' : 'chat');
+  /** 準備出示的證物（對話框的「出示證物」或證物卡的「拿給…看」） */
+  const [presentedId, setPresentedId] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [hintWaitSec, setHintWaitSec] = useState<number | null>(null);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -59,9 +79,40 @@ export function RoomScreen() {
 
   if (!publicCase || !sealed) return null;
   const { suspects, publicInfo, difficulty } = publicCase;
+  // 舊存檔（v1.11 之前）沒有調查點
+  const spots = publicCase.spots ?? EMPTY;
+  const hasScene = spots.length > 0;
+  const view = hasScene ? roomView : 'chat';
   const config = DIFFICULTY_CONFIG[difficulty];
   const active = suspects.find((s) => s.id === storedActiveId) ?? suspects[0];
   const messages = conversations[active.id] ?? EMPTY;
+  const investigatedCount = spots.filter((s) => investigations[s.id]).length;
+
+  function showTab(next: Tab) {
+    setTab(next);
+    if (next === 'scene') setRoomView('scene');
+    if (next === 'chat') setRoomView('chat');
+  }
+
+  async function inspect(spotId: string): Promise<boolean> {
+    if (!sealed) return false;
+    try {
+      const result = await investigateSpot({ sealed, spotId });
+      recordInvestigation(spotId, result);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** 「拿給…看」：切到那位嫌疑人的對話，帶上要出示的證物 */
+  function present(suspectId: string, clueId: string) {
+    if (pending !== null) return;
+    selectSuspect(suspectId);
+    setPresentedId(clueId);
+    setError(null);
+    setTab('chat');
+  }
 
   async function ask({ question, presentedClueId }: PendingAsk): Promise<boolean> {
     if (!sealed) return false;
@@ -89,7 +140,7 @@ export function RoomScreen() {
         reply: result.reply,
         brokeLie: result.brokeLie,
         unlockedClues: result.unlockedClues,
-        at: Date.now(),
+        at: now(),
       });
       return true;
     } catch (caught) {
@@ -197,13 +248,16 @@ export function RoomScreen() {
         </div>
       )}
 
-      <nav aria-label="審問室分頁" className="grid grid-cols-3 gap-1 lg:hidden">
-        {TABS.map((t) => (
+      <nav
+        aria-label="審問室分頁"
+        className={`grid gap-1 lg:hidden ${hasScene ? 'grid-cols-4' : 'grid-cols-3'}`}
+      >
+        {TABS.filter((t) => hasScene || t.id !== 'scene').map((t) => (
           <button
             key={t.id}
             type="button"
             aria-pressed={tab === t.id}
-            onClick={() => setTab(t.id)}
+            onClick={() => showTab(t.id)}
             className={`rounded-md py-2 text-sm ${
               tab === t.id ? 'bg-stone-800 text-amber-300' : 'text-stone-400'
             }`}
@@ -219,11 +273,37 @@ export function RoomScreen() {
       </nav>
 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[15rem_minmax(0,1fr)_18rem]">
-        <aside className={`${shown('suspects')} min-h-0 min-w-0 flex-col lg:overflow-y-auto`}>
+        <aside className={`${shown('suspects')} min-h-0 min-w-0 flex-col gap-4 lg:overflow-y-auto`}>
+          {hasScene && (
+            <button
+              type="button"
+              aria-pressed={view === 'scene'}
+              disabled={pending !== null}
+              onClick={() => showTab('scene')}
+              className={`hidden w-full items-center gap-3 rounded-md border p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:flex ${
+                view === 'scene'
+                  ? 'border-amber-500 bg-amber-950/30'
+                  : 'border-stone-700 hover:border-stone-500'
+              }`}
+            >
+              <span
+                aria-hidden
+                className="flex size-14 shrink-0 items-center justify-center rounded-full bg-stone-800 text-2xl ring-1 ring-stone-600"
+              >
+                🔍
+              </span>
+              <span className="min-w-0">
+                <span className="block font-medium">調查現場</span>
+                <span className="block text-xs text-stone-400">
+                  已調查 {investigatedCount} / {spots.length} 處・不扣提問
+                </span>
+              </span>
+            </button>
+          )}
           <SuspectList
             suspects={suspects}
             conversations={conversations}
-            activeId={active.id}
+            activeId={view === 'chat' ? active.id : ''}
             disabled={pending !== null}
             onSelect={(id) => {
               selectSuspect(id);
@@ -232,18 +312,37 @@ export function RoomScreen() {
             }}
           />
         </aside>
-        <div className={`${shown('chat')} min-h-0 min-w-0 flex-col`}>
-          <ChatPanel
-            suspect={active}
-            messages={messages}
-            clues={unlockedClues}
-            pending={pending}
-            waitSec={waitSec}
-            error={error}
-            questionsLeft={questionsLeft}
-            onAsk={ask}
-            onAccuse={goAccuse}
-          />
+        <div
+          className={`${tab === 'scene' || tab === 'chat' ? 'flex' : 'hidden'} min-h-0 min-w-0 flex-col lg:flex`}
+        >
+          {view === 'scene' ? (
+            <ScenePanel
+              setting={publicInfo.setting}
+              image={sceneImage}
+              spots={spots}
+              spotAreas={spotAreas}
+              investigations={investigations}
+              clues={unlockedClues}
+              suspects={suspects}
+              onInvestigate={inspect}
+              onPresent={present}
+            />
+          ) : (
+            <ChatPanel
+              suspect={active}
+              messages={messages}
+              clues={unlockedClues}
+              pending={pending}
+              waitSec={waitSec}
+              error={error}
+              questionsLeft={questionsLeft}
+              victimName={publicInfo.victim.name}
+              presentedId={presentedId}
+              onPresentedChange={setPresentedId}
+              onAsk={ask}
+              onAccuse={goAccuse}
+            />
+          )}
         </div>
         <aside className={`${shown('clues')} min-h-0 min-w-0 flex-col lg:overflow-y-auto`}>
           <CluePanel
@@ -251,7 +350,10 @@ export function RoomScreen() {
             clues={unlockedClues}
             newClueIds={newClueIds}
             notes={notes}
+            suspects={suspects}
+            presentDisabled={pending !== null}
             onSeen={markClueSeen}
+            onPresent={present}
             onNotesChange={setNotes}
           />
         </aside>

@@ -5,6 +5,8 @@ import type {
   Difficulty,
   PublicCase,
   PublicInfo,
+  SceneSpot,
+  SpotArea,
   Suspect,
   Truth,
   VerificationResult,
@@ -84,6 +86,26 @@ export const ClueSchema = z.object({
   pointsToSuspectId: id.optional(),
 }) satisfies z.ZodType<Clue>;
 
+export const SceneSpotSchema = z.object({
+  id,
+  name: text,
+  description: text,
+  clueId: id.optional(),
+}) satisfies z.ZodType<SceneSpot>;
+
+/** 百分比座標；框要落在圖片內 */
+export const SpotAreaSchema = z
+  .object({
+    x: z.number().min(0).max(100),
+    y: z.number().min(0).max(100),
+    w: z.number().positive().max(100),
+    h: z.number().positive().max(100),
+  })
+  .refine(
+    (a) => a.x + a.w <= 100.5 && a.y + a.h <= 100.5,
+    '調查點的框超出圖片範圍',
+  ) satisfies z.ZodType<SpotArea>;
+
 export const VerificationResultSchema = z.object({
   solvable: z.object({ passed: z.boolean(), answer: z.string(), reasoning: z.string() }),
   notTrivial: z.object({
@@ -106,6 +128,7 @@ export const CaseFileSchema = z.object({
     scene: text,
     portraits: z.record(z.string(), z.string()),
   }),
+  spots: z.array(SceneSpotSchema).optional(),
   meta: z.object({
     createdAt: z.string(),
     models: z.object({ big: z.string(), small: z.string() }),
@@ -130,4 +153,5 @@ export const PublicCaseSchema = z.object({
     }),
   ),
   initialClues: z.array(PublicClueSchema),
+  spots: z.array(SceneSpotSchema.pick({ id: true, name: true })),
 }) satisfies z.ZodType<PublicCase>;

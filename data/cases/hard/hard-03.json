@@ -441,7 +441,7 @@
       "id": "c4",
       "name": "收藏室門外的菸蒂",
       "description": "收藏室門外地上的一根菸蒂，是鄭家豪常抽的進口洋菸，菸蒂還很新。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "son"
     },
@@ -461,7 +461,7 @@
       "id": "c6",
       "name": "遺囑修改草稿",
       "description": "收藏室書桌上的遺囑修改草稿，還沒簽名：「長子家豪揮霍無度、屢次欠債，取消其對收藏品之繼承權……」",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "son"
     },
@@ -512,6 +512,45 @@
       "housekeeper": "A brisk, motherly Taiwanese housekeeper in her late fifties, short curly hair, apron over a floral blouse, 1990s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "青銅香爐",
+      "description": "沾血的青銅香爐倒在地上，香灰撒了一片。香爐很重，原本擺在玻璃櫃旁。"
+    },
+    {
+      "id": "s2",
+      "name": "玻璃櫃裡的青瓷",
+      "description": "玻璃櫃都上了鎖，鑰匙串還掛在鄭耀宗的腰帶上。正中央那尊宋代青瓷梅瓶完好無缺。孫女雅琪上週才幫爺爺整理過收藏，對這些瓷器的樣子最熟。"
+    },
+    {
+      "id": "s3",
+      "name": "書桌上的文件",
+      "description": "書桌上攤著一份還沒簽名的文件。",
+      "clueId": "c6"
+    },
+    {
+      "id": "s4",
+      "name": "上鎖的書桌抽屜",
+      "description": "抽屜上了鎖。老爺的信件平常都是管家李秀珠替他收、替他整理。"
+    },
+    {
+      "id": "s5",
+      "name": "窗外的煙火",
+      "description": "窗外的煙火從 21:00 開始放，聲音大得連說話都聽不清楚。孫女雅琪整晚都在天台上拍照。"
+    },
+    {
+      "id": "s6",
+      "name": "收藏室門外",
+      "description": "收藏室門外的地上有一根菸蒂，還很新。",
+      "clueId": "c4"
+    },
+    {
+      "id": "s7",
+      "name": "車庫",
+      "description": "車庫裡停著家裡的轎車，引擎蓋摸起來還有點溫。車子的里程，管家李秀珠每天傍晚都會記在本子上。"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

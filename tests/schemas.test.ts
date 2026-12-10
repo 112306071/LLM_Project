@@ -48,26 +48,30 @@ describe('DIFFICULTY_CONFIG', () => {
       keyContradictions: 1,
       redHerrings: 1,
       maxQuestions: 30,
-      hints: 3,
+      hints: 5,
       hintPenalty: 0,
       hasAccomplice: false,
+      freeKeyClues: 'all',
     });
     expect(DIFFICULTY_CONFIG.normal).toMatchObject({
       suspectCount: 4,
       keyContradictions: 2,
       redHerrings: 2,
-      maxQuestions: 20,
-      hints: 2,
-      hintPenalty: 10,
+      maxQuestions: 25,
+      hints: 3,
+      hintPenalty: 5,
       hasAccomplice: false,
+      freeKeyClues: 1,
     });
     expect(DIFFICULTY_CONFIG.hard).toMatchObject({
       suspectCount: 5,
       keyContradictions: 3,
       redHerrings: 3,
-      maxQuestions: 12,
-      hints: 0,
+      maxQuestions: 16,
+      hints: 1,
+      hintPenalty: 10,
       hasAccomplice: true,
+      freeKeyClues: 1,
     });
   });
 

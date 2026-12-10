@@ -1,7 +1,14 @@
 # 《審問室》AI 推理劇場 — 規格書
 
-> 版本 v1.10 · 2026-12-09
+> 版本 v1.11 · 2026-12-10
 > 用途：給 Claude Code 照著實作的單一真相來源。功能變更時先改這份文件，再改程式。
+
+**v1.11 變更（2026-12-10）**：玩家實測反映「連簡單都太難、不知道從何問起、證物不知道怎麼問出來、現場圖只是背景」，改成三種難度都降一級，並加入兩種不靠猜話題的取得線索方式（M10、M11）。
+
+- **調查現場**：每個案件有 4～7 個調查點（書桌、打翻的茶杯、窗戶…）。在審問室點現場圖上發亮的地方（或圖下方「附近」按鈕）就能調查：看到一段描述，有的會找到證物，有的只是普通物品或指向「該去問誰」的線頭。調查**不扣提問次數**、不呼叫 AI；描述與藏了什麼證物都在加密真相檔裡，前端只拿得到調查點的名稱與位置。
+- **調查點的位置**：精選案件由人工對照現場圖標在 `data/cases/images.json`；AI 生成的案件（M11）在現場圖畫好後交給 Gemini 看圖找出物品位置，找不到的放在圖下方的按鈕列。
+- **提問引導**：輸入框上方有建議問題（點一下直接提問），拿到證物後多出「關於〔證物〕你知道什麼？」；證物卡上有「拿給…看」按鈕，直接切到那位嫌疑人並帶上要出示的證物。
+- **難度整體降一級**：簡單版的關鍵證物與動機證物都能在現場找到（也仍能問出來）；普通、困難至少 1 項關鍵證物不必審問就拿得到。提問與提示次數也放寬（見第 4 節）。
 
 **v1.10 變更（2026-12-09）**
 
@@ -200,6 +207,8 @@ Vercel 的 serverless 沒有持久的檔案系統，我們也不用資料庫，�
 
 **三種難度都要真正推理，簡單版的兇手也會說謊、不會自己露餡。** 差別在「要找到幾處矛盾才能定罪」與「干擾有多少」。
 
+v1.11 起三種難度整體降一級（目標：沒玩過推理遊戲的人也能靠「調查現場 → 拿證物去問 → 抓到說法對不上」破案；困難版仍需要整理多條線索）：
+
 | 參數（`DifficultyConfig`） | easy 簡單 | normal 普通 | hard 困難 |
 | --- | --- | --- | --- |
 | `suspectCount` 嫌疑人數 | 4 | 4 | 5 |
@@ -208,11 +217,16 @@ Vercel 的 serverless 沒有持久的檔案系統，我們也不用資料庫，�
 | `secretHolders` 有秘密會隱瞞的無辜者 | 1 | 2 | 全部無辜者 |
 | `culpritStyle` 兇手說謊方式 | 不在場證明有一處漏洞 | 說謊，並把嫌疑推給別人 | 有共犯，兩人互相作證的假時間線 |
 | `hasAccomplice` 共犯 | 否 | 否 | 是 |
-| `maxQuestions` 提問次數 | 30 | 20 | 12 |
-| `hints` 提示次數 / 扣分 | 3 / 0 | 2 / 每次 −10 | 0 |
+| `freeKeyClues` 不必審問就拿得到的關鍵證物（初始公開或現場找得到） | 全部（動機證物也在現場） | 至少 1 項 | 至少 1 項 |
+| `maxQuestions` 提問次數 | 30 | 25（原 20） | 16（原 12） |
+| `hints` 提示次數 / 扣分 | 5 / 0（原 3） | 3 / 每次 −5（原 2 / −10） | 1 / −10（原 0） |
 | `accuseRequires` 結案要回答 | 兇手＋關鍵證物 | 兇手＋動機 | 兇手＋動機＋手法 |
 
-**簡單版範例（作為生成品質的基準）：** 管家說自己 20:30～21:30「一直在廚房收拾，燈都開著」；證物「配電箱紀錄」顯示廚房 20:50 跳電，但這份證物要問女傭當晚狀況才會解鎖。玩家必須自己把兩者對起來；直接問「你是兇手嗎？」，管家只會否認。
+- 每個案件 4～7 個調查點；沒有放證物的調查點，描述要嘛是現場細節（凶器、門窗），要嘛是指向「該去問誰、問什麼」的線頭（例：「樓梯口有個配電箱，跳電時都是女傭在處理」）。
+- 需要審問才拿得到的關鍵證物，現場要有一個調查點指向該問的人（困難版也一樣），玩家不必瞎猜話題。
+- 現場找得到的證物仍可保留 `unlock`（兩條路都能拿到）。
+
+**簡單版範例（作為生成品質的基準）：** 管家說自己 20:30～21:30「一直在廚房收拾，燈都開著」；證物「配電箱紀錄」顯示廚房 20:50 跳電。玩家調查現場的「走廊與後樓梯」就會找到這份紀錄（問女傭當晚狀況也能拿到），但仍必須自己把它和管家的說法對起來、拿去質問他；直接問「你是兇手嗎？」，管家只會否認。
 
 難度設定放在 `lib/case/difficulty.ts`，是一個 `Record<Difficulty, DifficultyConfig>` 常數，會注入生成 prompt，也用於結構檢查與遊戲規則。
 
@@ -233,6 +247,7 @@ export interface CaseFile {
   suspects: Suspect[];
   clues: Clue[];
   imagePrompts: { scene: string; portraits: Record<string, string> }; // 英文
+  spots?: SceneSpot[];           // 調查現場（v1.11；舊存檔與 M11 之前的 AI 案件沒有）
   meta: { createdAt: string; models: { big: string; small: string }; attempts: number; verification?: VerificationResult };
 }
 
@@ -291,6 +306,17 @@ export interface Clue {
   pointsToSuspectId?: string;    // 誤導線索指向誰
 }
 
+/** 調查點（v1.11）：description 與 clueId 只在真相檔裡，調查時才由後端回傳。 */
+export interface SceneSpot {
+  id: string;                    // 's1', 's2'…
+  name: string;                  // 例：'打翻的茶杯'
+  description: string;           // 調查時看到的情況（2～4 句；不可說出誰是兇手、誰在說謊）
+  clueId?: string;               // 在這裡找到的證物
+}
+
+/** 調查點在現場圖上的位置（百分比，以圖片左上角為原點）。和圖片綁在一起，不放在真相檔。 */
+export interface SpotArea { x: number; y: number; w: number; h: number }
+
 /** 前端看得到的部分，由 toPublicCase(caseFile) 產生。 */
 export interface PublicCase {
   id: string;
@@ -298,6 +324,7 @@ export interface PublicCase {
   publicInfo: PublicInfo;
   suspects: Pick<Suspect, 'id' | 'name' | 'age' | 'occupation' | 'relationToVictim'>[];
   initialClues: Pick<Clue, 'id' | 'name' | 'description'>[];
+  spots: Pick<SceneSpot, 'id' | 'name'>[];   // 只有名稱，看不到描述與藏了什麼
 }
 
 export interface VerificationResult {
@@ -330,6 +357,9 @@ export interface GameState {
   result?: AccuseResult;
   sceneImage?: string;           // data URL；過大時不 persist
   portraits: Record<string, string>; // 嫌疑人頭像（key 為 suspectId，前端縮成 256×256 JPEG）
+  roomView: 'scene' | 'chat';    // 審問室中欄顯示調查現場或對話（有調查點的案件從現場開始）
+  investigations: Record<string, { description: string; clueId?: string }>; // 調查過的地點（key 為 spotId）
+  spotAreas: Record<string, SpotArea>; // 調查點在現場圖上的位置；沒有位置的放在圖下方按鈕列
 }
 
 export interface ChatMessage {
@@ -357,7 +387,7 @@ export interface ChatMessage {
 | 端點 | 輸入 | 輸出 |
 | --- | --- | --- |
 | `/api/case/list` | `{ difficulty }` | `{ cases: CaseSummary[] }` |
-| `/api/case/load` | `{ caseId }` | `{ sealed, publicCase, images }`（`images`：事先畫好的圖片路徑，沒有時為 `null`） |
+| `/api/case/load` | `{ caseId }` | `{ sealed, publicCase, images }`（`images`：事先畫好的圖片路徑與調查點位置 `spots`，沒有時為 `null`） |
 
 ```ts
 /** 選關卡畫面用的摘要，不得含任何劇透（只取 publicInfo 的欄位）。 */
@@ -402,6 +432,8 @@ attempt = 1..3:
    - 每個關鍵矛盾的說謊者都是兇手或共犯，且他有一條謊言能被該矛盾的證物戳破
    - 簡報寫出每位嫌疑人的全名，且包含「發現經過」裡的時間
    - timeline 依時間排序
+   - 每個未初始公開的證物有 `unlock` 或放在某個調查點（v1.11 起兩者擇一即可）
+   - 有調查點時（v1.11）：4～7 個、id 不重複、`clueId` 指向存在的證物且同一證物只放一處；不必審問就拿得到的關鍵證物數符合 `freeKeyClues`（M11 起 AI 生成的案件一定要有調查點）
 2. **有解檢查（大模型扮演偵探）**：給它簡報＋所有證物（含未解鎖的）＋每位嫌疑人的 `publicStory`、`knows`、`lies.claim`。要求推出兇手（普通/困難再加動機、手法）。答對才算通過。
 3. **不太簡單檢查（大模型）**：只給簡報＋初始公開的證物＋嫌疑人基本資料。要求它猜兇手並給 0～1 的信心值。**猜對且信心 ≥ 0.7 → 判定太簡單，不通過。**
 
@@ -430,7 +462,7 @@ attempt = 1..3:
 
 `/api/hint`：`{ sealed, unlockedClueIds, notes, progress?: { questionsBySuspect, presentations } }` → `{ hint }`。大模型。提示只指出「該對照哪兩項資訊」或「該去問誰」，**不得說出兇手**。
 
-- 下一步由程式決定（`lib/case/hint.ts`）：第一個還沒戳破的關鍵矛盾 → 證物沒拿到就提示去問誰、問什麼；拿到了就提示把它和誰的說法對照；矛盾都戳破了 → 提示還沒拿到的非誤導證物（補動機／手法），最後提示去指認。
+- 下一步由程式決定（`lib/case/hint.ts`）：第一個還沒戳破的關鍵矛盾 → 證物沒拿到時，現場找得到就提示去調查哪裡，否則提示去問誰、問什麼；拿到了就提示把它和誰的說法對照；矛盾都戳破了 → 提示還沒拿到的非誤導證物（補動機／手法），最後提示去指認。
 - 大模型只拿到「下一步」與玩家筆記（看不到真相），把它改寫成一句提示；回覆仍過一次洩密檢查。模型失敗、忙碌或洩密時，直接回傳程式寫好的提示。
 
 ### 6.6 結案
@@ -467,6 +499,7 @@ CaseReview = {
 
 - 兇手與關鍵證物用程式比對（`evidenceClueId` 屬於任一 keyContradiction 的 `clueIds` 就算對）。
 - 動機、手法是玩家自由輸入，由大模型對照 `truth` 判定是否「抓到重點」，輸出 `{ motive: boolean, method: boolean, comment }`。
+- 漏掉的證物的取得方法、建議的破案順序都會寫出現場的調查點（例：「調查現場的『書桌抽屜』」）。
 - 推理回顧由 `lib/game/review.ts` 以程式比對 `truth` 與 `progress` 產生（需單元測試）；簡單難度不需要大模型判定時，講評也由程式依回顧組成。
 
 ### 6.7 生圖
@@ -482,7 +515,22 @@ CaseReview = {
 - **精選案件**的圖事先畫好（`scripts/gen-images.ts`，只用 OpenAI，頭像縮成 256×256），存在 `public/cases/<caseId>/scene.jpg`、`portrait-<suspectId>.jpg`，對照表 `data/cases/images.json`。`/api/case/load` 一併回傳，前端開局時直接使用，不再呼叫 `/api/image`。
 - 前端同一個案件在一次瀏覽中只要一次圖；生成好的圖存在 `sceneImage`（過大不 persist）。
 - 頭像：現場圖請求結束後才開始畫，一次最多兩張，每位嫌疑人在一次瀏覽中只要一次；前端縮成 256×256 JPEG 存在 `portraits`。OpenAI 肖像畫質用 `OPENAI_PORTRAIT_QUALITY`（預設 low）。
+- 精選案件的調查點位置也寫在 `data/cases/images.json`（`spots`：`spotId → { x, y, w, h }` 百分比），由人工對照現場圖標出；重畫現場圖後要重新檢查。
 - **教訓（發想期實測）**：只丟「現場圖」這種短 prompt，生出來的是現代公寓。image prompt 必須是具體的英文描述（地點、年代、時間、關鍵物件、光線、風格），由 `clues` 步驟依劇本寫出（精選案件由 Claude 手寫）。
+
+### 6.8 調查現場（v1.11）
+
+`/api/investigate`：`{ sealed, spotId }` → `{ spot: { id, name, description }, clue: PublicClue | null }`
+
+- 純程式，不呼叫 AI、不扣提問次數；`spotId` 不存在回 `BAD_REQUEST`。
+- 回傳的只有這一個調查點的描述與證物（白名單欄位），不含真相的其他部分。
+- 前端把結果存進 `investigations`；找到的證物加入 `unlockedClues` 並標「新」。已調查過的地點再點只重看紀錄，不再呼叫 API。
+
+**AI 生成的案件（M11）：**
+
+- `clues` 步驟一起產出 4～7 個調查點（名稱、描述、藏的證物、英文物品名 `object`），並把這些物品寫進 `imagePrompts.scene`，讓現場圖畫出來。
+- 現場圖畫好後，`/api/image`（scene）再呼叫 Gemini 看圖，回傳每個物品的框框座標，換算成 `SpotArea` 一起回傳（`{ image, spotAreas }`）。Gemini 沒設定、失敗或找不到某個物品時，那些調查點放到圖下方的按鈕列，遊戲照常進行。
+- 定位的 prompt 放在 `lib/case/prompts/`，輸出用 Zod 驗證；座標超出 0～100 或框太小的一律丟掉。
 
 ---
 
@@ -491,7 +539,7 @@ CaseReview = {
 - 兇手錯 → 0 分，等級 C。
 - 兇手對 → 基本 60 分；其餘必答項目平分 30 分（簡單：證物 30；普通：動機 30；困難：動機 15＋手法 15）。
 - 剩餘提問：每剩 1 次 +1 分，最多 +10；**只在兇手與其餘必答項目全對時才給**。
-- 提示：普通每用 1 次 −10。簡單不扣分。
+- 提示：依難度扣分（v1.11：普通每次 −5、困難每次 −10）。簡單不扣分。
 - 困難額外：答出共犯 +10。
 - 分數上限 100，下限 0。等級：S ≥ 90、A ≥ 75、B ≥ 60、其餘 C。
 - 審問中沒有當面戳破任何關鍵謊言（推理回顧的 `lieBroken` 全為 false）時，最高 89 分，拿不到 S。
@@ -510,15 +558,17 @@ CaseReview = {
 4. **案情簡報**：現場圖（非同步載入，先顯示骨架）、案件標題、簡報、死者資訊、嫌疑人名單、「開始調查」。
 5. **審問室**（主畫面，三欄）
    - 上方列：案件名稱、剩餘提問 `n / max`、剩餘提示、「指認兇手」按鈕
-   - 左欄：嫌疑人卡片（頭像、名字、已問次數），點選切換
-   - 中欄：與目前嫌疑人的對話；輸入框＋「出示證物」按鈕（跳出已解鎖證物清單）
-   - 右欄：證物清單（新解鎖的標「新」）、筆記區（自由輸入，自動保存）
+   - 左欄：「調查現場」卡片（已調查 n / N 處；有調查點的案件才有）＋嫌疑人卡片（頭像、名字、已問次數），點選切換
+   - 中欄（調查現場）：現場圖照原比例顯示，調查點是圖上發亮的圈（滑過或聚焦時顯示名稱，調查過的打勾變暗）；沒有位置的調查點列在圖下方「附近」按鈕列。點下去跳出調查卡：名稱、描述；有證物時蓋「發現證物！」章、顯示證物，並有「拿給…看」與「繼續調查」按鈕
+   - 中欄（對話）：與目前嫌疑人的對話；輸入框上方是建議問題（點一下直接提問，扣 1 次；已問過的不再出現），拿到證物後多出「關於〔證物〕你知道什麼？」；輸入框＋「出示證物」按鈕（跳出已解鎖證物清單）
+   - 右欄：證物清單（新解鎖的標「新」，每張卡有「拿給…看」：選一位嫌疑人 → 切到他的對話並帶上這項證物）、筆記區（自由輸入，自動保存）
+   - 有調查點的案件，進審問室時先顯示調查現場
    - 提問次數歸零 → 輸入框換成「提問次數用完了」＋「前往指認」按鈕
 6. **指認**：依難度顯示必填欄位（兇手下拉、關鍵證物下拉、動機/手法文字框、困難版可選共犯）。
 7. **真相揭曉**：對錯、分數與等級、講評、完整時間線（依時間排列，標出兇手行動）、每位嫌疑人的秘密與謊言、「再玩一局」（回到選關卡）。
 8. **推理回顧**（揭曉畫面中的一區）：每個關鍵矛盾的進度（證物找到了沒、有沒有拿去質問、謊言戳破了沒）、漏掉的證物與取得方法、誤導線索的真相、建議的破案順序。
 
-**手機版**：三欄改成分頁（嫌疑人／對話／證物）。
+**手機版**：三欄改成分頁（現場／嫌疑人／對話／證物）；沒有調查點的案件不顯示「現場」。
 
 **載入與錯誤**：所有 AI 請求都要有 loading 狀態；`RATE_LIMITED` 顯示「AI 休息中，請 N 秒後再試」並倒數；AI 額度用完時提示改選精選案件；其他錯誤顯示可重試的訊息，不讓遊戲卡死。
 
@@ -540,6 +590,7 @@ app/
   api/hint/route.ts
   api/accuse/route.ts
   api/image/route.ts
+  api/investigate/route.ts     調查現場（v1.11）
 components/
   home/  select/  briefing/  room/（SuspectList, ChatPanel, EvidencePanel, NotesPanel, TopBar）  accuse/  reveal/  ui/
 lib/
@@ -548,6 +599,8 @@ lib/
   ai/image.ts                  OpenAI（選用）→ Cloudflare → Pollinations 備援
   ai/imageStyle.ts
   case/types.ts  schemas.ts  difficulty.ts  seal.ts  toPublicCase.ts  leakGuard.ts  themes.ts  catalog.ts（讀精選案件）
+  case/investigate.ts          調查現場（純程式）
+  game/suggestions.ts          建議問題（純函式）
   case/prompts/                context.ts outline.ts suspects.ts clues.ts verifySolve.ts verifyTrivial.ts suspectRole.ts hint.ts judge.ts
   case/pipeline/               draft.ts outline.ts suspects.ts clues.ts verify.ts structural.ts
   game/store.ts  generateCase.ts  scoring.ts  review.ts
@@ -641,6 +694,23 @@ tests/                         Vitest
 - **驗收**：線上版完整玩完三種難度各一局
   - ✅ 2026-12-09：線上版以無頭瀏覽器完整玩完三份精選案件，皆 S 級 100 分、過程無任何錯誤：簡單「林家洋樓的那一夜」（含提示）、普通「停擺的鐘錶行」（戳破兩個謊言、大模型判定動機正確）、困難「礦主的最後一杯酒」（9 問解鎖並戳破三個矛盾，動機、手法、共犯全對）。審問每句約 2～5 秒、現場圖 23～33 秒、結案判定 10 秒內。線上 AI 生成簡單案件「嵐澗宿舍的末班車」289 秒、第 1 次就通過驗證，各步驟都在 Vercel 時間上限內，存檔不含真相。
   - 發現並修正：嫌疑人說出證物內容卻沒回報解鎖（prompt 加規則）；有一張現場圖 OpenAI 超過 150 秒沒回應，等待上限改為 90 秒後退回備援。
+
+### M10 調查現場、提問引導、難度調降（精選案件）
+
+- [x] 資料模型：`SceneSpot`、`PublicCase.spots`、`images.json` 的 `spots`、`DifficultyConfig.freeKeyClues` 與新的提問／提示數值；結構檢查加上調查點規則（＋單元測試）
+- [x] `/api/investigate`（`lib/case/investigate.ts`，＋單元測試：不洩漏其他調查點與真相）
+- [x] 12 份精選案件補上調查點與圖上位置；簡單版關鍵與動機證物放進現場，普通／困難至少 1 項關鍵證物不必審問；需要審問的證物在現場有線頭指向該問的人
+- [x] 審問室：調查現場畫面（圖上發亮的點＋附近按鈕列＋調查卡）、手機版「現場」分頁、證物卡「拿給…看」
+- [x] 建議問題（`lib/game/suggestions.ts`＋單元測試）
+- [x] 提示與推理回顧會指向現場的調查點
+- **驗收**：用精選「林家洋樓的那一夜」：進審問室先看到現場，點走廊拿到配電箱紀錄、點抽屜拿到私人帳本，不花提問次數；從證物卡「拿給周德明看」能戳破他的謊；建議問題能直接提問；12 份精選案件的調查點都對得上圖上的物品（截圖檢查）；舊存檔仍能繼續
+  - ✅ 2026-12-10：無頭瀏覽器（production build）實測「林家洋樓的那一夜」：進審問室先顯示現場，圖上 6 個發亮的點＋「附近」的字紙簍；調查走廊、抽屜、茶杯、字紙簍取得配電箱紀錄、私人帳本、撕碎的借據，剩餘提問仍是 30 / 30；已調查的地點再點只重看紀錄、不再呼叫 API。調查卡「拿給…看 → 周德明」切到他的對話並帶上配電箱紀錄，真的送出後管家改口「可能是我記錯了，中途去後院倒過垃圾…但我沒有上樓」（`brokeLie = true`）。點建議問題「關於『撕碎的借據』，你知道些什麼？」直接提問，問過的不再出現。重新整理後調查紀錄保留；手機版「現場」分頁可調查、證物分頁的「拿給…看」正常、沒有橫向溢出；把存檔改成 v1（沒有調查點）重新整理後升級成功，照常進入對話。瀏覽器 console 沒有錯誤。12 份精選案件把調查框畫在圖上逐張截圖對照，都框在對應物品上；12 份都通過新的結構檢查（`npm run verify:case -- --all --structural-only`）。
+
+### M11 AI 生成案件的調查點
+
+- [ ] `clues` 步驟產出調查點（含英文物品名），現場圖 prompt 寫進這些物品；結構檢查要求調查點
+- [ ] `/api/image`（scene）畫好後用 Gemini 定位物品，回傳 `spotAreas`；失敗時退回按鈕列（＋單元測試：座標驗證與換算）
+- **驗收**：AI 生成一份簡單案件，現場圖上至少一半的調查點有位置且大致對得上物品；Gemini 不可用時遊戲照常進行
 
 ---
 

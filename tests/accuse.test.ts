@@ -78,10 +78,10 @@ describe('評分（scoring.ts，SPEC 第 7 節）', () => {
     expect(result.breakdown).toContainEqual({ label: '剩餘提問（必答項目全對才加分）', points: 0 });
   });
 
-  it('普通：動機 30；提示每次 −10', () => {
+  it('普通：動機 30；提示每次 −5', () => {
     const parts = { culprit: true, motive: true };
     expect(score({ difficulty: 'normal', parts, questionsLeft: 5, hintsUsed: 0 }).score).toBe(95);
-    expect(score({ difficulty: 'normal', parts, questionsLeft: 5, hintsUsed: 2 }).score).toBe(75);
+    expect(score({ difficulty: 'normal', parts, questionsLeft: 5, hintsUsed: 2 }).score).toBe(85);
   });
 
   it('困難：動機 15＋手法 15＋共犯 +10，上限 100', () => {
@@ -335,7 +335,7 @@ describe('結案（accuse.ts）', () => {
       }),
     );
     expect(result.parts).toEqual({ culprit: true, motive: true });
-    expect(result.score).toBe(60 + 30 + 3 - 10);
+    expect(result.score).toBe(60 + 30 + 3 - 5);
     expect(result.judgeComment).toBe('不錯。');
     expect(llmMock.mock.calls[0][0]).toBe('big');
     const system = llmMock.mock.calls[0][1][0].content;

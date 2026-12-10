@@ -3,15 +3,25 @@
  * 列出每個關鍵矛盾的進度、漏掉的證物、誤導線索的真相與建議的破案順序。
  * 需要完整真相，只在後端（/api/accuse）呼叫。
  */
-import type { AccuseProgress, CaseFile, CaseReview, Clue } from '@/lib/case/types';
+import type { AccuseProgress, CaseFile, CaseReview, Clue, SceneSpot } from '@/lib/case/types';
 
 function nameOf(caseFile: CaseFile, suspectId: string | undefined): string {
   return caseFile.suspects.find((s) => s.id === suspectId)?.name ?? '某人';
 }
 
+/** 藏著這項證物的調查點 */
+export function spotOf(caseFile: CaseFile, clue: Clue): SceneSpot | undefined {
+  return caseFile.spots?.find((s) => s.clueId === clue.id);
+}
+
 export function howToGet(caseFile: CaseFile, clue: Clue): string {
-  if (clue.initiallyAvailable || !clue.unlock) return '開場就有的現場證物';
-  return `問${nameOf(caseFile, clue.unlock.suspectId)}：${clue.unlock.condition}`;
+  if (clue.initiallyAvailable) return '開場就有的現場證物';
+  const spot = spotOf(caseFile, clue);
+  const ask = clue.unlock
+    ? `問${nameOf(caseFile, clue.unlock.suspectId)}：${clue.unlock.condition}`
+    : undefined;
+  if (spot) return `調查現場的「${spot.name}」${ask ? `（或${ask}）` : ''}`;
+  return ask ?? '開場就有的現場證物';
 }
 
 export function buildReview(caseFile: CaseFile, progress: AccuseProgress): CaseReview {
@@ -66,7 +76,7 @@ export function buildReview(caseFile: CaseFile, progress: AccuseProgress): CaseR
   for (const k of truth.keyContradictions) {
     const keyClues = k.clueIds.map((id) => clueById.get(id)).filter((c) => c !== undefined);
     for (const clue of keyClues) {
-      if (!clue.initiallyAvailable && clue.unlock) {
+      if (!clue.initiallyAvailable && (clue.unlock || spotOf(caseFile, clue))) {
         const step = `${howToGet(caseFile, clue)} → 取得「${clue.name}」`;
         if (!idealPath.includes(step)) idealPath.push(step);
       }

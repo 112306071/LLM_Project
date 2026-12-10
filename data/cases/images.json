@@ -6,6 +6,44 @@
       "maid": "/cases/easy-01/portrait-maid.jpg",
       "nephew": "/cases/easy-01/portrait-nephew.jpg",
       "wife": "/cases/easy-01/portrait-wife.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 17.8,
+        "y": 51.7,
+        "w": 26.7,
+        "h": 20
+      },
+      "s2": {
+        "x": 45.5,
+        "y": 59,
+        "w": 8,
+        "h": 9
+      },
+      "s3": {
+        "x": 55.5,
+        "y": 66,
+        "w": 10,
+        "h": 31
+      },
+      "s4": {
+        "x": 75,
+        "y": 75,
+        "w": 8,
+        "h": 10
+      },
+      "s5": {
+        "x": 74.5,
+        "y": 5,
+        "w": 23,
+        "h": 62
+      },
+      "s6": {
+        "x": 26,
+        "y": 2,
+        "w": 35,
+        "h": 46
+      }
     }
   },
   "easy-02": {
@@ -15,6 +53,44 @@
       "guard": "/cases/easy-02/portrait-guard.jpg",
       "accountant": "/cases/easy-02/portrait-accountant.jpg",
       "son": "/cases/easy-02/portrait-son.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 40.5,
+        "y": 41,
+        "w": 26,
+        "h": 22
+      },
+      "s2": {
+        "x": 25,
+        "y": 65,
+        "w": 24,
+        "h": 10
+      },
+      "s3": {
+        "x": 15,
+        "y": 79,
+        "w": 20,
+        "h": 20
+      },
+      "s4": {
+        "x": 36,
+        "y": 4,
+        "w": 62,
+        "h": 34
+      },
+      "s5": {
+        "x": 82,
+        "y": 48,
+        "w": 15,
+        "h": 30
+      },
+      "s6": {
+        "x": 19,
+        "y": 25,
+        "w": 14.5,
+        "h": 25
+      }
     }
   },
   "easy-03": {
@@ -24,6 +100,32 @@
       "clerk": "/cases/easy-03/portrait-clerk.jpg",
       "brother": "/cases/easy-03/portrait-brother.jpg",
       "wife": "/cases/easy-03/portrait-wife.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 68,
+        "y": 65,
+        "w": 14,
+        "h": 21
+      },
+      "s2": {
+        "x": 9,
+        "y": 56,
+        "w": 28,
+        "h": 16
+      },
+      "s3": {
+        "x": 53,
+        "y": 68,
+        "w": 10,
+        "h": 31
+      },
+      "s4": {
+        "x": 78,
+        "y": 8,
+        "w": 22,
+        "h": 42
+      }
     }
   },
   "easy-04": {
@@ -33,6 +135,38 @@
       "student": "/cases/easy-04/portrait-student.jpg",
       "nurse": "/cases/easy-04/portrait-nurse.jpg",
       "courier": "/cases/easy-04/portrait-courier.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 65,
+        "y": 57,
+        "w": 9,
+        "h": 9
+      },
+      "s2": {
+        "x": 76,
+        "y": 5,
+        "w": 17.5,
+        "h": 21
+      },
+      "s3": {
+        "x": 34,
+        "y": 61,
+        "w": 16,
+        "h": 15
+      },
+      "s4": {
+        "x": 30.5,
+        "y": 72,
+        "w": 5.5,
+        "h": 20
+      },
+      "s5": {
+        "x": 12,
+        "y": 12,
+        "w": 52,
+        "h": 36
+      }
     }
   },
   "normal-01": {
@@ -42,6 +176,32 @@
       "apprentice": "/cases/normal-01/portrait-apprentice.jpg",
       "daughter": "/cases/normal-01/portrait-daughter.jpg",
       "maid": "/cases/normal-01/portrait-maid.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 64,
+        "y": 76,
+        "w": 21,
+        "h": 16
+      },
+      "s2": {
+        "x": 77,
+        "y": 3,
+        "w": 19,
+        "h": 70
+      },
+      "s3": {
+        "x": 0,
+        "y": 52,
+        "w": 50,
+        "h": 40
+      },
+      "s4": {
+        "x": 20,
+        "y": 0,
+        "w": 56,
+        "h": 45
+      }
     }
   },
   "normal-02": {
@@ -51,6 +211,38 @@
       "actress": "/cases/normal-02/portrait-actress.jpg",
       "stage_manager": "/cases/normal-02/portrait-stage_manager.jpg",
       "admin": "/cases/normal-02/portrait-admin.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 77,
+        "y": 64,
+        "w": 10,
+        "h": 27
+      },
+      "s2": {
+        "x": 45,
+        "y": 70,
+        "w": 23,
+        "h": 26
+      },
+      "s3": {
+        "x": 22,
+        "y": 50,
+        "w": 28,
+        "h": 11
+      },
+      "s4": {
+        "x": 39,
+        "y": 16,
+        "w": 13,
+        "h": 22
+      },
+      "s5": {
+        "x": 86,
+        "y": 8,
+        "w": 8,
+        "h": 47
+      }
     }
   },
   "normal-03": {
@@ -60,6 +252,32 @@
       "apprentice": "/cases/normal-03/portrait-apprentice.jpg",
       "wife": "/cases/normal-03/portrait-wife.jpg",
       "customer": "/cases/normal-03/portrait-customer.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 12,
+        "y": 59,
+        "w": 35,
+        "h": 28
+      },
+      "s2": {
+        "x": 54,
+        "y": 57,
+        "w": 19,
+        "h": 27
+      },
+      "s3": {
+        "x": 30,
+        "y": 0,
+        "w": 39,
+        "h": 33
+      },
+      "s4": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 43
+      }
     }
   },
   "normal-04": {
@@ -69,6 +287,32 @@
       "wife": "/cases/normal-04/portrait-wife.jpg",
       "assistant": "/cases/normal-04/portrait-assistant.jpg",
       "host": "/cases/normal-04/portrait-host.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 60.5,
+        "y": 79,
+        "w": 28,
+        "h": 17
+      },
+      "s2": {
+        "x": 69,
+        "y": 43,
+        "w": 9,
+        "h": 9
+      },
+      "s3": {
+        "x": 40,
+        "y": 61,
+        "w": 55,
+        "h": 13
+      },
+      "s4": {
+        "x": 0,
+        "y": 55,
+        "w": 31,
+        "h": 45
+      }
     }
   },
   "hard-01": {
@@ -79,6 +323,44 @@
       "wife": "/cases/hard-01/portrait-wife.jpg",
       "butler": "/cases/hard-01/portrait-butler.jpg",
       "foreman": "/cases/hard-01/portrait-foreman.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 60,
+        "y": 56,
+        "w": 12,
+        "h": 18
+      },
+      "s2": {
+        "x": 78,
+        "y": 68,
+        "w": 8,
+        "h": 9
+      },
+      "s3": {
+        "x": 3,
+        "y": 51,
+        "w": 43,
+        "h": 49
+      },
+      "s4": {
+        "x": 63,
+        "y": 82,
+        "w": 13,
+        "h": 13
+      },
+      "s5": {
+        "x": 40,
+        "y": 12,
+        "w": 24,
+        "h": 44
+      },
+      "s6": {
+        "x": 88,
+        "y": 10,
+        "w": 12,
+        "h": 60
+      }
     }
   },
   "hard-02": {
@@ -89,6 +371,38 @@
       "singer": "/cases/hard-02/portrait-singer.jpg",
       "bartender": "/cases/hard-02/portrait-bartender.jpg",
       "accountant": "/cases/hard-02/portrait-accountant.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 56,
+        "y": 81,
+        "w": 12,
+        "h": 11
+      },
+      "s2": {
+        "x": 65,
+        "y": 55,
+        "w": 24,
+        "h": 22
+      },
+      "s3": {
+        "x": 82,
+        "y": 11,
+        "w": 17,
+        "h": 43
+      },
+      "s4": {
+        "x": 14,
+        "y": 11,
+        "w": 17,
+        "h": 27
+      },
+      "s5": {
+        "x": 64,
+        "y": 39,
+        "w": 10,
+        "h": 9
+      }
     }
   },
   "hard-03": {
@@ -99,6 +413,38 @@
       "son": "/cases/hard-03/portrait-son.jpg",
       "granddaughter": "/cases/hard-03/portrait-granddaughter.jpg",
       "housekeeper": "/cases/hard-03/portrait-housekeeper.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 16.5,
+        "y": 64,
+        "w": 15,
+        "h": 25
+      },
+      "s2": {
+        "x": 1,
+        "y": 7,
+        "w": 32,
+        "h": 48
+      },
+      "s3": {
+        "x": 66,
+        "y": 60,
+        "w": 17,
+        "h": 8
+      },
+      "s4": {
+        "x": 84,
+        "y": 76,
+        "w": 15,
+        "h": 12
+      },
+      "s5": {
+        "x": 58,
+        "y": 0,
+        "w": 34,
+        "h": 45
+      }
     }
   },
   "hard-04": {
@@ -109,6 +455,44 @@
       "player": "/cases/hard-04/portrait-player.jpg",
       "analyst": "/cases/hard-04/portrait-analyst.jpg",
       "assistant": "/cases/hard-04/portrait-assistant.jpg"
+    },
+    "spots": {
+      "s1": {
+        "x": 31,
+        "y": 62,
+        "w": 25,
+        "h": 24
+      },
+      "s2": {
+        "x": 67.5,
+        "y": 73,
+        "w": 12,
+        "h": 11
+      },
+      "s3": {
+        "x": 63,
+        "y": 20,
+        "w": 36,
+        "h": 18
+      },
+      "s4": {
+        "x": 11,
+        "y": 68,
+        "w": 14,
+        "h": 20
+      },
+      "s5": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 66
+      },
+      "s6": {
+        "x": 84,
+        "y": 2,
+        "w": 16,
+        "h": 16
+      }
     }
   }
 }

@@ -457,6 +457,39 @@
       "accountant": "A strict, tired Taiwanese woman in her mid-forties, cat-eye glasses, hair in a tight bun, cardigan, 1970s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "大理石菸灰缸",
+      "description": "沾血的大理石菸灰缸掉在地毯上，裡面塞滿菸蒂。它原本擺在老闆桌上，沉得要用兩隻手才拿得穩。"
+    },
+    {
+      "id": "s2",
+      "name": "被翻亂的抽屜",
+      "description": "抽屜被翻得亂七八糟，散出來的大多是歌手和樂手的合約。"
+    },
+    {
+      "id": "s3",
+      "name": "撬過的保險箱",
+      "description": "保險箱門上有好幾道撬過的刮痕，但門還鎖著，兇手沒能打開。保險箱的密碼只有老闆和會計吳淑貞知道。"
+    },
+    {
+      "id": "s4",
+      "name": "破掉的窗戶",
+      "description": "窗戶玻璃破了一片，碎片大多掉在窗外——是有人從屋裡撞上去的，不是外面有人闖進來。樓下的音樂聲這麼大，破窗的聲音大概沒人聽見。"
+    },
+    {
+      "id": "s5",
+      "name": "桌上的電話",
+      "description": "辦公室的分機接到樓下總機，每一通撥出、撥入都會被記下來。總機由會計吳淑貞兼管。"
+    },
+    {
+      "id": "s6",
+      "name": "舞台側邊",
+      "description": "從後台樓梯下去就是舞台側邊，牆上貼著今晚第二場的曲目表，上面有鉛筆改過的痕跡。",
+      "clueId": "c1"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

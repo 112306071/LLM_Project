@@ -90,6 +90,22 @@ describe('精選案件事先畫好的圖（data/cases/images.json）', () => {
     }
   });
 
+  it('每份案件都有 4～7 個調查點；圖上的位置都對應到存在的調查點，且至少一半在圖上', () => {
+    for (const c of allCuratedCases()) {
+      const spots = c.spots ?? [];
+      expect(spots.length, c.id).toBeGreaterThanOrEqual(4);
+      expect(spots.length, c.id).toBeLessThanOrEqual(7);
+      const areas = curatedImages(c.id)?.spots ?? {};
+      for (const spotId of Object.keys(areas)) {
+        expect(
+          spots.some((s) => s.id === spotId),
+          `${c.id} ${spotId}`,
+        ).toBe(true);
+      }
+      expect(Object.keys(areas).length * 2, c.id).toBeGreaterThanOrEqual(spots.length);
+    }
+  });
+
   it('不是精選案件就沒有圖', () => {
     expect(curatedImages('nope')).toBeUndefined();
   });
@@ -143,8 +159,13 @@ describe('/api/case/list、/api/case/load', () => {
 
   it('load 一併回傳事先畫好的圖', async () => {
     const res = await loadRoute(post({ caseId: 'easy-01' }));
-    const body = (await res.json()) as { images: { scene: string } | null };
+    const body = (await res.json()) as {
+      images: { scene: string; spots?: Record<string, unknown> } | null;
+      publicCase: { spots: { id: string; name: string }[] };
+    };
     expect(body.images?.scene).toBe('/cases/easy-01/scene.jpg');
+    expect(Object.keys(body.images?.spots ?? {})).toContain('s5');
+    expect(body.publicCase.spots.map((s) => s.id)).toContain('s5');
   });
 
   it('load 找不到案件時回 400', async () => {

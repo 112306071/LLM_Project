@@ -474,6 +474,44 @@
       "foreman": "A rugged Taiwanese miner foreman around fifty, sunburned face, headband, worn work clothes, pipe in hand, 1960s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "藥酒瓶與酒杯",
+      "description": "小酒杯裡還剩一點藥酒，湊近聞得到淡淡的苦杏仁味。賴金田每晚睡前都會喝一杯藥酒，酒杯是管家每晚先擺好的。"
+    },
+    {
+      "id": "s2",
+      "name": "空茶杯",
+      "description": "茶杯已經空了，杯底殘留著一點白色粉末。"
+    },
+    {
+      "id": "s3",
+      "name": "藤椅",
+      "description": "賴金田就倒在這張藤椅旁。椅子上搭著一條毛毯——他晚飯後習慣在這裡打個盹。"
+    },
+    {
+      "id": "s4",
+      "name": "上鎖的書桌抽屜",
+      "description": "書桌的抽屜上了鎖，老爺的書信都收在裡面。鑰匙平常由管家黃福來保管。"
+    },
+    {
+      "id": "s5",
+      "name": "窗外的礦場",
+      "description": "濃霧裡隱約看得到礦場的井架和化驗室的屋頂，從主屋走過去大約五分鐘。工頭陳火土整晚都在礦場和化驗室之間來回。"
+    },
+    {
+      "id": "s6",
+      "name": "通往走廊的門",
+      "description": "書房只有這一扇門通往走廊。走廊每晚 20:40 由管家掃乾淨。太太張玉蘭回房也要經過這裡——不過她說她整晚都待在房裡。"
+    },
+    {
+      "id": "s7",
+      "name": "選礦場的藥品室",
+      "description": "選礦場的藥品室鎖著提煉用的氰化物，櫃子旁放著一本藥品領用簿。",
+      "clueId": "c2"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

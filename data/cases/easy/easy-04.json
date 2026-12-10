@@ -265,7 +265,7 @@
       "id": "c3",
       "name": "房東手機上的 LINE",
       "description": "黃國維桌上的手機，螢幕上是許雅婷 21:02 傳來的訊息：「你敢趕我走試試看，我不會讓你好過。」",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "nurse"
     },
@@ -290,6 +290,41 @@
       "courier": "A friendly, sturdy Taiwanese food delivery rider in his mid-thirties, windbreaker, helmet tucked under his arm, 2020s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "桌上亮著的手機",
+      "description": "黃國維的手機還亮著，螢幕停在一則 LINE 訊息上。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s2",
+      "name": "冷氣機",
+      "description": "冷氣機和天花板之間有一道縫。伸手一摸，摸到一個用膠帶黏住的夾鏈袋——翻箱倒櫃的人顯然沒想到這裡。",
+      "clueId": "c4"
+    },
+    {
+      "id": "s3",
+      "name": "被拉開的抽屜",
+      "description": "抽屜和衣櫃都被拉開，租約、水電帳單、押金收據散了一地。兇手在找某樣東西，翻得很急，卻沒碰冷氣機和天花板這些高處。"
+    },
+    {
+      "id": "s4",
+      "name": "地上的保溫瓶",
+      "description": "不鏽鋼保溫瓶滾在床腳邊，瓶身凹了一塊，沾著血。這是黃國維自己放在桌上的保溫瓶——兇手是臨時抓起來動手的。"
+    },
+    {
+      "id": "s5",
+      "name": "窗外的頂樓",
+      "description": "窗外是頂樓的水塔和台北的夜景。頂樓只能從樓梯上來，鐵門要用鑰匙才打得開，能上來的只有這棟公寓的房客。"
+    },
+    {
+      "id": "s6",
+      "name": "四樓的走廊",
+      "description": "下樓經過四樓時，高子翔的房門後面還傳出遊戲音效和觀眾留言的提示聲。直播平台都會留下回放，你用手機打開他的頻道，把今晚的直播從頭看一遍。",
+      "clueId": "c1"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

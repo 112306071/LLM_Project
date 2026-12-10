@@ -25,6 +25,7 @@
   --animate-sway: sway 6s ease-in-out infinite;
   --animate-stamp: stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.4s both;
   --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-glow: glow 2.2s ease-in-out infinite;
 
   @keyframes fade-up {
     from {
@@ -84,6 +85,16 @@
     to {
       opacity: 1;
       transform: scale(1) rotate(-12deg);
+    }
+  }
+  /* 調查點：發亮的圈一明一暗 */
+  @keyframes glow {
+    0%,
+    100% {
+      box-shadow: 0 0 4px 1px rgb(252 211 77 / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 16px 6px rgb(252 211 77 / 0.85);
     }
   }
   @keyframes typing {

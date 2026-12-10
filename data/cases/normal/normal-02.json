@@ -309,7 +309,7 @@
       "id": "c3",
       "name": "電視台合約影本",
       "description": "攤在導演桌上的合約影本，甲方是一家電視台，乙方簽名是蘇曉雯，合約自首演隔月生效。影本空白處有導演用紅筆寫的「忘恩負義」。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "actress"
     },
@@ -353,6 +353,40 @@
       "admin": "A tired but gentle Taiwanese woman around forty, short hair, cardigan over a blouse, 1990s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "鑄鐵燭台",
+      "description": "沾血的鑄鐵燭台倒在地上，是道具間裡第三幕要用的道具。道具間就在側台後面，排練時演員進進出出都會經過。"
+    },
+    {
+      "id": "s2",
+      "name": "被拉出的抽屜",
+      "description": "抽屜被整個拉出來翻過，排練表、演員名單、收據散了一地，兇手像是在找某份東西。導演最近在忙什麼？和他合作最久的女主角也許知道。"
+    },
+    {
+      "id": "s3",
+      "name": "桌上的合約",
+      "description": "導演桌上攤著一份合約影本，空白處有紅筆寫的字。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s4",
+      "name": "化妝鏡",
+      "description": "化妝鏡的燈泡還亮著，鏡框上夾著排練的便條和演員合照。從這裡走到側台只要十幾步。"
+    },
+    {
+      "id": "s5",
+      "name": "通往側台的走道",
+      "description": "走道通往側台。排練時舞台監督就站在那裡喊場，每一場誰上台、誰缺席，他都會記在排練紀錄本上。"
+    },
+    {
+      "id": "s6",
+      "name": "控制室",
+      "description": "觀眾席後方的控制室裡，錄音機還放著今晚的卡帶——排練時行政陳美君都會把整排錄下來。你把帶子倒回去聽。",
+      "clueId": "c2"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

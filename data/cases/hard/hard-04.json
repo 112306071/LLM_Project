@@ -383,7 +383,7 @@
       "id": "c5",
       "name": "教練房裡的耳機",
       "description": "教練房間地上的一副電競耳機，耳罩外殼刻著「KT22」——陳冠廷的遊戲 ID。",
-      "initiallyAvailable": true,
+      "initiallyAvailable": false,
       "isRedHerring": true,
       "pointsToSuspectId": "player"
     },
@@ -428,6 +428,40 @@
       "assistant": "A warm, attentive Taiwanese team assistant in her mid-twenties, shoulder-length hair with a clip, cardigan, staff lanyard, 2020s"
     }
   },
+  "spots": [
+    {
+      "id": "s1",
+      "name": "沾血的獎盃",
+      "description": "沾血的冠軍獎盃倒在地毯上，獎盃很重，邊緣尖銳。"
+    },
+    {
+      "id": "s2",
+      "name": "地上的耳機",
+      "description": "電競椅旁的地上掉著一副耳機，耳罩外殼刻著幾個字母。",
+      "clueId": "c5"
+    },
+    {
+      "id": "s3",
+      "name": "停在斷線畫面的螢幕",
+      "description": "中間的螢幕停在「連線中斷」。電腦沒有鎖，你點開遊戲的對戰紀錄和語音頻道紀錄。",
+      "clueId": "c3"
+    },
+    {
+      "id": "s4",
+      "name": "翻倒的掃地機器人",
+      "description": "掃地機器人翻倒在房門口。這台機器碰到障礙物會自動拍照，存進手機 App——App 綁的是分析師黃柏翰的手機。"
+    },
+    {
+      "id": "s5",
+      "name": "房門",
+      "description": "房門外就是二樓走廊。經理和隊長說他們那段時間都在樓下會議室看比賽錄影。會議室的燈和電視都接了智慧家居，平常由隊助林雨晴用 App 管理。"
+    },
+    {
+      "id": "s6",
+      "name": "牆上的獎盃架",
+      "description": "牆上的層架擺著隊伍的獎盃，中間空了一格——地上那座冠軍獎盃原本就放在這裡。"
+    }
+  ],
   "meta": {
     "createdAt": "2026-12-06T00:00:00.000Z",
     "models": {

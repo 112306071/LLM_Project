@@ -21,8 +21,10 @@ export interface DifficultyConfig {
   culpritStyle: string;
   /** 是否有共犯 */
   hasAccomplice: boolean;
-  /** 不必審問就拿得到（初始公開或現場找得到）的關鍵證物數；'all' = 全部，連動機證物也在現場 */
-  freeKeyClues: number | 'all';
+  /** 至少幾項關鍵證物不必審問就拿得到（初始公開或現場找得到） */
+  freeKeyClues: number;
+  /** 動機等補充證物（非關鍵、非誤導）是否都要在現場找得到 */
+  supportCluesInScene: boolean;
   /** 提問次數 */
   maxQuestions: number;
   /** 提示次數 */
@@ -46,9 +48,10 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     secretHolders: 1,
     culpritStyle: '不在場證明有一處漏洞',
     hasAccomplice: false,
-    freeKeyClues: 'all',
+    freeKeyClues: 0,
+    supportCluesInScene: true,
     maxQuestions: 30,
-    hints: 5,
+    hints: 3,
     hintPenalty: 0,
     accuseRequires: ['culprit', 'evidence'],
   },
@@ -63,6 +66,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     culpritStyle: '說謊，並把嫌疑推給別人',
     hasAccomplice: false,
     freeKeyClues: 1,
+    supportCluesInScene: false,
     maxQuestions: 25,
     hints: 3,
     hintPenalty: 5,
@@ -79,6 +83,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     culpritStyle: '有共犯，兩人互相作證的假時間線',
     hasAccomplice: true,
     freeKeyClues: 1,
+    supportCluesInScene: false,
     maxQuestions: 16,
     hints: 1,
     hintPenalty: 10,

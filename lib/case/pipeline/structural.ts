@@ -333,18 +333,19 @@ export function checkSpots(caseFile: CaseFile): string[] {
     ...placed,
   ]);
   const keyClueIds = [...new Set(caseFile.truth.keyContradictions.flatMap((k) => k.clueIds))];
-  if (config.freeKeyClues === 'all') {
-    const needed = caseFile.clues.filter((c) => !c.isRedHerring && !free.has(c.id));
+  const count = keyClueIds.filter((id) => free.has(id)).length;
+  if (count < config.freeKeyClues) {
+    errors.push(
+      `此難度至少要有 ${config.freeKeyClues} 項關鍵證物不必審問就拿得到（初始公開或放在調查點），現在 ${count} 項`,
+    );
+  }
+  if (config.supportCluesInScene) {
+    const needed = caseFile.clues.filter(
+      (c) => !c.isRedHerring && !keyClueIds.includes(c.id) && !free.has(c.id),
+    );
     if (needed.length > 0) {
       errors.push(
-        `此難度的關鍵證物與動機證物都要在現場找得到：${needed.map((c) => c.id).join('、')} 還需要審問`,
-      );
-    }
-  } else {
-    const count = keyClueIds.filter((id) => free.has(id)).length;
-    if (count < config.freeKeyClues) {
-      errors.push(
-        `此難度至少要有 ${config.freeKeyClues} 項關鍵證物不必審問就拿得到（初始公開或放在調查點），現在 ${count} 項`,
+        `此難度的動機等補充證物都要在現場找得到：${needed.map((c) => c.id).join('、')} 還需要審問`,
       );
     }
   }

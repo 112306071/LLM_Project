@@ -13,20 +13,21 @@ import { buildReview, howToGet } from '@/lib/game/review';
 import { applyInvestigation, migrateSave, newCaseState } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
 
-/** 「林家洋樓的那一夜」：s5 走廊藏配電箱紀錄（c1，也能問女傭），s7 字紙簍藏借據（c3，只能在現場找到） */
+/** 「林家洋樓的那一夜」：s3 抽屜藏私人帳本（c4，也能問太太），s7 字紙簍藏借據（c3，只能在現場找到）；
+ *  關鍵證物配電箱紀錄（c1）要問女傭，走廊（s5）是指向她的線頭 */
 const lin = (): CaseFile => loadCase('easy-01');
 
 describe('調查現場（investigate.ts，SPEC 6.8）', () => {
   it('回傳這個調查點的描述與證物（只有公開欄位）', () => {
     const caseFile = lin();
-    const result = investigate(caseFile, 's5');
+    const result = investigate(caseFile, 's3');
     expect(result.spot).toEqual({
-      id: 's5',
-      name: '走廊與後樓梯',
-      description: caseFile.spots?.find((s) => s.id === 's5')?.description,
+      id: 's3',
+      name: '書桌抽屜',
+      description: caseFile.spots?.find((s) => s.id === 's3')?.description,
     });
-    const clue = caseFile.clues.find((c) => c.id === 'c1');
-    expect(result.clue).toEqual({ id: 'c1', name: clue?.name, description: clue?.description });
+    const clue = caseFile.clues.find((c) => c.id === 'c4');
+    expect(result.clue).toEqual({ id: 'c4', name: clue?.name, description: clue?.description });
   });
 
   it('沒有證物的調查點回傳 clue: null', () => {
@@ -103,7 +104,7 @@ describe('調查點的結構檢查（checkSpots）', () => {
 
   it('數量、重複 id、不存在的證物、同一證物放兩處、初始證物', () => {
     const caseFile = lin();
-    const hallway = caseFile.spots?.find((s) => s.id === 's5');
+    const hallway = caseFile.spots?.find((s) => s.id === 's3');
     if (!hallway) throw new Error('fixture');
     caseFile.spots = [
       hallway,
@@ -120,7 +121,8 @@ describe('調查點的結構檢查（checkSpots）', () => {
     expect(checkSpots(withInitial).join()).toMatch(/已經是初始公開/);
   });
 
-  it('簡單版：關鍵證物與動機證物都要在現場找得到', () => {
+  it('簡單版：動機等補充證物都要在現場找得到（關鍵證物可以要問）', () => {
+    expect(checkSpots(lin())).toEqual([]);
     const caseFile = lin();
     caseFile.spots = caseFile.spots?.map((s) =>
       s.clueId === 'c4' ? { ...s, clueId: undefined } : s,
@@ -143,11 +145,14 @@ describe('調查點的結構檢查（checkSpots）', () => {
 });
 
 describe('提示與推理回顧指向調查點', () => {
-  it('關鍵證物在現場時，提示先叫玩家去調查', () => {
-    const step = nextHintStep(lin(), { sealed: 'x', unlockedClueIds: [], notes: '' });
-    expect(step).toEqual({
+  it('關鍵證物在現場時，提示叫玩家去調查；要問的就提示問誰', () => {
+    const empty = { sealed: 'x', unlockedClueIds: [], notes: '' };
+    expect(nextHintStep(lin(), empty).kind).toBe('ask');
+    expect(nextHintStep(lin(), empty).text).toMatch(/^試著問問陳秀蘭/);
+    // 普通「第三幕的空位」：c1 要問舞台監督、c2 錄音帶在控制室
+    expect(nextHintStep(loadCase('normal-02'), empty, () => 0.99)).toEqual({
       kind: 'search',
-      text: '去調查現場的「走廊與後樓梯」，仔細看看那裡有什麼。',
+      text: '去調查現場的「控制室」，仔細看看那裡有什麼。',
     });
   });
 
@@ -155,13 +160,23 @@ describe('提示與推理回顧指向調查點', () => {
     const caseFile = lin();
     const byId = (id: string) => caseFile.clues.find((c) => c.id === id)!;
     expect(howToGet(caseFile, byId('c3'))).toBe('調查現場的「字紙簍」');
-    expect(howToGet(caseFile, byId('c1'))).toMatch(/^調查現場的「走廊與後樓梯」（或問陳秀蘭：/);
+    expect(howToGet(caseFile, byId('c4'))).toMatch(/^調查現場的「書桌抽屜」（或問王美玲：/);
+    expect(howToGet(caseFile, byId('c1'))).toMatch(/^問陳秀蘭：/);
     const review = buildReview(caseFile, {
       unlockedClueIds: [],
       questionsBySuspect: {},
       presentations: [],
     });
-    expect(review.idealPath[0]).toMatch(/^調查現場的「走廊與後樓梯」.*取得「配電箱紀錄」$/);
+    expect(review.idealPath[0]).toMatch(/^問陳秀蘭：.*取得「配電箱紀錄」$/);
+    const normal = loadCase('normal-02');
+    const normalPath = buildReview(normal, {
+      unlockedClueIds: [],
+      questionsBySuspect: {},
+      presentations: [],
+    }).idealPath;
+    expect(normalPath.some((step) => /^調查現場的「控制室」.*取得「排練錄音帶」$/.test(step))).toBe(
+      true,
+    );
     expect(review.missedClues.find((c) => c.id === 'c3')?.howToGet).toBe('調查現場的「字紙簍」');
   });
 });

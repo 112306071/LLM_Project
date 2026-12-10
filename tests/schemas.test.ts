@@ -48,10 +48,11 @@ describe('DIFFICULTY_CONFIG', () => {
       keyContradictions: 1,
       redHerrings: 1,
       maxQuestions: 30,
-      hints: 5,
+      hints: 3,
       hintPenalty: 0,
       hasAccomplice: false,
-      freeKeyClues: 'all',
+      freeKeyClues: 0,
+      supportCluesInScene: true,
     });
     expect(DIFFICULTY_CONFIG.normal).toMatchObject({
       suspectCount: 4,
@@ -62,6 +63,7 @@ describe('DIFFICULTY_CONFIG', () => {
       hintPenalty: 5,
       hasAccomplice: false,
       freeKeyClues: 1,
+      supportCluesInScene: false,
     });
     expect(DIFFICULTY_CONFIG.hard).toMatchObject({
       suspectCount: 5,

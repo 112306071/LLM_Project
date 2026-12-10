@@ -137,11 +137,11 @@ describe('提示次數（store.addHint）', () => {
   it('扣提示次數、記下提示；用完就不再加', () => {
     useGameStore.setState(newCaseState('S', toPublicCase(easyCase), 'curated'));
     const { addHint } = useGameStore.getState();
-    for (const hint of ['一', '二', '三', '四', '五', '六']) addHint(hint);
+    for (const hint of ['一', '二', '三', '四']) addHint(hint);
     expect(useGameStore.getState()).toMatchObject({
-      hints: ['一', '二', '三', '四', '五'],
+      hints: ['一', '二', '三'],
       hintsLeft: 0,
-      hintsUsed: 5,
+      hintsUsed: 3,
     });
   });
 });

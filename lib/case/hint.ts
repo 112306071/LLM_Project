@@ -115,13 +115,16 @@ function dedupe(steps: HintStep[]): HintStep[] {
 /**
  * 從說得通的下一步裡隨機挑一個（v1.11）：提示不再固定照「第一個矛盾 → 第二個矛盾」的順序，
  * 不會把預設的破案順序透露給玩家；每一個仍然是玩家目前真的該做的事。
+ * 還沒找到證物的線（去調查、去問誰）優先；都找到了才提示拿證物去對照。
  */
 export function nextHintStep(
   caseFile: CaseFile,
   request: HintRequest,
   random: () => number = Math.random,
 ): HintStep {
-  const candidates = hintCandidates(caseFile, request);
+  const all = hintCandidates(caseFile, request);
+  const finding = all.filter((s) => s.kind === 'search' || s.kind === 'ask');
+  const candidates = finding.length > 0 ? finding : all;
   const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
   return candidates[index];
 }

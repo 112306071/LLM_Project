@@ -73,6 +73,19 @@ describe('提示的下一步（nextHintStep）', () => {
     expect(seen.size).toBeGreaterThan(1);
   });
 
+  it('還沒找到證物的線優先：拿到證物、只差對照的矛盾排在後面', () => {
+    const hard = loadCase('hard-01');
+    // c1 拿到了（只差對照）；c2、c3 還沒找到
+    const withC1 = request({ unlockedClueIds: ['c1'] });
+    expect(hintCandidates(hard, withC1).map((c) => c.kind)).toEqual(['compare', 'search', 'ask']);
+    for (const r of [0, 0.4, 0.99]) {
+      expect(nextHintStep(hard, withC1, () => r).kind).not.toBe('compare');
+    }
+    // 證物都拿到了，才提示對照
+    const all = request({ unlockedClueIds: ['c1', 'c2', 'c3'] });
+    expect(nextHintStep(hard, all, () => 0.5).kind).toBe('compare');
+  });
+
   it('戳破的矛盾不再出現在候選裡', () => {
     const hard = loadCase('hard-01');
     const progress = {

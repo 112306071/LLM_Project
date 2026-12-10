@@ -81,7 +81,7 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
     freeKeyClues: 1,
     maxQuestions: 16,
     hints: 1,
-    hintPenalty: 5,
+    hintPenalty: 10,
     accuseRequires: ['culprit', 'motive', 'method'],
   },
 };

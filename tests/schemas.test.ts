@@ -69,7 +69,7 @@ describe('DIFFICULTY_CONFIG', () => {
       redHerrings: 3,
       maxQuestions: 16,
       hints: 1,
-      hintPenalty: 5,
+      hintPenalty: 10,
       hasAccomplice: true,
       freeKeyClues: 1,
     });

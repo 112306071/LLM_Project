@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { llmJson } from '@/lib/ai/llm';
 import { loadCase } from '@/lib/case/catalog';
-import { giveHint, HintRequestSchema, nextHintStep, type HintRequest } from '@/lib/case/hint';
+import {
+  giveHint,
+  hintCandidates,
+  HintRequestSchema,
+  nextHintStep,
+  type HintRequest,
+} from '@/lib/case/hint';
 import { hintSystemPrompt, hintUserPrompt } from '@/lib/case/prompts/hint';
 import { toPublicCase } from '@/lib/case/toPublicCase';
 import { AppError } from '@/lib/errors';
@@ -52,10 +58,29 @@ describe('提示的下一步（nextHintStep）', () => {
     expect(done.kind).toBe('accuse');
   });
 
-  it('困難案件依序處理每個矛盾', () => {
+  it('每個還沒戳破的矛盾各有一個下一步，隨機挑一個（不照固定順序）', () => {
     const hard = loadCase('hard-01');
-    const step = nextHintStep(hard, request({ unlockedClueIds: [] }));
-    expect(step.kind).toBe('ask');
+    const candidates = hintCandidates(hard, request({ unlockedClueIds: [] }));
+    expect(candidates.map((c) => c.kind)).toEqual(['ask', 'search', 'ask']);
+    expect(nextHintStep(hard, request({ unlockedClueIds: [] }), () => 0)).toEqual(candidates[0]);
+    expect(nextHintStep(hard, request({ unlockedClueIds: [] }), () => 0.5)).toEqual(candidates[1]);
+    expect(nextHintStep(hard, request({ unlockedClueIds: [] }), () => 0.999)).toEqual(
+      candidates[2],
+    );
+    const seen = new Set(
+      Array.from({ length: 60 }, () => nextHintStep(hard, request({ unlockedClueIds: [] })).text),
+    );
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it('戳破的矛盾不再出現在候選裡', () => {
+    const hard = loadCase('hard-01');
+    const progress = {
+      questionsBySuspect: {},
+      presentations: [{ suspectId: 'chemist', clueId: 'c2', brokeLie: true }],
+    };
+    const candidates = hintCandidates(hard, request({ unlockedClueIds: ['c2'], progress }));
+    expect(candidates.map((c) => c.kind)).toEqual(['ask', 'ask']);
   });
 });
 

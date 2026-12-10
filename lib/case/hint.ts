@@ -45,7 +45,11 @@ function topic(condition: string): string {
   return condition.replace(/^偵探(?:問到|問起|提到)?/, '').trim();
 }
 
-export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep {
+/**
+ * 目前所有說得通的下一步：每個還沒戳破的關鍵矛盾各一個（去調查／去問誰／拿去對照）；
+ * 矛盾都戳破了才輪到補動機、手法的證物，最後是去指認。
+ */
+export function hintCandidates(caseFile: CaseFile, request: HintRequest): HintStep[] {
   const progress: AccuseProgress = {
     unlockedClueIds: request.unlockedClueIds,
     questionsBySuspect: request.progress?.questionsBySuspect ?? {},
@@ -53,6 +57,7 @@ export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep
   };
   const review = buildReview(caseFile, progress);
   const found = new Set(progress.unlockedClueIds);
+  const steps: HintStep[] = [];
 
   for (const k of caseFile.truth.keyContradictions) {
     const status = review.contradictions.find((c) => c.id === k.id);
@@ -62,36 +67,63 @@ export function nextHintStep(caseFile: CaseFile, request: HintRequest): HintStep
     const spot = missing && spotOf(caseFile, missing);
     // 現場找得到的證物先叫玩家去調查（不花提問次數）
     if (spot) {
-      return { kind: 'search', text: `去調查現場的「${spot.name}」，仔細看看那裡有什麼。` };
+      steps.push({ kind: 'search', text: `去調查現場的「${spot.name}」，仔細看看那裡有什麼。` });
+      continue;
     }
     if (missing?.unlock) {
-      return {
+      steps.push({
         kind: 'ask',
         text: `試著問問${nameOf(caseFile, missing.unlock.suspectId)}：${topic(missing.unlock.condition)}。`,
-      };
+      });
+      continue;
     }
     const clueNames = clues.map((c) => `「${c.name}」`).join('、');
     const liar = caseFile.suspects.find((s) => s.id === k.suspectId);
     const lie = liar?.lies.find((l) => l.breaksOnClueIds.some((cid) => k.clueIds.includes(cid)));
-    return {
+    steps.push({
       kind: 'compare',
       text: lie
         ? `把${clueNames}和${liar?.name}說的「${lie.claim}」對照看看，再拿證物去問他。`
         : `把${clueNames}和${nameOf(caseFile, k.suspectId)}的說法對照看看。`,
-    };
+    });
   }
+  if (steps.length > 0) return dedupe(steps);
 
   // 關鍵矛盾都戳破了：普通／困難還要動機與手法，提示還沒拿到的非誤導證物
-  const pending = caseFile.clues.find(
+  const pending = caseFile.clues.filter(
     (c) =>
       !c.isRedHerring &&
       !c.initiallyAvailable &&
       !found.has(c.id) &&
       (c.unlock || spotOf(caseFile, c)),
   );
-  if (pending)
-    return { kind: 'motive', text: `${howToGet(caseFile, pending)}，也許能補上動機或手法。` };
-  return { kind: 'accuse', text: '關鍵的矛盾你都掌握了，整理一下筆記，可以去指認了。' };
+  if (pending.length > 0) {
+    return dedupe(
+      pending.map((c) => ({
+        kind: 'motive' as const,
+        text: `${howToGet(caseFile, c)}，也許能補上動機或手法。`,
+      })),
+    );
+  }
+  return [{ kind: 'accuse', text: '關鍵的矛盾你都掌握了，整理一下筆記，可以去指認了。' }];
+}
+
+function dedupe(steps: HintStep[]): HintStep[] {
+  return steps.filter((step, i) => steps.findIndex((s) => s.text === step.text) === i);
+}
+
+/**
+ * 從說得通的下一步裡隨機挑一個（v1.11）：提示不再固定照「第一個矛盾 → 第二個矛盾」的順序，
+ * 不會把預設的破案順序透露給玩家；每一個仍然是玩家目前真的該做的事。
+ */
+export function nextHintStep(
+  caseFile: CaseFile,
+  request: HintRequest,
+  random: () => number = Math.random,
+): HintStep {
+  const candidates = hintCandidates(caseFile, request);
+  const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
+  return candidates[index];
 }
 
 export async function giveHint(

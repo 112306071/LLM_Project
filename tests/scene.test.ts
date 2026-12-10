@@ -8,6 +8,7 @@ import { seal } from '@/lib/case/seal';
 import { toPublicCase } from '@/lib/case/toPublicCase';
 import type { CaseFile } from '@/lib/case/types';
 import { AppError } from '@/lib/errors';
+import { isOutdatedCuratedSave } from '@/lib/game/curated';
 import { buildReview, howToGet } from '@/lib/game/review';
 import { applyInvestigation, migrateSave, newCaseState } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
@@ -215,5 +216,15 @@ describe('調查的遊戲狀態（store.ts）', () => {
     expect(migrated.roomView).toBe('chat');
     expect(migrated.investigations).toEqual({});
     expect(migrated.phase).toBe('investigating');
+  });
+});
+
+describe('改版前的精選案件存檔（curated.ts）', () => {
+  it('精選案件沒有調查點 → 要提示重新開始；AI 案件與新存檔不提示', () => {
+    expect(isOutdatedCuratedSave('curated', { spots: [] })).toBe(true);
+    expect(isOutdatedCuratedSave('curated', {} as { spots: [] })).toBe(true);
+    expect(isOutdatedCuratedSave('curated', { spots: [{ id: 's1', name: '書桌' }] })).toBe(false);
+    expect(isOutdatedCuratedSave('ai', { spots: [] })).toBe(false);
+    expect(isOutdatedCuratedSave(undefined, undefined)).toBe(false);
   });
 });

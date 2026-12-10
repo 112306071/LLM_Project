@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import type { CaseImages, CaseSummary, PublicCase } from '@/lib/case/types';
+import type { CaseSummary } from '@/lib/case/types';
 import { ApiError, isAbortError, postJson } from '@/lib/game/api';
+import { loadCuratedCase } from '@/lib/game/curated';
 import { DIFFICULTY_LABEL } from '@/lib/game/labels';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
@@ -39,11 +40,7 @@ export function SelectScreen() {
     setLoadingCaseId(caseId);
     setLoadError(null);
     try {
-      const { sealed, publicCase, images } = await postJson<{
-        sealed: string;
-        publicCase: PublicCase;
-        images: CaseImages | null;
-      }>('/api/case/load', { caseId });
+      const { sealed, publicCase, images } = await loadCuratedCase(caseId);
       startCase({ sealed, publicCase, source: 'curated', images });
       router.push('/play');
     } catch (error) {

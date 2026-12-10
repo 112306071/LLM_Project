@@ -5,6 +5,7 @@ import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
 import { isAbortError } from '@/lib/game/api';
 import { requestHint } from '@/lib/game/hint';
 import { askSuspect } from '@/lib/game/interrogate';
+import { isOutdatedCuratedSave, loadCuratedCase } from '@/lib/game/curated';
 import { investigateSpot } from '@/lib/game/investigate';
 import { friendlyError } from '@/lib/game/messages';
 import { useGameStore } from '@/lib/game/store';
@@ -46,6 +47,7 @@ export function RoomScreen() {
   const sceneImage = useGameStore((s) => s.sceneImage);
   const spotAreas = useGameStore((s) => s.spotAreas);
   const investigations = useGameStore((s) => s.investigations);
+  const caseSource = useGameStore((s) => s.caseSource);
   const {
     selectSuspect,
     setRoomView,
@@ -58,6 +60,8 @@ export function RoomScreen() {
   } = useGameStore.getState();
 
   const [tab, setTab] = useState<Tab>(roomView === 'scene' ? 'scene' : 'chat');
+  const [restarting, setRestarting] = useState(false);
+  const [restartError, setRestartError] = useState<string | null>(null);
   /** 準備出示的證物（對話框的「出示證物」或證物卡的「拿給…看」） */
   const [presentedId, setPresentedId] = useState<string | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -102,6 +106,20 @@ export function RoomScreen() {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /** 舊存檔：重新載入同一份精選案件（新版有調查點），目前進度清掉 */
+  async function restartCase() {
+    if (!publicCase) return;
+    setRestarting(true);
+    setRestartError(null);
+    try {
+      const loaded = await loadCuratedCase(publicCase.id);
+      useGameStore.getState().startCase({ ...loaded, source: 'curated' });
+    } catch {
+      setRestartError('重新載入失敗，請再試一次。');
+      setRestarting(false);
     }
   }
 
@@ -223,6 +241,25 @@ export function RoomScreen() {
           </Button>
         </div>
       </header>
+
+      {isOutdatedCuratedSave(caseSource, publicCase) && (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-md border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-100 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p>
+            這一局是改版前開始的，沒有「調查現場」，提問與提示次數也是舊的。重新開始這個案件就能在現場圖上找證物。
+            {restartError && <span className="ml-1 text-red-300">{restartError}</span>}
+          </p>
+          <Button
+            className="shrink-0"
+            disabled={restarting || busy}
+            onClick={() => void restartCase()}
+          >
+            {restarting ? '載入中…' : '重新開始這個案件'}
+          </Button>
+        </div>
+      )}
 
       {(freshHint || hintError) && (
         <div

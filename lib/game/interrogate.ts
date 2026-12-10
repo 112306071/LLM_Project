@@ -23,12 +23,24 @@ export interface InterrogateResponse {
   brokeLie: boolean;
 }
 
+/** 之前拿給他看過的證物（從完整紀錄算，送出的 history 會截斷）；後端用來判斷共犯是否動搖 */
+export function presentedClueIds(history: ChatMessage[]): string[] {
+  const ids = history.flatMap((m) =>
+    m.role === 'player' && m.presentedClueId ? [m.presentedClueId] : [],
+  );
+  return [...new Set(ids)];
+}
+
 export function askSuspect(
   input: AskInput,
   options: RetryOptions & { post?: PostJson } = {},
 ): Promise<InterrogateResponse> {
   const post = options.post ?? postJson;
-  const body = { ...input, history: input.history.slice(-HISTORY_MESSAGES_SENT) };
+  const body = {
+    ...input,
+    history: input.history.slice(-HISTORY_MESSAGES_SENT),
+    presentedClueIds: presentedClueIds(input.history),
+  };
   return withRateLimitRetry(
     () => post<InterrogateResponse>('/api/interrogate', body, options.signal),
     options,

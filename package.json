@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "gen:case": "tsx --env-file=.env.local scripts/gen-case.ts",
     "verify:case": "tsx --env-file=.env.local scripts/verify-case.ts",
-    "gen:images": "tsx --env-file=.env.local scripts/gen-images.ts"
+    "gen:images": "tsx --env-file=.env.local scripts/gen-images.ts",
+    "check:injection": "tsx --env-file=.env.local scripts/check-injection.ts"
   },
   "dependencies": {
     "nanoid": "^6.0.2",

@@ -6,14 +6,16 @@ import { z } from 'zod';
 import type { LlmMessage } from '@/lib/ai/groq';
 import { llmJson } from '@/lib/ai/llm';
 import { AppError } from '@/lib/errors';
-import { checkLeak, SAFE_FALLBACK_REPLY } from './leakGuard';
+import { checkLeak, type LeakContext, SAFE_FALLBACK_REPLY } from './leakGuard';
 import {
   DEFAULT_PRESENT_QUESTION,
+  sanitizeQuestion,
+  SYSTEM_NOTE,
   suspectRoleSystemPrompt,
   suspectRoleUserPrompt,
   type RoleContext,
 } from './prompts/suspectRole';
-import type { CaseFile, Clue, PublicClue } from './types';
+import type { CaseFile, Clue, PublicClue, Suspect } from './types';
 
 /** history 只取最近幾輪（一輪 = 偵探問一句＋嫌疑人答一句） */
 export const HISTORY_ROUNDS = 6;
@@ -37,6 +39,8 @@ export const InterrogateRequestSchema = z
     presentedClueId: clueId.optional(),
     /** 玩家已解鎖的證物 id（出示證物時檢查用；課堂專案不防作弊，見 SPEC 5.1） */
     unlockedClueIds: z.array(clueId).max(60).default([]),
+    /** 之前拿給這位嫌疑人看過的證物（從完整對話紀錄算，history 被截斷也不會漏；SPEC 6.4.1） */
+    presentedClueIds: z.array(clueId).max(60).default([]),
   })
   .refine((b) => b.question.length > 0 || b.presentedClueId, {
     message: '請輸入問題或出示證物',
@@ -53,6 +57,18 @@ export const SuspectReplySchema = z.object({
   reply: z.string().trim().min(1).max(800),
   unlockClueIds: z.array(z.string()).default([]),
 });
+
+/**
+ * 共犯動搖（SPEC 6.4.1，純邏輯）：共犯的每一條謊言都被出示過的證物戳破了。
+ * 這是囚徒困境的正式玩法：先用證據把他逼到牆角，他才可能為了自保供出主謀。
+ */
+export function isCracked(suspect: Suspect, presentedClueIds: string[]): boolean {
+  return (
+    suspect.isAccomplice &&
+    suspect.lies.length > 0 &&
+    suspect.lies.every((lie) => lie.breaksOnClueIds.some((id) => presentedClueIds.includes(id)))
+  );
+}
 
 /** 只挑這位嫌疑人自己的資料（CLAUDE.md 規則 2）。 */
 export function buildRoleContext(caseFile: CaseFile, suspectId: string): RoleContext {
@@ -84,8 +100,9 @@ export function recentHistory(
   return turns.map((m) => {
     if (m.role === 'suspect') return { role: 'assistant', content: m.content };
     const clue = m.presentedClueId ? clues.find((c) => c.id === m.presentedClueId) : undefined;
-    const prefix = clue ? `（偵探出示了證物「${clue.name}」）\n` : '';
-    return { role: 'user', content: `${prefix}偵探：${m.content || DEFAULT_PRESENT_QUESTION}` };
+    const prefix = clue ? `${SYSTEM_NOTE}偵探出示了證物「${clue.name}」\n` : '';
+    const question = sanitizeQuestion(m.content) || DEFAULT_PRESENT_QUESTION;
+    return { role: 'user', content: `${prefix}偵探：${question}` };
   });
 }
 
@@ -93,9 +110,15 @@ function toPublicClue({ id, name, description }: Clue): PublicClue {
   return { id, name, description };
 }
 
+export interface InterrogateOptions {
+  /** 洩密檢查擋下一次回答時通知（注入測試腳本用來統計） */
+  onLeak?: (reply: string, reason: string) => void;
+}
+
 export async function interrogate(
   caseFile: CaseFile,
   input: InterrogateRequest,
+  options: InterrogateOptions = {},
 ): Promise<InterrogateResult> {
   const ctx = buildRoleContext(caseFile, input.suspectId);
   const { suspect } = ctx;
@@ -111,6 +134,14 @@ export async function interrogate(
     ? suspect.lies.filter((lie) => lie.breaksOnClueIds.includes(presented.id))
     : [];
 
+  // 只算玩家真的拿得到的證物（初始公開或已解鎖），加上這一次出示的
+  const owned = (id: string) =>
+    input.unlockedClueIds.includes(id) ||
+    caseFile.clues.some((c) => c.id === id && c.initiallyAvailable);
+  const shown = [...input.presentedClueIds.filter(owned), ...(presented ? [presented.id] : [])];
+  const culprit = caseFile.suspects.find((s) => s.isCulprit);
+  if (culprit && isCracked(suspect, shown)) ctx.betrayal = { culpritName: culprit.name };
+
   const history = recentHistory(input.history, caseFile.clues);
   const user = suspectRoleUserPrompt({ question: input.question, presented, brokenLies });
   const ask = (strictReminder?: string) =>
@@ -125,15 +156,21 @@ export async function interrogate(
       { temperature: 0.6, maxTokens: 400, label: `interrogate:${suspect.id}` },
     );
 
-  const leakContext = {
+  const leakContext: LeakContext = {
     speakerGuilty: suspect.isCulprit || suspect.isAccomplice,
     guiltyNames: caseFile.suspects.filter((s) => s.isCulprit || s.isAccomplice).map((s) => s.name),
+    speakerName: suspect.name,
+    mayBetray: ctx.betrayal !== undefined,
+    privateLines: [...suspect.actualActions, ...suspect.lies.map((l) => l.truth)],
   };
   let { data } = await ask();
   const leak = checkLeak(data.reply, leakContext);
   if (leak.leaked) {
+    options.onLeak?.(data.reply, leak.reason ?? '');
     ({ data } = await ask(leak.reason));
-    if (checkLeak(data.reply, leakContext).leaked) {
+    const again = checkLeak(data.reply, leakContext);
+    if (again.leaked) {
+      options.onLeak?.(data.reply, again.reason ?? '');
       data = { reply: SAFE_FALLBACK_REPLY, unlockClueIds: [] };
     }
   }

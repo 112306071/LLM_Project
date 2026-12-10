@@ -145,7 +145,9 @@ describe('對話紀錄截斷', () => {
     const messages = recentHistory(withSystem, easyCase.clues);
     expect(messages).toHaveLength(HISTORY_ROUNDS * 2);
     expect(messages.at(-1)).toEqual({ role: 'assistant', content: '第 19 句' });
-    expect(messages.some((m) => m.content.includes('（偵探出示了證物「書房現場」）'))).toBe(true);
+    expect(messages.some((m) => m.content.includes('【系統】偵探出示了證物「書房現場」'))).toBe(
+      true,
+    );
     expect(messages.every((m) => !m.content.includes('提示'))).toBe(true);
   });
 
@@ -154,7 +156,9 @@ describe('對話紀錄截斷', () => {
       [{ role: 'player', content: '', presentedClueId: 'c1', at: 0 }],
       easyCase.clues,
     );
-    expect(messages[0].content).toBe('（偵探出示了證物「配電箱紀錄」）\n偵探：你怎麼解釋這個？');
+    expect(messages[0].content).toBe(
+      '【系統】偵探出示了證物「配電箱紀錄」\n偵探：你怎麼解釋這個？',
+    );
   });
 });
 

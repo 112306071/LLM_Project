@@ -104,8 +104,11 @@ export interface Clue {
   name: string;
   description: string;
   initiallyAvailable: boolean;
-  /** 例：問女傭當晚是否停電 */
-  unlock?: { suspectId: string; condition: string };
+  /**
+   * 例：問女傭當晚是否停電。
+   * whenCracked：共犯的供詞（SPEC 6.4.1），只有共犯的謊言全被戳破、動搖之後才拿得到
+   */
+  unlock?: { suspectId: string; condition: string; whenCracked?: boolean };
   isRedHerring: boolean;
   /** 誤導線索指向誰 */
   pointsToSuspectId?: string;

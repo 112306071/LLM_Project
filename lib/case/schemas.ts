@@ -81,7 +81,9 @@ export const ClueSchema = z.object({
   name: text,
   description: text,
   initiallyAvailable: z.boolean(),
-  unlock: z.object({ suspectId: id, condition: text }).optional(),
+  unlock: z
+    .object({ suspectId: id, condition: text, whenCracked: z.boolean().optional() })
+    .optional(),
   isRedHerring: z.boolean(),
   pointsToSuspectId: id.optional(),
 }) satisfies z.ZodType<Clue>;

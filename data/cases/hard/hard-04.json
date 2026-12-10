@@ -416,6 +416,18 @@
       "description": "周子傑倒在電競椅旁，頭部重傷，地上是一座沾血的冠軍獎盃，原本放在櫃子上。電腦螢幕停在遊戲的「連線中斷」畫面，耳機掛在椅背上。房門外的走廊上，掃地機器人翻倒在門邊。",
       "initiallyAvailable": true,
       "isRedHerring": false
+    },
+    {
+      "id": "c9",
+      "name": "鄭佩珊的供詞",
+      "description": "鄭佩珊終於鬆口：21:00 教練把她叫進房間，說查到她和「另一個人」打假賽、簽賭，明天一早就要向聯盟檢舉。21:48 她在二樓走廊把風，那個人進了教練的房間；22:12 她用手機 App 打開會議室的燈和電視，兩人才一起坐進去。21:58 聽到教練語音罵人，是她編的。問那個人是誰，她別過頭：「你們自己去查，我不會說的。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "manager",
+        "condition": "她的謊言全被證物戳破後，偵探給她台階下（答應從輕發落，或說主謀已經把責任推到她身上）",
+        "whenCracked": true
+      },
+      "isRedHerring": false
     }
   ],
   "imagePrompts": {

@@ -94,6 +94,7 @@ export function hintCandidates(caseFile: CaseFile, request: HintRequest): HintSt
     (c) =>
       !c.isRedHerring &&
       !c.initiallyAvailable &&
+      !c.unlock?.whenCracked && // 指向共犯的供詞等於說出誰是共犯
       !found.has(c.id) &&
       (c.unlock || spotOf(caseFile, c)),
   );

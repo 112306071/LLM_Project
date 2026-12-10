@@ -462,6 +462,18 @@
       "description": "賴金田倒在藤椅旁，口中有苦杏仁味。桌上有一個喝剩一點藥酒的酒杯、藥酒瓶和一個空茶杯。窗戶從內側鎖著，書房只有一扇門通往走廊。",
       "initiallyAvailable": true,
       "isRedHerring": false
+    },
+    {
+      "id": "c10",
+      "name": "邱文彬的供詞",
+      "description": "邱文彬終於鬆口：下午 5 點，他照「那個人」的吩咐，在領用簿上簽名，從化驗室領出 5 公克氰化鉀交給對方；對方答應事成之後分他一成礦場股份，替他還債。21:00 兩人鎖上化驗室、關了燈走向主屋，他在主屋走廊轉角把風，大約二十分鐘後兩人才一起回到化驗室。問他「那個人」是誰，他只是發抖：「我不能說……說了我就完了。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "chemist",
+        "condition": "他的謊言全被證物戳破後，偵探給他台階下（答應從輕發落，或說主謀已經把責任推到他身上）",
+        "whenCracked": true
+      },
+      "isRedHerring": false
     }
   ],
   "imagePrompts": {

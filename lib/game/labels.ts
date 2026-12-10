@@ -30,6 +30,6 @@ export function difficultyRules(difficulty: Difficulty): string[] {
       ? `提示 ${c.hints} 次${c.hintPenalty > 0 ? `（每次 −${c.hintPenalty} 分）` : ''}`
       : '沒有提示',
     `結案要答：${c.accuseRequires.map((f) => ACCUSE_LABEL[f]).join('＋')}`,
-    ...(c.hasAccomplice ? ['共犯的謊言全被證物戳破後，可能會為了自保供出主謀'] : []),
+    ...(c.hasAccomplice ? ['共犯的謊言全被證物戳破後，可能會為了自保交出供詞'] : []),
   ];
 }

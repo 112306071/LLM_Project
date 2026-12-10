@@ -236,6 +236,20 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
         errors.push(`證物 ${clue.id} 的 unlock.suspectId「${clue.unlock.suspectId}」不存在`);
       }
     }
+    if (clue.unlock?.whenCracked) {
+      const giver = suspects.find((s) => s.id === clue.unlock?.suspectId);
+      if (giver && !giver.isAccomplice) {
+        errors.push(`共犯的供詞 ${clue.id} 只能由共犯透露（unlock.suspectId 要是共犯）`);
+      }
+      if (clue.isRedHerring) errors.push(`共犯的供詞 ${clue.id} 不能是誤導線索`);
+      if (clue.initiallyAvailable || inScene.has(clue.id)) {
+        errors.push(`共犯的供詞 ${clue.id} 只能在共犯動搖後拿到，不能初始公開或放在調查點`);
+      }
+      const culprit = suspects.find((s) => s.isCulprit);
+      if (culprit && clue.description.includes(culprit.name)) {
+        errors.push(`共犯的供詞 ${clue.id} 不能寫出兇手的名字`);
+      }
+    }
     if (clue.pointsToSuspectId && !suspectExists(clue.pointsToSuspectId)) {
       errors.push(`證物 ${clue.id} 的 pointsToSuspectId「${clue.pointsToSuspectId}」不存在`);
     }
@@ -252,6 +266,9 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
       suspects.map((s) => s.name),
     ),
   );
+  if (clues.filter((c) => c.unlock?.whenCracked).length > 1) {
+    errors.push('共犯的供詞最多 1 項');
+  }
   if (clues.every((c) => c.initiallyAvailable)) {
     errors.push('至少要有 1 項證物需要審問才能取得（initiallyAvailable=false）');
   }
@@ -341,7 +358,8 @@ export function checkSpots(caseFile: CaseFile): string[] {
   }
   if (config.supportCluesInScene) {
     const needed = caseFile.clues.filter(
-      (c) => !c.isRedHerring && !keyClueIds.includes(c.id) && !free.has(c.id),
+      (c) =>
+        !c.isRedHerring && !c.unlock?.whenCracked && !keyClueIds.includes(c.id) && !free.has(c.id),
     );
     if (needed.length > 0) {
       errors.push(

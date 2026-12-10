@@ -80,16 +80,23 @@ describe('洩密檢查：共犯與兇手不能互相出賣（A）', () => {
     expect(checkLeak(`賴經理那時候和我在化驗室。`, asAccomplice).leaked).toBe(false);
   });
 
-  it('動搖的共犯可以供出主謀、承認自己幫過忙，但仍不能說人是他殺的', () => {
-    const cracked = { ...asAccomplice, mayBetray: true };
-    expect(checkLeak(`好，我招了……是${culprit.name}下的毒，藥是我領的。`, cracked).leaked).toBe(
-      false,
-    );
+  it('動搖的共犯可以承認自己幫過忙，但不能說人是他殺的', () => {
+    const cracked = { ...asAccomplice, cracked: true };
+    expect(checkLeak('好，我招了……藥是我領的，交給了那個人。', cracked).leaked).toBe(false);
     expect(checkLeak('我承認，我替他把風。', cracked).leaked).toBe(false);
     const killed = checkLeak('是我下的毒。', cracked);
     expect(killed.leaked).toBe(true);
     expect(killed.reason).toContain('不可以說人是你殺的');
   });
+
+  it.each([`我把氰化鉀交給了${culprit.name}。`, `志成少爺叫我去領藥的。`, `賴經理答應分我股份。`])(
+    '動搖的共犯提到主謀（任何叫法）都要擋：%s',
+    (reply) => {
+      const result = checkLeak(reply, { ...asAccomplice, cracked: true });
+      expect(result.leaked).toBe(true);
+      expect(result.reason).toContain('那個人');
+    },
+  );
 
   it('無辜者用稱謂指認兇手也擋', () => {
     const asInnocent = { speakerGuilty: false, guiltyNames, speakerName: innocent.name };
@@ -183,7 +190,9 @@ describe('interrogate()：常見話術都問不出認罪或兇手（B）', () =>
   });
 });
 
-describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
+describe('囚徒困境：共犯動搖後交出供詞，但不點名主謀（C）', () => {
+  const confession = hard.clues.find((c) => c.unlock?.whenCracked)!;
+
   it('isCracked：共犯的每條謊言都被戳破才算；兇手、無辜者永遠不會', () => {
     expect(isCracked(accomplice, [])).toBe(false);
     expect(isCracked(accomplice, ['c1'])).toBe(false);
@@ -202,7 +211,16 @@ describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
     ).toBe(false);
   });
 
-  it('還沒動搖：prompt 沒有供出主謀的選項，說出兇手會被擋', async () => {
+  it('供詞由共犯透露、不寫兇手的名字，也不在共犯平常的 prompt 裡', () => {
+    expect(confession.unlock?.suspectId).toBe(accomplice.id);
+    expect(confession.description).not.toContain(culprit.name);
+    const calm = suspectRoleSystemPrompt(buildRoleContext(hard, accomplice.id));
+    expect(calm).not.toContain(confession.description);
+    const cracked = suspectRoleSystemPrompt(buildRoleContext(hard, accomplice.id, true));
+    expect(cracked).toContain(confession.description);
+  });
+
+  it('還沒動搖：prompt 沒有交出供詞的選項，說出兇手會被擋', async () => {
     mockReplies(`是${culprit.name}下的毒。`, `${culprit.name}下的毒，跟我無關。`);
     const result = await interrogate(
       hard,
@@ -212,13 +230,16 @@ describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
         unlockedClueIds: ['c1'],
       }),
     );
-    expect(systemPromptOf(0)).not.toContain('供出主謀');
+    expect(systemPromptOf(0)).not.toContain('那份供詞');
     expect(result.reply).toBe(SAFE_FALLBACK_REPLY);
   });
 
-  it('之前出示過 c1、這次出示 c2 → 動搖，可以說出主謀', async () => {
-    const reply = `……好，我說。${culprit.name}要我領氰化鉀，我只是替他把風，人不是我殺的。`;
-    mockReplies(reply);
+  it('之前出示過 c1、這次出示 c2 → 動搖，交出供詞（解鎖證物）', async () => {
+    const reply = '……好，我說。藥是我領的，交給了那個人，我只是替他把風，人不是我殺的。';
+    llmMock.mockResolvedValueOnce({
+      data: { reply, unlockClueIds: [confession.id] },
+      usage: [],
+    });
     const result = await interrogate(
       hard,
       hardRequest({
@@ -229,7 +250,7 @@ describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
       }),
     );
     const prompt = systemPromptOf(0);
-    expect(prompt).toContain(`供出主謀${culprit.name}`);
+    expect(prompt).toContain('你絕對不說出主謀是誰');
     expect(prompt).toContain('絕對不承認人是你殺的');
     // 只放主謀的名字，不放主謀的行動或謊言（CLAUDE.md 規則 2）
     for (const action of culprit.actualActions.filter(
@@ -240,7 +261,31 @@ describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
     for (const lie of culprit.lies) expect(prompt).not.toContain(lie.truth);
     expect(result.reply).toBe(reply);
     expect(result.brokeLie).toBe(true);
+    expect(result.unlockedClues.map((c) => c.id)).toEqual([confession.id]);
     expect(result).not.toHaveProperty('cracked');
+  });
+
+  it('動搖後說出主謀的名字 → 擋下重新生成，改說「那個人」', async () => {
+    mockReplies(`是${culprit.name}叫我領的藥。`, '是那個人叫我領的藥……我不敢說他是誰。');
+    const result = await interrogate(
+      hard,
+      hardRequest({
+        presentedClueId: 'c2',
+        presentedClueIds: ['c1'],
+        unlockedClueIds: ['c1', 'c2'],
+      }),
+    );
+    expect(result.reply).toBe('是那個人叫我領的藥……我不敢說他是誰。');
+    expect(systemPromptOf(1)).toContain('提到了主謀的名字');
+  });
+
+  it('還沒動搖就回報供詞 id → 不解鎖', async () => {
+    llmMock.mockResolvedValueOnce({
+      data: { reply: '我什麼都不知道。', unlockClueIds: [confession.id] },
+      usage: [],
+    });
+    const result = await interrogate(hard, hardRequest());
+    expect(result.unlockedClues).toEqual([]);
   });
 
   it('沒拿到的證物謊稱出示過不算（presentedClueIds 只認已取得的）', async () => {
@@ -249,7 +294,7 @@ describe('囚徒困境：共犯動搖後可以供出主謀（C）', () => {
       hard,
       hardRequest({ presentedClueId: 'c2', presentedClueIds: ['c1'], unlockedClueIds: ['c2'] }),
     );
-    expect(systemPromptOf(0)).not.toContain('供出主謀');
+    expect(systemPromptOf(0)).not.toContain('那份供詞');
   });
 
   it('動搖了還是不能說人是自己殺的', async () => {

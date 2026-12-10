@@ -250,6 +250,47 @@ describe('checkStructure', () => {
     });
   });
 
+  describe('共犯的供詞（whenCracked，SPEC 6.4.1）', () => {
+    function withConfession(overrides: Partial<CaseFile['clues'][number]> = {}): CaseFile {
+      const c = buildHardCase();
+      c.clues.push({
+        id: 'c9',
+        name: '黃阿財的供詞',
+        description: '黃阿財承認替「那個人」在後院把風。',
+        initiallyAvailable: false,
+        unlock: { suspectId: 'driver', condition: '謊言全被戳破後', whenCracked: true },
+        isRedHerring: false,
+        ...overrides,
+      });
+      return c;
+    }
+
+    it('由共犯透露、不寫兇手名字 → 通過', () => {
+      expect(checkStructure(withConfession()).errors).toEqual([]);
+    });
+
+    it('只能由共犯透露', () => {
+      const c = withConfession({
+        unlock: { suspectId: 'maid', condition: 'x', whenCracked: true },
+      });
+      expectError(c, /共犯的供詞 c9 只能由共犯透露/);
+    });
+
+    it('不能寫出兇手的名字', () => {
+      expectError(withConfession({ description: '是周德明叫我把風的。' }), /不能寫出兇手的名字/);
+    });
+
+    it('不能初始公開', () => {
+      expectError(withConfession({ initiallyAvailable: true }), /不能初始公開或放在調查點/);
+    });
+
+    it('最多 1 項', () => {
+      const c = withConfession();
+      c.clues.push({ ...c.clues.at(-1)!, id: 'c10' });
+      expectError(c, /共犯的供詞最多 1 項/);
+    });
+  });
+
   describe('兇手的謊言', () => {
     it('兇手沒有任何 lies', () => {
       const c = clone();

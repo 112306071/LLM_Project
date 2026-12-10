@@ -70,10 +70,18 @@ export function isCracked(suspect: Suspect, presentedClueIds: string[]): boolean
   );
 }
 
-/** 只挑這位嫌疑人自己的資料（CLAUDE.md 規則 2）。 */
-export function buildRoleContext(caseFile: CaseFile, suspectId: string): RoleContext {
+/**
+ * 只挑這位嫌疑人自己的資料（CLAUDE.md 規則 2）。
+ * cracked：共犯已動搖，才放進他的供詞與主謀的名字（他本來就認識主謀）。
+ */
+export function buildRoleContext(
+  caseFile: CaseFile,
+  suspectId: string,
+  cracked = false,
+): RoleContext {
   const suspect = caseFile.suspects.find((s) => s.id === suspectId);
   if (!suspect) throw new AppError('BAD_REQUEST', '找不到這位嫌疑人');
+  const culprit = caseFile.suspects.find((s) => s.isCulprit);
   const { title, setting, victim, discovery } = caseFile.publicInfo;
   return {
     suspect,
@@ -87,7 +95,10 @@ export function buildRoleContext(caseFile: CaseFile, suspectId: string): RoleCon
         occupation,
         relationToVictim,
       })),
-    unlockableClues: caseFile.clues.filter((c) => c.unlock?.suspectId === suspectId),
+    unlockableClues: caseFile.clues.filter(
+      (c) => c.unlock?.suspectId === suspectId && (!c.unlock.whenCracked || cracked),
+    ),
+    ...(cracked && culprit ? { betrayal: { culpritName: culprit.name } } : {}),
   };
 }
 
@@ -120,8 +131,8 @@ export async function interrogate(
   input: InterrogateRequest,
   options: InterrogateOptions = {},
 ): Promise<InterrogateResult> {
-  const ctx = buildRoleContext(caseFile, input.suspectId);
-  const { suspect } = ctx;
+  const suspect = caseFile.suspects.find((s) => s.id === input.suspectId);
+  if (!suspect) throw new AppError('BAD_REQUEST', '找不到這位嫌疑人');
 
   let presented: Clue | undefined;
   if (input.presentedClueId) {
@@ -135,15 +146,19 @@ export async function interrogate(
     : [];
 
   // 只算玩家真的拿得到的證物（初始公開或已解鎖），加上這一次出示的
-  const owned = (id: string) =>
+  const isOwned = (id: string) =>
     input.unlockedClueIds.includes(id) ||
     caseFile.clues.some((c) => c.id === id && c.initiallyAvailable);
-  const shown = [...input.presentedClueIds.filter(owned), ...(presented ? [presented.id] : [])];
-  const culprit = caseFile.suspects.find((s) => s.isCulprit);
-  if (culprit && isCracked(suspect, shown)) ctx.betrayal = { culpritName: culprit.name };
+  const shown = [...input.presentedClueIds.filter(isOwned), ...(presented ? [presented.id] : [])];
+  const ctx = buildRoleContext(caseFile, suspect.id, isCracked(suspect, shown));
 
   const history = recentHistory(input.history, caseFile.clues);
-  const user = suspectRoleUserPrompt({ question: input.question, presented, brokenLies });
+  const user = suspectRoleUserPrompt({
+    question: input.question,
+    presented,
+    brokenLies,
+    cracked: ctx.betrayal !== undefined,
+  });
   const ask = (strictReminder?: string) =>
     llmJson(
       'small',
@@ -160,7 +175,7 @@ export async function interrogate(
     speakerGuilty: suspect.isCulprit || suspect.isAccomplice,
     guiltyNames: caseFile.suspects.filter((s) => s.isCulprit || s.isAccomplice).map((s) => s.name),
     speakerName: suspect.name,
-    mayBetray: ctx.betrayal !== undefined,
+    cracked: ctx.betrayal !== undefined,
     privateLines: [...suspect.actualActions, ...suspect.lies.map((l) => l.truth)],
   };
   let { data } = await ask();

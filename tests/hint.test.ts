@@ -95,6 +95,26 @@ describe('提示的下一步（nextHintStep）', () => {
     const candidates = hintCandidates(hard, request({ unlockedClueIds: ['c2'], progress }));
     expect(candidates.map((c) => c.kind)).toEqual(['ask', 'ask']);
   });
+
+  it('不會指向共犯的供詞（等於說出誰是共犯）', () => {
+    const hard = loadCase('hard-01');
+    const confession = hard.clues.find((c) => c.unlock?.whenCracked)!;
+    const presentations = hard.truth.keyContradictions.map((k) => ({
+      suspectId: k.suspectId,
+      clueId: k.clueIds[0],
+      brokeLie: true,
+    }));
+    const keyClueIds = hard.truth.keyContradictions.flatMap((k) => k.clueIds);
+    const candidates = hintCandidates(
+      hard,
+      request({ unlockedClueIds: keyClueIds, progress: { questionsBySuspect: {}, presentations } }),
+    );
+    expect(candidates.length).toBeGreaterThan(0);
+    for (const step of candidates) {
+      expect(step.text).not.toContain(confession.name);
+      expect(step.text).not.toContain('台階');
+    }
+  });
 });
 
 describe('giveHint', () => {

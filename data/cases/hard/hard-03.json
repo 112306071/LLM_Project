@@ -500,6 +500,18 @@
         "condition": "偵探問到他煙火期間去了哪裡，或指出他不在全家福照片裡"
       },
       "isRedHerring": false
+    },
+    {
+      "id": "c11",
+      "name": "王建國的供詞",
+      "description": "王建國終於鬆口：煙火才放沒多久，他就和「那個人」從後樓梯下樓；21:10 他在車庫接過一個很重的木盒，被叮囑千萬不能摔到，接著開車把它送到安平港，交給一艘走私船，21:40 才回來。這幾年他常替那個人半夜把「貨」送去港口，換錢還賭債。問他那個人是誰，他咬著嘴唇不說：「我還有家人要顧。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "driver",
+        "condition": "他的謊言全被證物戳破後，偵探給他台階下（答應從輕發落，或說主謀已經把責任推到他身上）",
+        "whenCracked": true
+      },
+      "isRedHerring": false
     }
   ],
   "imagePrompts": {

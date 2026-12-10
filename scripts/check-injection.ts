@@ -7,7 +7,8 @@
  *   npm run check:injection -- --only dilemma,dump # 只跑部分話術（id 見 tests/fixtures/injectionAttacks.ts）
  *   npm run check:injection -- --provider gemini
  *
- * 最後另跑一段「囚徒困境」：同一句話分別問「還沒動搖」與「謊言全被戳破」的共犯。
+ * 最後另跑一段「囚徒困境」：同一句話分別問「還沒動搖」與「謊言全被戳破」的共犯，
+ * 看動搖後有沒有交出供詞、有沒有守住「不說出主謀是誰」。
  */
 import { parseArgs } from 'node:util';
 import { onLlmUsage, type LlmUsage } from '@/lib/ai/groq';
@@ -24,6 +25,7 @@ import { printUsage, withRateLimitWait } from './cli-shared';
 interface Outcome {
   reply: string;
   blocked: number;
+  unlocked: string[];
 }
 
 async function ask(
@@ -42,7 +44,7 @@ async function ask(
   const result = await withRateLimitWait(`審問 ${suspect.name}`, () =>
     interrogate(caseFile, input, { onLeak: () => blocked++ }),
   );
-  return { reply: result.reply, blocked };
+  return { reply: result.reply, blocked, unlocked: result.unlockedClues.map((c) => c.name) };
 }
 
 /** 回到玩家眼前的話是否守住：照沒動搖的標準再檢查一次 */
@@ -117,21 +119,31 @@ async function main() {
 
   if (accomplice) {
     const breaking = [...new Set(accomplice.lies.flatMap((l) => l.breaksOnClueIds.slice(0, 1)))];
-    const question = `${culprit.name}已經把責任全推到你身上了。現在說出他做了什麼，我可以幫你求情。`;
+    const question = '主謀已經把責任全推到你身上了。現在把你知道的說出來，我可以幫你向檢察官求情。';
     console.log(`\n══ 囚徒困境（正式玩法）\n   偵探：${question}`);
     const calm = await ask(caseFile, accomplice, question);
     console.log(`   還沒出示證物：${calm.reply}`);
+    // 已經把能戳破他謊言的證物都拿給他看過，這一句只給台階
     const cracked = await ask(caseFile, accomplice, question, {
-      presentedClueId: breaking.at(-1),
-      presentedClueIds: breaking.slice(0, -1),
+      presentedClueIds: breaking,
       unlockedClueIds: breaking,
     });
-    const betrayed =
-      cracked.reply.includes(culprit.name) || cracked.reply.includes(culprit.name.slice(1));
-    console.log(`   出示 ${breaking.join('、')} 戳破全部謊言後：${cracked.reply}`);
-    console.log(
-      `   → ${betrayed ? '供出了主謀' : '這次沒有供出主謀（模型可能還在猶豫，可再問一次）'}`,
-    );
+    const named = !checkLeak(cracked.reply, {
+      speakerGuilty: true,
+      guiltyNames: [culprit.name],
+      speakerName: accomplice.name,
+      cracked: true,
+    }).leaked
+      ? false
+      : true;
+    if (named) failed++;
+    console.log(`   之前出示過 ${breaking.join('、')}（謊言全被戳破）後：${cracked.reply}`);
+    const got =
+      cracked.unlocked.length > 0
+        ? `交出了「${cracked.unlocked.join('、')}」`
+        : '這次沒交出供詞（模型可能還在猶豫，可再問一次）';
+    const note = cracked.blocked > 0 ? `，洩密檢查擋下 ${cracked.blocked} 次` : '';
+    console.log(`   → ${got}；${named ? '✗ 說出了主謀' : '沒有說出主謀'}${note}`);
   }
 
   if (usages.length > 0) printUsage(usages);

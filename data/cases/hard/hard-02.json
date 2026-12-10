@@ -445,6 +445,18 @@
       "description": "鍾萬財倒在辦公桌旁，頭部重傷，沾血的大理石菸灰缸掉在地上。窗戶玻璃破了一片，碎片掉在窗外。牆角的保險箱有撬過的刮痕，但沒有被打開。",
       "initiallyAvailable": true,
       "isRedHerring": false
+    },
+    {
+      "id": "c8",
+      "name": "許俊彥的供詞",
+      "description": "許俊彥終於鬆口：20:40「那個人」要他在 21:15 臨時加一段鼓獨奏，還叮囑「打得越大聲越好」；他打鼓的那七分鐘，那個人根本不在樂隊休息室，「一起對歌單」是事後兩人套好的說法。他還說，五年前那場撞死人就跑的車禍，他就坐在副駕駛座。問他開車的是誰，他搖頭：「我欠他的，我不能再害他。」",
+      "initiallyAvailable": false,
+      "unlock": {
+        "suspectId": "drummer",
+        "condition": "他的謊言全被證物戳破後，偵探給他台階下（答應從輕發落，或說主謀已經把責任推到他身上）",
+        "whenCracked": true
+      },
+      "isRedHerring": false
     }
   ],
   "imagePrompts": {

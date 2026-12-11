@@ -179,6 +179,5 @@ export const PublicCaseSchema = z.object({
   ),
   initialClues: z.array(PublicClueSchema),
   spots: z.array(SceneSpotSchema.pick({ id: true, name: true })),
-  hasAccomplice: z.boolean().optional(),
   stars: z.number().int().min(1).max(10).optional(),
 }) satisfies z.ZodType<PublicCase>;

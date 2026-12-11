@@ -3,6 +3,7 @@
  * 列出每個關鍵矛盾的進度、漏掉的證物、誤導線索的真相與建議的破案順序。
  * 需要完整真相，只在後端（/api/accuse）呼叫。
  */
+import { accompliceAllowed } from '@/lib/case/puzzleTypes';
 import type { AccuseProgress, CaseFile, CaseReview, Clue, SceneSpot } from '@/lib/case/types';
 
 function nameOf(caseFile: CaseFile, suspectId: string | undefined): string {
@@ -93,7 +94,9 @@ export function buildReview(caseFile: CaseFile, progress: AccuseProgress): CaseR
   idealPath.push(
     truth.accompliceId
       ? `指認兇手${nameOf(caseFile, truth.culpritId)}與共犯${nameOf(caseFile, truth.accompliceId)}`
-      : `指認兇手${nameOf(caseFile, truth.culpritId)}`,
+      : accompliceAllowed(caseFile.difficulty)
+        ? `指認兇手${nameOf(caseFile, truth.culpritId)}，共犯選「無」`
+        : `指認兇手${nameOf(caseFile, truth.culpritId)}`,
   );
 
   return { contradictions, missedClues, redHerrings, idealPath };

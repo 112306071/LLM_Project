@@ -2,6 +2,8 @@
 
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
+import { accompliceAllowed } from '@/lib/case/puzzleTypes';
+import { NO_ACCOMPLICE } from '@/lib/case/types';
 import { submitAccusation } from '@/lib/game/accuse';
 import { isAbortError } from '@/lib/game/api';
 import { friendlyError } from '@/lib/game/messages';
@@ -38,14 +40,15 @@ export function AccuseScreen() {
 
   if (!publicCase || !sealed) return null;
   const config = DIFFICULTY_CONFIG[publicCase.difficulty];
-  // 舊存檔沒有 hasAccomplice：退回難度設定
-  const hasAccomplice = publicCase.hasAccomplice ?? config.hasAccomplice;
+  // 困難版一律要回答共犯（可以選「無」）；前端不知道這一案有沒有共犯
+  const asksAccomplice = accompliceAllowed(publicCase.difficulty);
   const needs = (field: 'evidence' | 'motive' | 'method') => config.accuseRequires.includes(field);
   const complete =
     culpritId !== '' &&
     (!needs('evidence') || evidenceClueId !== '') &&
     (!needs('motive') || motive.trim() !== '') &&
-    (!needs('method') || method.trim() !== '');
+    (!needs('method') || method.trim() !== '') &&
+    (!asksAccomplice || accompliceId !== '');
   const usesJudge = needs('motive') || needs('method');
 
   async function submit(event: FormEvent) {
@@ -64,7 +67,7 @@ export function AccuseScreen() {
           evidenceClueId: needs('evidence') ? evidenceClueId : undefined,
           motive: needs('motive') ? motive.trim() : undefined,
           method: needs('method') ? method.trim() : undefined,
-          accompliceId: hasAccomplice && accompliceId ? accompliceId : undefined,
+          accompliceId: asksAccomplice ? accompliceId : undefined,
           stats: { questionsLeft, hintsUsed },
           progress: buildProgress(conversations, unlockedClues),
         },
@@ -159,10 +162,13 @@ export function AccuseScreen() {
         </label>
       )}
 
-      {hasAccomplice && (
+      {asksAccomplice && (
         <label className="flex flex-col gap-2">
           <span className="font-medium">
-            共犯是誰？<span className="ml-2 text-sm text-stone-400">（選填，答對 +10 分）</span>
+            共犯是誰？
+            <span className="ml-2 text-sm text-stone-400">
+              （不一定有共犯；認為沒有就選「無」。答對 +10 分）
+            </span>
           </span>
           <select
             className={FIELD_CLASS}
@@ -170,7 +176,8 @@ export function AccuseScreen() {
             disabled={submitting}
             onChange={(e) => setAccompliceId(e.target.value)}
           >
-            <option value="">不指認共犯</option>
+            <option value="">請選擇</option>
+            <option value={NO_ACCOMPLICE}>無（沒有共犯）</option>
             {publicCase.suspects
               .filter((s) => s.id !== culpritId)
               .map((s) => (

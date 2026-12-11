@@ -100,7 +100,7 @@ export function outlineSchemaFor(
   spec: PuzzleSpec = defaultPuzzleSpec(difficulty),
 ) {
   const config = DIFFICULTY_CONFIG[difficulty];
-  const stars = starRequirements(difficulty, spec.stars);
+  const stars = starRequirements(difficulty, spec.stars, spec.hasAccomplice);
   return OutlineBaseSchema.transform(normalizeOutline).superRefine((o, ctx) => {
     const issue = (message: string, path: (string | number)[] = []) =>
       ctx.addIssue({ code: 'custom', message, path });

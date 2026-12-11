@@ -9,6 +9,7 @@ export interface AccuseInput {
   evidenceClueId?: string;
   motive?: string;
   method?: string;
+  /** 困難版必填：共犯的 id，或 NO_ACCOMPLICE（認為沒有共犯） */
   accompliceId?: string;
   stats: { questionsLeft: number; hintsUsed: number };
   progress: AccuseProgress;

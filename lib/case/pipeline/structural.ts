@@ -63,7 +63,8 @@ function findDuplicates(values: string[]): string[] {
 
 /**
  * 簡報與其他公開資訊要一致：每位嫌疑人的姓名都要照名單寫出（模型常改用英文名或只寫姓），
- * 「發現經過」裡的時間也要出現在簡報中（避免簡報與發現經過的時間對不上）。
+ * 「發現經過」裡的時間也要出現在簡報中（避免簡報與發現經過的時間對不上），
+ * 而且簡報不可透露有沒有共犯。
  */
 export function checkBriefing(
   publicInfo: { briefing: string; discovery: string },
@@ -78,6 +79,10 @@ export function checkBriefing(
   const absent = times.filter((t) => !publicInfo.briefing.includes(t));
   if (absent.length > 0) {
     errors.push(`簡報裡發現屍體的時間要和「發現經過」一致，應寫出 ${absent.join('、')}`);
+  }
+  // 困難版共犯選填，玩家結案時要自己判斷有沒有共犯，簡報不可先說出來（SPEC 6.9）
+  if (publicInfo.briefing.includes('共犯')) {
+    errors.push('簡報不可提到共犯：玩家要自己判斷這一案有沒有共犯');
   }
   return errors;
 }

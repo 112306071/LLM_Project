@@ -8,8 +8,9 @@ import { AppError } from '@/lib/errors';
 import { buildReview } from '@/lib/game/review';
 import { scoreAccusation } from '@/lib/game/scoring';
 import { DIFFICULTY_CONFIG } from './difficulty';
+import { accompliceAllowed } from './puzzleTypes';
 import { judgeSystemPrompt, judgeUserPrompt } from './prompts/judge';
-import type { AccuseParts, AccuseResult, CaseFile, CaseReview } from './types';
+import { NO_ACCOMPLICE, type AccuseParts, type AccuseResult, type CaseFile, type CaseReview } from './types';
 
 const id = z.string().trim().min(1).max(60);
 const answer = z.string().trim().max(300);
@@ -54,6 +55,14 @@ export function checkRequired(caseFile: CaseFile, input: AccuseRequest): void {
   if (requires.includes('method') && !input.method) {
     throw new AppError('BAD_REQUEST', '請寫出行兇手法');
   }
+  // 困難版一律要回答共犯（沒有共犯選「無」），玩家不能從畫面得知這案有沒有共犯
+  if (accompliceAllowed(caseFile.difficulty)) {
+    const answer = input.accompliceId;
+    const valid =
+      answer === NO_ACCOMPLICE ||
+      (answer !== input.culpritId && caseFile.suspects.some((s) => s.id === answer));
+    if (!valid) throw new AppError('BAD_REQUEST', '請選出共犯；認為沒有共犯請選「無」');
+  }
 }
 
 function nameOf(caseFile: CaseFile, suspectId?: string): string {
@@ -96,7 +105,9 @@ export async function accuse(caseFile: CaseFile, input: AccuseRequest): Promise<
       k.clueIds.includes(input.evidenceClueId ?? ''),
     );
   }
-  if (truth.accompliceId) parts.accomplice = input.accompliceId === truth.accompliceId;
+  if (accompliceAllowed(difficulty)) {
+    parts.accomplice = input.accompliceId === (truth.accompliceId ?? NO_ACCOMPLICE);
+  }
 
   let judgeComment: string;
   const asks = { motive: requires.includes('motive'), method: requires.includes('method') };

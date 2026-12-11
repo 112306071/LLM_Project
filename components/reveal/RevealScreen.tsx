@@ -107,10 +107,12 @@ export function RevealScreen() {
         <dl className="grid gap-3 rounded-lg border border-stone-700 p-5 sm:grid-cols-[6rem_1fr]">
           <dt className="text-stone-500">兇手</dt>
           <dd className="font-semibold text-red-300">{name(truth.culpritId)}</dd>
-          {truth.accompliceId && (
+          {(truth.accompliceId || result.parts.accomplice !== undefined) && (
             <>
               <dt className="text-stone-500">共犯</dt>
-              <dd className="font-semibold text-red-300">{name(truth.accompliceId)}</dd>
+              <dd className={`font-semibold ${truth.accompliceId ? 'text-red-300' : 'text-stone-300'}`}>
+                {truth.accompliceId ? name(truth.accompliceId) : '無（這一案沒有共犯）'}
+              </dd>
             </>
           )}
           <dt className="text-stone-500">動機</dt>

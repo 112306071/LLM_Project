@@ -403,6 +403,12 @@ describe('checkStructure', () => {
       expectError(c, /應寫出 23:10/);
     });
 
+    it('簡報不能透露有沒有共犯', () => {
+      const c = clone();
+      c.publicInfo.briefing += '請找出兇手與共犯。';
+      expectError(c, /簡報不可提到共犯/);
+    });
+
     it('關鍵矛盾的說謊者不能是無辜者', () => {
       const c = clone();
       c.truth.keyContradictions[0].suspectId = 'maid';

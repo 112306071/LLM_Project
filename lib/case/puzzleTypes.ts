@@ -90,7 +90,8 @@ export function accompliceAllowed(difficulty: Difficulty): boolean {
 
 /**
  * AI 隨機生成：先由程式抽推理類型與目標星等，再請模型照這個規格寫（SPEC 6.9）。
- * 類型、星等、動機方向各自均勻抽；共犯依類型決定，either 時各半。
+ * 類型、星等、動機方向各自均勻抽；共犯依類型決定，either 時各半——和星等無關，
+ * 所以 7～10 星每一級都可能有共犯、也可能沒有（有共犯時證物要求降一級，見 starRequirements）。
  */
 export function pickPuzzleSpec(
   difficulty: Difficulty,
@@ -142,9 +143,24 @@ const STAR_REQUIREMENTS: Record<number, StarRequirements> = {
   10: { combinedContradictions: 3, hiddenKeyClues: 3 },
 };
 
-export function starRequirements(difficulty: Difficulty, stars: number): StarRequirements {
+/**
+ * 星等是整體難度：有共犯本身就多了一個要識破的說謊者，所以證物推理的要求降一級
+ * （用低一星的要求；已是最低星時各減 1），讓 7～10 星都可能有共犯、也都可能沒有（SPEC 6.9）。
+ */
+export function starRequirements(
+  difficulty: Difficulty,
+  stars: number,
+  hasAccomplice = false,
+): StarRequirements {
   const [min, max] = DIFFICULTY_CONFIG[difficulty].stars;
-  return STAR_REQUIREMENTS[Math.max(min, Math.min(max, Math.round(stars)))];
+  const clamped = Math.max(min, Math.min(max, Math.round(stars)));
+  if (!hasAccomplice) return STAR_REQUIREMENTS[clamped];
+  if (clamped > min) return STAR_REQUIREMENTS[clamped - 1];
+  const base = STAR_REQUIREMENTS[min];
+  return {
+    combinedContradictions: Math.max(0, base.combinedContradictions - 1),
+    hiddenKeyClues: Math.max(1, base.hiddenKeyClues - 1),
+  };
 }
 
 /**

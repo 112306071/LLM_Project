@@ -113,7 +113,7 @@ export function BriefingScreen() {
 
       <section className="flex flex-col gap-4 rounded-lg border border-amber-800/60 bg-amber-950/20 p-5 sm:flex-row sm:items-center sm:justify-between">
         <ul className="text-sm text-stone-300">
-          {difficultyRules(difficulty, publicCase.hasAccomplice).map((rule) => (
+          {difficultyRules(difficulty).map((rule) => (
             <li key={rule}>・{rule}</li>
           ))}
         </ul>

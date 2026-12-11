@@ -168,6 +168,12 @@ export type PublicSuspect = Pick<
 >;
 export type PublicClue = Pick<Clue, 'id' | 'name' | 'description'>;
 
+/**
+ * 指認時「沒有共犯」的值（SPEC 6.6、6.9）：困難版一律要回答共犯，沒有共犯時選這個。
+ * 前端不知道案件有沒有共犯，所以不能只在有共犯時才問。
+ */
+export const NO_ACCOMPLICE = 'none';
+
 /** 前端看得到的部分，由 toPublicCase(caseFile) 產生。 */
 export interface PublicCase {
   id: string;
@@ -177,8 +183,6 @@ export interface PublicCase {
   initialClues: PublicClue[];
   /** 調查點（只有名稱，看不到描述與藏了什麼） */
   spots: PublicSpot[];
-  /** 這個案件有沒有共犯（不透露是誰；困難版共犯選填，SPEC 6.9） */
-  hasAccomplice?: boolean;
   /** 難度星等（精選案件才有） */
   stars?: number;
 }

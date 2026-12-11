@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { llmJson } from '@/lib/ai/llm';
 import { accuse, AccuseRequestSchema, programComment, type AccuseRequest } from '@/lib/case/accuse';
 import { judgeSystemPrompt } from '@/lib/case/prompts/judge';
-import type { AccuseProgress } from '@/lib/case/types';
+import { NO_ACCOMPLICE, type AccuseProgress } from '@/lib/case/types';
 import { buildProgress } from '@/lib/game/progress';
 import { buildReview } from '@/lib/game/review';
 import { gradeFor, NO_LIE_BROKEN_CAP, scoreAccusation } from '@/lib/game/scoring';
@@ -353,7 +353,7 @@ describe('結案（accuse.ts）', () => {
     expect(system).toContain('method 一律填 false');
   });
 
-  it('困難：動機、手法都要寫，共犯選填', async () => {
+  it('困難：動機、手法、共犯都要答（共犯可以答「無」）', async () => {
     const hard = legacyCase('hard-01');
     await expect(
       accuse(hard, request({ culpritId: 'son', evidenceClueId: undefined, motive: 'm' })),
@@ -381,11 +381,55 @@ describe('結案（accuse.ts）', () => {
       data: { motive: false, method: false, comment: '差一點。' },
       usage: [],
     });
-    const noAccomplice = await accuse(
+    const saidNone = await accuse(
       hard,
-      request({ culpritId: 'son', evidenceClueId: undefined, motive: 'm', method: 'x' }),
+      request({
+        culpritId: 'son',
+        evidenceClueId: undefined,
+        motive: 'm',
+        method: 'x',
+        accompliceId: NO_ACCOMPLICE,
+      }),
     );
-    expect(noAccomplice.parts.accomplice).toBe(false);
+    expect(saidNone.parts.accomplice).toBe(false);
+    expect(saidNone.scoreBreakdown).toContainEqual({ label: '共犯判斷錯誤', points: 0 });
+
+    // 沒填共犯、或把兇手本人填成共犯：要求重答
+    for (const accompliceId of [undefined, 'son', 'nobody']) {
+      await expect(
+        accuse(
+          hard,
+          request({
+            culpritId: 'son',
+            evidenceClueId: undefined,
+            motive: 'm',
+            method: 'x',
+            accompliceId,
+          }),
+        ),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    }
+  });
+
+  it('困難版沒有共犯的案件：答「無」才算對，答了某人算錯', async () => {
+    const base = legacyCase('hard-01');
+    const solo = { ...base, truth: { ...base.truth, accompliceId: undefined } };
+    const ask = (accompliceId: string) =>
+      request({ culpritId: 'son', evidenceClueId: undefined, motive: 'm', method: 'x', accompliceId });
+
+    llmMock.mockResolvedValueOnce({ data: { motive: true, method: true, comment: '好。' }, usage: [] });
+    const right = await accuse(solo, ask(NO_ACCOMPLICE));
+    expect(right.parts.accomplice).toBe(true);
+    expect(right.scoreBreakdown).toContainEqual({ label: '共犯判斷正確', points: 10 });
+
+    llmMock.mockResolvedValueOnce({ data: { motive: true, method: true, comment: '好。' }, usage: [] });
+    const wrong = await accuse(solo, ask('chemist'));
+    expect(wrong.parts.accomplice).toBe(false);
+  });
+
+  it('簡單、普通不問共犯', async () => {
+    const result = await accuse(easyCase, request({ progress: solvedProgress }));
+    expect(result.parts.accomplice).toBeUndefined();
   });
 
   it('剩餘提問以難度上限為準（避免前端送超過的數字）', async () => {

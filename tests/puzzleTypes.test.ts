@@ -128,4 +128,27 @@ describe('starRequirements', () => {
     expect(starRequirements('easy', 9)).toEqual(starRequirements('easy', 3));
     expect(starRequirements('hard', 1)).toEqual(starRequirements('hard', 7));
   });
+  it('有共犯時證物要求降一級（共犯本身就增加難度），最低星也比沒共犯的少', () => {
+    for (let s = 8; s <= 10; s++) {
+      expect(starRequirements('hard', s, true)).toEqual(starRequirements('hard', s - 1));
+    }
+    const solo = starRequirements('hard', 7);
+    const duo = starRequirements('hard', 7, true);
+    expect(duo.combinedContradictions + duo.hiddenKeyClues).toBeLessThan(
+      solo.combinedContradictions + solo.hiddenKeyClues,
+    );
+    expect(duo.hiddenKeyClues).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('共犯和星等無關', () => {
+  it('困難版 7～10 星每一級都抽得到有共犯、也抽得到沒共犯', () => {
+    const seen = new Map<number, Set<boolean>>();
+    for (let i = 0; i < 2000; i++) {
+      const spec = pickPuzzleSpec('hard');
+      if (!seen.has(spec.stars)) seen.set(spec.stars, new Set());
+      seen.get(spec.stars)?.add(spec.hasAccomplice);
+    }
+    for (let s = 7; s <= 10; s++) expect([...(seen.get(s) ?? [])].sort()).toEqual([false, true]);
+  });
 });

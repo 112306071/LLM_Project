@@ -1,7 +1,7 @@
 /**
  * 評分（SPEC 第 7 節，純函式）：
  * 兇手錯 0 分；兇手對 60 分＋其餘必答項目平分 30 分
- * ＋剩餘提問（必答項目全對才給，最多 +10）－提示扣分＋困難版答對共犯 +10，夾在 0～100。
+ * ＋剩餘提問（必答項目全對才給，最多 +10）－提示扣分＋困難版共犯答對（含正確答出「沒有共犯」）+10，夾在 0～100。
  * 審問中沒有戳破任何關鍵謊言時最高 89 分（拿不到 S），避免不調查直接猜也能高分。
  */
 import { DIFFICULTY_CONFIG } from '@/lib/case/difficulty';
@@ -68,7 +68,7 @@ export function scoreAccusation(input: ScoreInput): ScoreResult {
   }
   if (parts.accomplice !== undefined) {
     breakdown.push({
-      label: parts.accomplice ? '答出共犯' : '沒有答出共犯',
+      label: parts.accomplice ? '共犯判斷正確' : '共犯判斷錯誤',
       points: parts.accomplice ? ACCOMPLICE_BONUS : 0,
     });
   }

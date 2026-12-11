@@ -34,23 +34,26 @@ const PUZZLE_GUIDE: Record<PuzzleType, string> = {
 };
 
 /** 星等對應的設計要求（文字版，數量要求另由 outline schema 檢查）。 */
-export function starGuide(difficulty: Difficulty, stars: number): string {
+export function starGuide(difficulty: Difficulty, stars: number, hasAccomplice = false): string {
   const [min, max] = DIFFICULTY_CONFIG[difficulty].stars;
-  const req = starRequirements(difficulty, stars);
+  const req = starRequirements(difficulty, stars, hasAccomplice);
   const position =
     stars <= min ? '這個難度裡最直接的' : stars >= max ? '這個難度裡最難的' : '這個難度裡中等的';
   const combined =
     req.combinedContradictions > 0
       ? `至少 ${req.combinedContradictions} 個關鍵矛盾要把 2 項以上的證物合起來才看得出來（clueIds 至少 2 個，單看其中一項看不出問題）`
       : '每個關鍵矛盾用 1 項證物就能戳破';
-  return `目標難度 ${stars} 星（${position}）：${combined}；至少 ${req.hiddenKeyClues} 項關鍵證物要審問才拿得到（initiallyAvailable=false）。`;
+  const balance = hasAccomplice
+    ? '這一宗有共犯，共犯本身就多一個要識破的說謊者，所以下面的證物要求比同星等沒有共犯的案件少一級——整體仍是這個星等，不要再額外加難。'
+    : '';
+  return `目標難度 ${stars} 星（${position}）：${balance}${combined}；至少 ${req.hiddenKeyClues} 項關鍵證物要審問才拿得到（initiallyAvailable=false）。`;
 }
 
 /** 大綱 prompt 用的推理規格說明。 */
 export function puzzleBrief(difficulty: Difficulty, spec: PuzzleSpec): string {
   const lines = [
     `推理類型：「${PUZZLE_TYPE_LABEL[spec.puzzleType]}」。${PUZZLE_GUIDE[spec.puzzleType]}`,
-    starGuide(difficulty, spec.stars),
+    starGuide(difficulty, spec.stars, spec.hasAccomplice),
   ];
   if (spec.motive) {
     lines.push(`動機方向：${spec.motive}。不要寫成「死者發現不法、準備報警或揭發」這種常見套路。`);

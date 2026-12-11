@@ -514,8 +514,18 @@ describe('prompts', () => {
     expect(prompt).toContain('兇手太明顯');
     expect(prompt).toContain('「分工」');
     expect(prompt).toContain('目標難度 9 星');
-    expect(prompt).toContain('至少 2 個關鍵矛盾要把 2 項以上的證物合起來');
+    // 有共犯：證物要求比同星等沒有共犯的少一級（9 星沒共犯要 2 個合併矛盾）
+    expect(prompt).toContain('少一級');
+    expect(prompt).toContain('至少 1 個關鍵矛盾要把 2 項以上的證物合起來');
     expect(prompt).toContain('動機方向：嫉妒');
+    const solo = outlineSystemPrompt('hard', {
+      puzzleType: 'blame',
+      stars: 9,
+      hasAccomplice: false,
+    });
+    expect(solo).toContain('至少 2 個關鍵矛盾要把 2 項以上的證物合起來');
+    expect(solo).not.toContain('少一級');
+    expect(solo).toContain('不可以透露本案的推理類型或有沒有共犯');
   });
 
   it('沒有共犯的困難規格，prompt 要求 accompliceId 填 null', () => {

@@ -337,7 +337,7 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: 'interrogation-room:game',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: persistedPart,
       migrate: migrateSave,
@@ -346,13 +346,19 @@ export const useGameStore = create<GameStore>()(
 );
 
 /**
- * 舊存檔升級：v1（v1.11 之前）的 publicCase 沒有 spots，補成空陣列；
+ * 舊存檔升級：
+ * - v1（v1.11 之前）的 publicCase 沒有 spots，補成空陣列；
+ * - v2（v1.16 之前）提問次數較多，剩餘次數超過新的上限就降到上限。
  * 缺少的新欄位由 persist 合併時用初始值補上。
  */
 export function migrateSave(persisted: unknown, version: number): GameData {
-  const data = (persisted ?? {}) as Partial<GameData>;
+  const data = { ...INITIAL_GAME, ...((persisted ?? {}) as Partial<GameData>) };
   if (version < 2 && data.publicCase && !Array.isArray(data.publicCase.spots)) {
-    return { ...INITIAL_GAME, ...data, publicCase: { ...data.publicCase, spots: [] } };
+    data.publicCase = { ...data.publicCase, spots: [] };
   }
-  return { ...INITIAL_GAME, ...data };
+  if (version < 3 && data.publicCase) {
+    const max = DIFFICULTY_CONFIG[data.publicCase.difficulty]?.maxQuestions;
+    if (max !== undefined) data.questionsLeft = Math.min(data.questionsLeft, max);
+  }
+  return data;
 }

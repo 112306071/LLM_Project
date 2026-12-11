@@ -232,6 +232,13 @@ describe('調查的遊戲狀態（store.ts）', () => {
     expect(migrated.investigations).toEqual({});
     expect(migrated.phase).toBe('investigating');
   });
+
+  it('v2 存檔的剩餘提問超過新上限 → 降到上限；沒超過的不動', () => {
+    const publicCase = toPublicCase(easyCase);
+    expect(migrateSave({ publicCase, questionsLeft: 27 }, 2).questionsLeft).toBe(20);
+    expect(migrateSave({ publicCase, questionsLeft: 5 }, 2).questionsLeft).toBe(5);
+    expect(migrateSave({ publicCase, questionsLeft: 27 }, 3).questionsLeft).toBe(27);
+  });
 });
 
 describe('改版前的精選案件存檔（curated.ts）', () => {

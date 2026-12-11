@@ -22,7 +22,7 @@ describe('遊戲狀態（store.ts）', () => {
       phase: 'briefing',
       difficulty: 'easy',
       caseSource: 'curated',
-      questionsLeft: 30,
+      questionsLeft: 20,
       hintsLeft: 3,
       hintsUsed: 0,
       conversations: {},
@@ -115,14 +115,14 @@ describe('難度規則摘要（labels.ts）', () => {
   it('依難度列出嫌疑人數、提問、提示與結案要求', () => {
     expect(difficultyRules('easy')).toEqual([
       '4 位嫌疑人',
-      '提問 30 次',
+      '提問 20 次',
       '提示 3 次',
       '結案要答：兇手＋關鍵證物',
     ]);
     expect(difficultyRules('normal')).toContain('提示 3 次（每次 −5 分）');
     expect(difficultyRules('hard')).toEqual([
       '5 位嫌疑人（含 1 名共犯）',
-      '提問 16 次',
+      '提問 12 次',
       '提示 1 次（每次 −10 分）',
       '結案要答：兇手＋動機＋手法',
       '共犯的謊言全被證物戳破後，可能會為了自保交出供詞',

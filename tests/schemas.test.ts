@@ -69,15 +69,20 @@ describe('DIFFICULTY_CONFIG', () => {
       suspectCount: 5,
       keyContradictions: 3,
       redHerrings: 3,
-      maxQuestions: 12,
+      maxQuestions: 15,
       hints: 1,
       hintPenalty: 10,
       hasAccomplice: true,
+      accompliceOptional: true,
+      secretHolders: 3,
       freeKeyClues: 1,
     });
+    expect(DIFFICULTY_CONFIG.easy.stars).toEqual([1, 3]);
+    expect(DIFFICULTY_CONFIG.normal.stars).toEqual([4, 6]);
+    expect(DIFFICULTY_CONFIG.hard.stars).toEqual([7, 10]);
   });
 
-  it('困難版「全部無辜者都有秘密」換算為 3 人', () => {
+  it('有秘密的無辜者人數：簡單 1、普通 2、困難 3', () => {
     expect(innocentCount(DIFFICULTY_CONFIG.hard)).toBe(3);
     expect(requiredSecretHolders(DIFFICULTY_CONFIG.hard)).toBe(3);
     expect(requiredSecretHolders(DIFFICULTY_CONFIG.easy)).toBe(1);

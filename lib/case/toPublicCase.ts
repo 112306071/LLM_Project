@@ -33,5 +33,7 @@ export function toPublicCase(caseFile: CaseFile): PublicCase {
       .map((c) => ({ id: c.id, name: c.name, description: c.description })),
     // 調查點只給名稱：描述與藏了什麼證物要調查時才由後端回傳
     spots: (caseFile.spots ?? []).map((s) => ({ id: s.id, name: s.name })),
+    hasAccomplice: Boolean(caseFile.truth.accompliceId),
+    ...(caseFile.stars !== undefined ? { stars: caseFile.stars } : {}),
   };
 }

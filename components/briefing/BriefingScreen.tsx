@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { DIFFICULTY_LABEL, difficultyRules } from '@/lib/game/labels';
+import { Stars } from '@/components/ui/Stars';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
 import { Portrait } from '@/components/ui/Portrait';
@@ -22,6 +23,9 @@ export function BriefingScreen() {
       <header>
         <p className="text-sm text-amber-400">
           {caseSource === 'ai' ? 'AI 生成案件' : '精選案件'}｜難度：{DIFFICULTY_LABEL[difficulty]}
+          {publicCase.stars !== undefined && (
+            <Stars count={publicCase.stars} className="ml-2 align-middle text-sm" />
+          )}
         </p>
         <h1 className="mt-1 font-serif text-4xl font-black tracking-wide sm:text-5xl">
           {publicInfo.title}
@@ -109,7 +113,7 @@ export function BriefingScreen() {
 
       <section className="flex flex-col gap-4 rounded-lg border border-amber-800/60 bg-amber-950/20 p-5 sm:flex-row sm:items-center sm:justify-between">
         <ul className="text-sm text-stone-300">
-          {difficultyRules(difficulty).map((rule) => (
+          {difficultyRules(difficulty, publicCase.hasAccomplice).map((rule) => (
             <li key={rule}>・{rule}</li>
           ))}
         </ul>

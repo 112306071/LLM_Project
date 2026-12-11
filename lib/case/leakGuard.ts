@@ -18,6 +18,8 @@ export interface LeakContext {
   cracked?: boolean;
   /** 只有他自己知道的內情（實際行動、謊言背後的實情）；一次照念好幾條代表在背設定 */
   privateLines?: string[];
+  /** 他懷疑名單上的人：資料裡寫好的懷疑，可以說出口（SPEC 6.9） */
+  suspectedNames?: string[];
 }
 
 export interface LeakResult {
@@ -113,7 +115,9 @@ export function checkLeak(reply: string, ctx: LeakContext): LeakResult {
     }
   }
 
-  const others = ctx.guiltyNames.filter((name) => name !== ctx.speakerName);
+  const others = ctx.guiltyNames.filter(
+    (name) => name !== ctx.speakerName && !(ctx.suspectedNames ?? []).includes(name),
+  );
   if (ctx.speakerGuilty && ctx.cracked) {
     // 動搖的共犯一提到主謀（任何叫法）就擋：供詞只能交出證據，不能點名
     const mentioned = others.some((name) => new RegExp(namePattern(name)).test(reply));

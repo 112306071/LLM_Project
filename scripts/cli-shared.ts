@@ -4,6 +4,7 @@ import { checkStructure } from '@/lib/case/pipeline/structural';
 import { CaseFileSchema } from '@/lib/case/schemas';
 import type { CaseFile } from '@/lib/case/types';
 import { AppError } from '@/lib/errors';
+import { PUZZLE_TYPE_LABEL } from '@/lib/case/puzzleTypes';
 
 const MAX_RATE_LIMIT_WAITS = 5;
 /** 超過這個秒數多半是每日額度用完，不要傻等；草稿已存，改天用 --resume 繼續。 */
@@ -36,6 +37,11 @@ export function printCase(c: CaseFile) {
   const name = (id: string) => c.suspects.find((s) => s.id === id)?.name ?? id;
   console.log(`\n══════ ${c.publicInfo.title}（${c.difficulty}）══════`);
   console.log(`主題：${c.theme}`);
+  if (c.puzzleType || c.stars) {
+    console.log(
+      `推理類型：${c.puzzleType ? PUZZLE_TYPE_LABEL[c.puzzleType] : '—'}｜${c.stars ?? '—'} 星`,
+    );
+  }
   console.log(`死者：${c.publicInfo.victim.name}，${c.publicInfo.causeOfDeath}`);
   console.log(`\n【簡報】\n${c.publicInfo.briefing}`);
   console.log('\n【嫌疑人】');
@@ -46,6 +52,7 @@ export function printCase(c: CaseFile) {
     for (const lie of s.lies)
       console.log(`  謊言：${lie.claim} → 戳破：${lie.breaksOnClueIds.join(',') || '—'}`);
     if (s.secret) console.log(`  秘密：${s.secret.content}`);
+    for (const q of s.suspicions ?? []) console.log(`  懷疑 ${name(q.targetId)}：${q.reason}`);
   }
   console.log('\n【真相】');
   console.log(

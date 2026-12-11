@@ -333,10 +333,35 @@ describe('checkStructure', () => {
       expectError(c, /此難度不應有 isAccomplice=true/);
     });
 
-    it('hard 缺共犯', () => {
+    it('hard 共犯選填：沒有共犯也通過（v1.17）；但有人標成共犯卻沒設定 accompliceId 要擋', () => {
       const c = buildHardCase();
       delete c.truth.accompliceId;
-      expectError(c, /此難度必須設定共犯/);
+      for (const s of c.suspects) s.isAccomplice = false;
+      expect(checkStructure(c).errors.filter((e) => /設定共犯|accompliceId/.test(e))).toEqual([]);
+      const flagged = buildHardCase();
+      delete flagged.truth.accompliceId;
+      expectError(flagged, /沒有設定 truth.accompliceId，就不應有 isAccomplice=true/);
+    });
+
+    it('星等要在難度範圍內', () => {
+      const c = buildHardCase();
+      c.stars = 7;
+      expect(checkStructure(c).errors.filter((e) => /星等/.test(e))).toEqual([]);
+      c.stars = 5;
+      expectError(c, /此難度的星等要在 7～10，現在是 5/);
+    });
+
+    it('懷疑名單：不能懷疑自己、對象要存在、兇手與共犯不能懷疑彼此', () => {
+      const c = buildHardCase();
+      const culprit = c.suspects.find((s) => s.id === c.truth.culpritId)!;
+      culprit.suspicions = [{ targetId: c.truth.accompliceId!, reason: 'x' }];
+      expectError(c, /兇手與共犯不能懷疑彼此/);
+      culprit.suspicions = [{ targetId: culprit.id, reason: 'x' }];
+      expectError(c, /不能懷疑自己/);
+      culprit.suspicions = [{ targetId: 'ghost', reason: 'x' }];
+      expectError(c, /懷疑的「ghost」不是任何嫌疑人/);
+      culprit.suspicions = [{ targetId: 'maid', reason: '她那晚在走廊' }];
+      expect(checkStructure(c).errors.filter((e) => /懷疑/.test(e))).toEqual([]);
     });
 
     it('hard 共犯和兇手同一人', () => {
@@ -345,10 +370,10 @@ describe('checkStructure', () => {
       expectError(c, /共犯不能和兇手是同一人/);
     });
 
-    it('hard 誤導線索沒有集中指向同一位無辜者', () => {
+    it('hard 誤導線索可以分散指向不同無辜者（v1.17）', () => {
       const c = buildHardCase();
       c.clues.find((cl) => cl.id === 'c7')!.pointsToSuspectId = 'wife';
-      expectError(c, /誤導線索必須全部設定 pointsToSuspectId，且指向同一位嫌疑人/);
+      expect(checkStructure(c).errors.filter((e) => /誤導線索/.test(e))).toEqual([]);
     });
 
     it('hard 誤導線索指向兇手', () => {
@@ -356,7 +381,7 @@ describe('checkStructure', () => {
       for (const clue of c.clues.filter((cl) => cl.isRedHerring)) {
         clue.pointsToSuspectId = 'butler';
       }
-      expectError(c, /誤導線索必須指向無辜者/);
+      expectError(c, /必須指向無辜者/);
     });
 
     it('hard 關鍵矛盾全集中在同一人', () => {

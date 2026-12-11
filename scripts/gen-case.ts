@@ -8,6 +8,9 @@
  *   npm run gen:case -- --show tmp/cases/easy-<id>.json        # 印出已存的案件與檢查結果
  *   npm run gen:case -- --difficulty easy --provider gemini    # 優先用 Gemini
  *   npm run gen:case -- --difficulty easy --skip-verify        # 不跑 AI 驗證（省額度）
+ *   npm run gen:case -- --difficulty hard --type route --stars 9  # 指定推理類型與星等
+ *
+ * 沒指定 --type、--stars 時，和網頁的「AI 隨機生成」一樣由程式隨機抽（SPEC 6.9）。
  *
  * Groq 每日額度用完時，lib/ai/llm.ts 會自動改用 Gemini 接力。
  *
@@ -29,9 +32,10 @@ import {
   type CaseDraft,
 } from '@/lib/case/pipeline/draft';
 import { runOutline } from '@/lib/case/pipeline/outline';
+import { buildPuzzleSpec, PUZZLE_TYPE_LABEL, type PuzzleSpec } from '@/lib/case/puzzleTypes';
 import { runSuspect } from '@/lib/case/pipeline/suspects';
 import { verifyCase, type VerifyStep } from '@/lib/case/pipeline/verify';
-import { CaseFileSchema } from '@/lib/case/schemas';
+import { CaseFileSchema, PUZZLE_TYPES } from '@/lib/case/schemas';
 import type { CaseFile, Difficulty } from '@/lib/case/types';
 import { getModels } from '@/lib/env';
 import { AppError } from '@/lib/errors';
@@ -82,13 +86,18 @@ async function newOutline(
   theme: string | undefined,
   attempt: number,
   feedback?: string[],
+  wanted: Parameters<typeof buildPuzzleSpec>[1] = {},
 ): Promise<CaseDraft> {
+  const spec: PuzzleSpec = buildPuzzleSpec(difficulty, wanted);
   console.log(
     `▶ 大綱（${difficulty}${theme ? `，主題：${theme}` : '，隨機主題'}，第 ${attempt} 次嘗試）…`,
   );
+  console.log(
+    `  推理類型：${PUZZLE_TYPE_LABEL[spec.puzzleType]}｜${spec.stars} 星｜${spec.hasAccomplice ? '有共犯' : '無共犯'}｜動機方向：${spec.motive ?? '不指定'}`,
+  );
   try {
     const draft = await withRateLimitWait('大綱', () =>
-      runOutline({ difficulty, theme, feedback, attempt }),
+      runOutline({ difficulty, theme, feedback, attempt, spec }),
     );
     console.log(`  ✓ ${draft.outline.publicInfo.title}｜草稿：${await saveDraft(draft)}`);
     return draft;
@@ -97,7 +106,7 @@ async function newOutline(
     if (!(error instanceof AppError) || error.code !== 'LLM_INVALID_OUTPUT') throw error;
     if (attempt >= MAX_ATTEMPTS) throw error;
     console.log(`  ✗ 大綱格式不符，算作第 ${attempt} 次失敗：${error.message}`);
-    return newOutline(difficulty, theme, attempt + 1, feedback);
+    return newOutline(difficulty, theme, attempt + 1, feedback, wanted);
   }
 }
 
@@ -116,6 +125,8 @@ async function main() {
       show: { type: 'string' },
       provider: { type: 'string' },
       'skip-verify': { type: 'boolean', default: false },
+      type: { type: 'string' },
+      stars: { type: 'string' },
     },
   });
 
@@ -143,6 +154,17 @@ async function main() {
   const startedAt = Date.now();
   const elapsed = () => `${Math.round((Date.now() - startedAt) / 1000)} 秒`;
 
+  const wanted: Parameters<typeof buildPuzzleSpec>[1] = {};
+  if (values.type) {
+    const type = PUZZLE_TYPES.find((t) => t === values.type);
+    if (!type) {
+      console.error(`--type 只能是：${PUZZLE_TYPES.join('、')}`);
+      process.exit(1);
+    }
+    wanted.puzzleType = type;
+  }
+  if (values.stars) wanted.stars = Number(values.stars);
+
   let draft: CaseDraft;
   let difficulty: Difficulty;
   if (values.resume) {
@@ -153,12 +175,18 @@ async function main() {
     const d = values.difficulty as Difficulty | undefined;
     if (!d || !DIFFICULTIES.includes(d)) {
       console.error(
-        '用法：npm run gen:case -- --difficulty easy|normal|hard [--theme 主題] [--provider groq|gemini|openai] [--skip-verify]｜--resume 草稿檔｜--show 案件檔',
+        '用法：npm run gen:case -- --difficulty easy|normal|hard [--theme 主題] [--type 推理類型] [--stars 星等] [--provider groq|gemini|openai] [--skip-verify]｜--resume 草稿檔｜--show 案件檔',
       );
       process.exit(1);
     }
     difficulty = d;
-    draft = await newOutline(difficulty, values.theme, 1);
+    try {
+      buildPuzzleSpec(difficulty, wanted); // 先檢查 --type、--stars 合不合這個難度
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exit(1);
+    }
+    draft = await newOutline(difficulty, values.theme, 1, undefined, wanted);
   }
 
   for (;;) {
@@ -198,7 +226,13 @@ async function main() {
       console.log(`\n✗ ${MAX_ATTEMPTS} 次嘗試都沒有通過驗證（耗時 ${elapsed()}）`);
       process.exit(2);
     }
-    draft = await newOutline(difficulty, values.theme, draft.attempts + 1, outcome.feedback);
+    draft = await newOutline(
+      difficulty,
+      values.theme,
+      draft.attempts + 1,
+      outcome.feedback,
+      wanted,
+    );
   }
 }
 

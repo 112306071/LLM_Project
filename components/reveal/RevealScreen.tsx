@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { AccuseParts, Grade } from '@/lib/case/types';
 import { useGameStore } from '@/lib/game/store';
+import { PUZZLE_TYPE_LABEL, PUZZLE_TYPE_SUMMARY } from '@/lib/case/puzzleTypes';
 import { Button } from '@/components/ui/Button';
+import { Stars } from '@/components/ui/Stars';
 import { ReviewSection } from './ReviewSection';
 
 const PART_LABEL: Record<keyof AccuseParts, string> = {
@@ -28,7 +30,7 @@ export function RevealScreen() {
   }, []);
 
   if (!publicCase || !result) return null;
-  const { truth, suspectsReveal } = result.reveal;
+  const { truth, suspectsReveal, puzzleType, stars } = result.reveal;
   const name = (id?: string) => publicCase.suspects.find((s) => s.id === id)?.name ?? id ?? '';
   const guilty = new Set([truth.culpritId, truth.accompliceId].filter(Boolean));
 
@@ -115,6 +117,20 @@ export function RevealScreen() {
           <dd className="text-stone-200">{truth.motive}</dd>
           <dt className="text-stone-500">手法</dt>
           <dd className="text-stone-200">{truth.method}</dd>
+          {puzzleType && (
+            <>
+              <dt className="text-stone-500">推理類型</dt>
+              <dd className="text-stone-200">
+                <span className="font-semibold text-amber-300">
+                  {PUZZLE_TYPE_LABEL[puzzleType]}
+                </span>
+                {stars !== undefined && <Stars count={stars} className="ml-3 text-sm" />}
+                <span className="mt-1 block text-sm text-stone-400">
+                  {PUZZLE_TYPE_SUMMARY[puzzleType]}
+                </span>
+              </dd>
+            </>
+          )}
         </dl>
       </section>
 

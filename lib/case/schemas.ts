@@ -5,6 +5,7 @@ import type {
   Difficulty,
   PublicCase,
   PublicInfo,
+  PuzzleType,
   SceneSpot,
   SpotArea,
   Suspect,
@@ -74,7 +75,27 @@ export const SuspectSchema = z.object({
   lies: z.array(LieSchema),
   isCulprit: z.boolean(),
   isAccomplice: z.boolean(),
+  suspicions: z
+    .array(z.object({ targetId: id, reason: text }))
+    .max(2)
+    .optional(),
 }) satisfies z.ZodType<Suspect>;
+
+export const PUZZLE_TYPES = [
+  'slip',
+  'alibi',
+  'weapon',
+  'message',
+  'fakeTime',
+  'blame',
+  'elimination',
+  'frame',
+  'method',
+  'division',
+  'route',
+  'device',
+] as const satisfies readonly PuzzleType[];
+export const PuzzleTypeSchema = z.enum(PUZZLE_TYPES);
 
 export const ClueSchema = z.object({
   id,
@@ -131,6 +152,8 @@ export const CaseFileSchema = z.object({
     portraits: z.record(z.string(), z.string()),
   }),
   spots: z.array(SceneSpotSchema).optional(),
+  puzzleType: PuzzleTypeSchema.optional(),
+  stars: z.number().int().min(1).max(10).optional(),
   meta: z.object({
     createdAt: z.string(),
     models: z.object({ big: z.string(), small: z.string() }),
@@ -156,4 +179,6 @@ export const PublicCaseSchema = z.object({
   ),
   initialClues: z.array(PublicClueSchema),
   spots: z.array(SceneSpotSchema.pick({ id: true, name: true })),
+  hasAccomplice: z.boolean().optional(),
+  stars: z.number().int().min(1).max(10).optional(),
 }) satisfies z.ZodType<PublicCase>;

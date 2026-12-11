@@ -7,7 +7,7 @@ import { publicInfoDigest } from './context';
  * 不給任何真相欄位（actualActions、truth、lies.truth、isRedHerring…）。
  */
 export function verifySolveSystemPrompt(caseFile: CaseFile): string {
-  const hasAccomplice = caseFile.difficulty === 'hard';
+  const hasAccomplice = Boolean(caseFile.truth.accompliceId);
   const idList = caseFile.suspects.map((s) => `${s.id}（${s.name}）`).join('、');
   const testimony = caseFile.suspects
     .map((s) => {

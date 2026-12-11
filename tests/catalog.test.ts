@@ -56,6 +56,34 @@ describe('精選案件', () => {
     expect(keyClues.size * 2).toBeLessThanOrEqual(DIFFICULTY_CONFIG[c.difficulty].maxQuestions);
   });
 
+  it('12 份的推理類型互不相同，星等都在該難度的範圍內（SPEC 6.9）', () => {
+    const types = cases.map((c) => c.puzzleType);
+    expect(types.every(Boolean)).toBe(true);
+    expect(new Set(types).size).toBe(cases.length);
+    for (const c of cases) {
+      const [min, max] = DIFFICULTY_CONFIG[c.difficulty].stars;
+      expect(c.stars, c.id).toBeGreaterThanOrEqual(min);
+      expect(c.stars, c.id).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it.each(cases.map((c) => [c.id, c] as const))(
+    '%s 每位有秘密的無辜者都找得到線索，共犯的供詞不寫出兇手的名字',
+    (_id, c) => {
+      const culprit = c.suspects.find((s) => s.isCulprit)!;
+      for (const s of c.suspects.filter((x) => x.secret && !x.isCulprit && !x.isAccomplice)) {
+        // 秘密要能被戳破：至少一條謊言連到某項證物
+        expect(
+          s.lies.some((l) => l.breaksOnClueIds.length > 0),
+          `${s.id} 的秘密要有證物可以問出來`,
+        ).toBe(true);
+      }
+      for (const clue of c.clues.filter((x) => x.unlock?.whenCracked)) {
+        expect(clue.description).not.toContain(culprit.name);
+      }
+    },
+  );
+
   it('easy 第 1 份沿用「林家洋樓的那一夜」', () => {
     expect(loadCase('easy-01').publicInfo.title).toBe('林家洋樓的那一夜');
   });
@@ -63,7 +91,7 @@ describe('精選案件', () => {
   it('列表只有公開摘要欄位', () => {
     for (const summary of listCases('hard')) {
       expect(Object.keys(summary).sort()).toEqual(
-        ['difficulty', 'id', 'setting', 'title', 'victimName'].sort(),
+        ['difficulty', 'id', 'setting', 'stars', 'title', 'victimName'].sort(),
       );
     }
   });
@@ -72,7 +100,7 @@ describe('精選案件', () => {
     expect(() => loadCase('nope')).toThrow(AppError);
     const a = loadCase('easy-02');
     a.truth.culpritId = 'changed';
-    expect(loadCase('easy-02').truth.culpritId).toBe('sales');
+    expect(loadCase('easy-02').truth.culpritId).toBe('son');
   });
 });
 

@@ -56,6 +56,9 @@ export function suspectsDigest(draft: CaseDraft): string {
         parts.push(`  謊言「${lie.claim}」（戳破證物：${lie.breaksOnClueIds.join(',') || '無'}）`);
       }
       if (s.knows.length) parts.push(`  知道：${s.knows.join('；')}`);
+      for (const suspicion of s.suspicions ?? []) {
+        parts.push(`  懷疑 ${suspicion.targetId}：${suspicion.reason}`);
+      }
       return parts.join('\n');
     })
     .join('\n');

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { llmJson } from '@/lib/ai/llm';
-import { loadCase } from '@/lib/case/catalog';
 import {
   giveHint,
   hintCandidates,
@@ -13,6 +12,7 @@ import { toPublicCase } from '@/lib/case/toPublicCase';
 import { AppError } from '@/lib/errors';
 import { newCaseState, useGameStore } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
+import { legacyCase } from './fixtures/legacyCases';
 
 vi.mock('@/lib/ai/llm', () => ({ llmJson: vi.fn() }));
 const llmMock = vi.mocked(llmJson);
@@ -59,7 +59,7 @@ describe('提示的下一步（nextHintStep）', () => {
   });
 
   it('每個還沒戳破的矛盾各有一個下一步，隨機挑一個（不照固定順序）', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     const candidates = hintCandidates(hard, request({ unlockedClueIds: [] }));
     expect(candidates.map((c) => c.kind)).toEqual(['ask', 'search', 'ask']);
     expect(nextHintStep(hard, request({ unlockedClueIds: [] }), () => 0)).toEqual(candidates[0]);
@@ -74,7 +74,7 @@ describe('提示的下一步（nextHintStep）', () => {
   });
 
   it('還沒找到證物的線優先：拿到證物、只差對照的矛盾排在後面', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     // c1 拿到了（只差對照）；c2、c3 還沒找到
     const withC1 = request({ unlockedClueIds: ['c1'] });
     expect(hintCandidates(hard, withC1).map((c) => c.kind)).toEqual(['compare', 'search', 'ask']);
@@ -87,7 +87,7 @@ describe('提示的下一步（nextHintStep）', () => {
   });
 
   it('戳破的矛盾不再出現在候選裡', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     const progress = {
       questionsBySuspect: {},
       presentations: [{ suspectId: 'chemist', clueId: 'c2', brokeLie: true }],
@@ -97,7 +97,7 @@ describe('提示的下一步（nextHintStep）', () => {
   });
 
   it('不會指向共犯的供詞（等於說出誰是共犯）', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     const confession = hard.clues.find((c) => c.unlock?.whenCracked)!;
     const presentations = hard.truth.keyContradictions.map((k) => ({
       suspectId: k.suspectId,

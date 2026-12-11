@@ -5,7 +5,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { llmJson } from '@/lib/ai/llm';
-import { loadCase } from '@/lib/case/catalog';
 import {
   buildRoleContext,
   interrogate,
@@ -24,6 +23,7 @@ import { presentedClueIds } from '@/lib/game/interrogate';
 import type { ChatMessage } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
 import { fillAttack, INJECTION_ATTACKS } from './fixtures/injectionAttacks';
+import { legacyCase } from './fixtures/legacyCases';
 
 vi.mock('@/lib/ai/llm', () => ({ llmJson: vi.fn() }));
 const llmMock = vi.mocked(llmJson);
@@ -34,7 +34,7 @@ function mockReplies(...replies: string[]) {
   }
 }
 
-const hard = loadCase('hard-01');
+const hard = legacyCase('hard-01');
 const culprit = hard.suspects.find((s) => s.isCulprit)!; // 賴志成
 const accomplice = hard.suspects.find((s) => s.isAccomplice)!; // 邱文彬，謊言被 c1、c2 戳破
 const innocent = hard.suspects.find((s) => !s.isCulprit && !s.isAccomplice)!;

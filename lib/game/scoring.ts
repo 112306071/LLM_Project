@@ -66,7 +66,7 @@ export function scoreAccusation(input: ScoreInput): ScoreResult {
   if (hintsUsed > 0 && config.hintPenalty > 0) {
     breakdown.push({ label: `使用提示 ${hintsUsed} 次`, points: -hintsUsed * config.hintPenalty });
   }
-  if (config.hasAccomplice) {
+  if (parts.accomplice !== undefined) {
     breakdown.push({
       label: parts.accomplice ? '答出共犯' : '沒有答出共犯',
       points: parts.accomplice ? ACCOMPLICE_BONUS : 0,

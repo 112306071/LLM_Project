@@ -9,6 +9,7 @@ import { DIFFICULTY_LABEL } from '@/lib/game/labels';
 import { useGameStore } from '@/lib/game/store';
 import { Button } from '@/components/ui/Button';
 import { Folder } from '@/components/ui/Folder';
+import { Stars } from '@/components/ui/Stars';
 
 type ListState =
   | { status: 'loading' }
@@ -103,6 +104,7 @@ export function SelectScreen() {
               onClick={() => openCase(c.id)}
             >
               <span className="pr-12 font-serif text-xl font-bold tracking-wide">{c.title}</span>
+              {c.stars !== undefined && <Stars count={c.stars} className="text-sm" />}
               <span className="text-sm text-stone-300">{c.setting}</span>
               <span className="mt-auto border-t border-dashed border-stone-700 pt-2 text-sm text-stone-400">
                 死者：{c.victimName}
@@ -124,7 +126,8 @@ export function SelectScreen() {
             AI 隨機生成
           </span>
           <span className="text-sm text-stone-300">
-            由 AI 寫一宗全新的命案，主題隨機（舊時代與現代都有可能），約需 5～15 分鐘。
+            由 AI 寫一宗全新的命案：主題、推理類型與難度星等都隨機（舊時代與現代都有可能），約需
+            5～15 分鐘。
           </span>
           <span className="text-xs text-stone-500">
             AI 每天的免費額度有限，用完時請改選上面的精選案件。

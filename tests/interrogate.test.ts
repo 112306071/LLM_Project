@@ -84,9 +84,25 @@ describe('洩密檢查（leakGuard.ts）', () => {
   it('無辜者說自己的事不用檢查認罪句型', () => {
     expect(checkLeak('我承認我偷看了帳本。', innocent).leaked).toBe(false);
   });
+
+  it('無辜者懷疑名單上的人可以照理由說出懷疑，不算洩密', () => {
+    const reply = '我看一定是周德明殺了老爺，那晚我看到他從書房出來。';
+    expect(checkLeak(reply, innocent).leaked).toBe(true);
+    expect(checkLeak(reply, { ...innocent, suspectedNames: ['周德明'] }).leaked).toBe(false);
+  });
 });
 
 describe('審問 prompt 只有這位嫌疑人自己的資料', () => {
+  it('有懷疑對象時，prompt 列出「你懷疑的人」與理由', () => {
+    const withSuspicion = structuredClone(easyCase);
+    const maid = withSuspicion.suspects.find((x) => x.id === 'maid')!;
+    maid.suspicions = [{ targetId: 'nephew', reason: '晚餐時聽到他跟老爺吵著要錢' }];
+    const nephew = withSuspicion.suspects.find((x) => x.id === 'nephew')!;
+    const prompt = suspectRoleSystemPrompt(buildRoleContext(withSuspicion, 'maid'));
+    expect(prompt).toContain('你懷疑的人');
+    expect(prompt).toContain(`${nephew.name}：晚餐時聽到他跟老爺吵著要錢`);
+  });
+
   it('女傭的 prompt 不含真相與其他人的行動、謊言、秘密', () => {
     const prompt = suspectRoleSystemPrompt(buildRoleContext(easyCase, 'maid'));
     const maid = easyCase.suspects.find((s) => s.id === 'maid')!;

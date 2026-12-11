@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { llmJson } from '@/lib/ai/llm';
 import { accuse, AccuseRequestSchema, programComment, type AccuseRequest } from '@/lib/case/accuse';
-import { loadCase } from '@/lib/case/catalog';
 import { judgeSystemPrompt } from '@/lib/case/prompts/judge';
 import type { AccuseProgress } from '@/lib/case/types';
 import { buildProgress } from '@/lib/game/progress';
@@ -9,6 +8,7 @@ import { buildReview } from '@/lib/game/review';
 import { gradeFor, NO_LIE_BROKEN_CAP, scoreAccusation } from '@/lib/game/scoring';
 import type { ChatMessage } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
+import { legacyCase } from './fixtures/legacyCases';
 
 vi.mock('@/lib/ai/llm', () => ({ llmJson: vi.fn() }));
 const llmMock = vi.mocked(llmJson);
@@ -254,7 +254,7 @@ describe('推理回顧（review.ts）', () => {
   });
 
   it('困難案件：每個矛盾都有一步，最後指認兇手與共犯', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     const review = buildReview(hard, noProgress);
     expect(review.contradictions.map((c) => c.liarId)).toEqual(['chemist', 'chemist', 'son']);
     expect(review.idealPath.at(-1)).toMatch(/^指認兇手.+與共犯.+$/);
@@ -280,6 +280,7 @@ describe('結案（accuse.ts）', () => {
     });
     expect(result.parts).not.toHaveProperty('motive');
     expect(result.reveal.truth.culpritId).toBe('butler');
+    expect(result.reveal).not.toHaveProperty('puzzleType');
     expect(result.reveal.suspectsReveal.find((s) => s.id === 'butler')?.lies[0]).toContain(
       '實際上',
     );
@@ -290,6 +291,14 @@ describe('結案（accuse.ts）', () => {
     const guessed = await accuse(easyCase, request({ stats: { questionsLeft: 12, hintsUsed: 0 } }));
     expect(guessed).toMatchObject({ score: NO_LIE_BROKEN_CAP, grade: 'A' });
     expect(guessed.judgeComment).toContain('配電箱紀錄');
+  });
+
+  it('有推理類型與星等時，揭曉資料帶上它們', async () => {
+    const result = await accuse(
+      { ...easyCase, puzzleType: 'alibi', stars: 2 },
+      request({ progress: solvedProgress }),
+    );
+    expect(result.reveal).toMatchObject({ puzzleType: 'alibi', stars: 2 });
   });
 
   it('簡單：誤導證物不是關鍵證物；兇手錯 0 分', async () => {
@@ -316,7 +325,7 @@ describe('結案（accuse.ts）', () => {
   });
 
   it('普通：要寫動機，由大模型判定；只採用動機', async () => {
-    const normal = loadCase('normal-01');
+    const normal = legacyCase('normal-01');
     await expect(
       accuse(normal, request({ culpritId: 'partner', evidenceClueId: undefined })),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
@@ -345,7 +354,7 @@ describe('結案（accuse.ts）', () => {
   });
 
   it('困難：動機、手法都要寫，共犯選填', async () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     await expect(
       accuse(hard, request({ culpritId: 'son', evidenceClueId: undefined, motive: 'm' })),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });

@@ -9,7 +9,7 @@
 - `npm run dev`：開發伺服器
 - `npm run build`：建置（每個里程碑結束前必須通過）
 - `npm test`：Vitest 單元測試
-- `npm run gen:case -- --difficulty easy`：在終端機生成一份案件並驗證，不通過會帶 feedback 重來，最多 3 次（`--skip-verify` 略過 AI 驗證、`--resume <草稿>` 從中斷處繼續、`--show <案件檔>` 印出已存的案件）；結果存在 `tmp/cases/`
+- `npm run gen:case -- --difficulty easy`：在終端機生成一份案件並驗證，不通過會帶 feedback 重來，最多 3 次；類型、星等、共犯與動機由程式隨機抽（`--type <類型>`、`--stars <N>` 可指定；`--skip-verify` 略過 AI 驗證、`--resume <草稿>` 從中斷處繼續、`--show <案件檔>` 印出已存的案件）；結果存在 `tmp/cases/`
 - `npm run gen:images`：精選案件的現場圖與頭像事先畫好（只用 OpenAI，已有的會跳過；`--case <id>` 指定案件、`--force` 重畫、`--dry-run` 只列出）；圖在 `public/cases/`，對照表 `data/cases/images.json`
 - `npm run verify:case -- <案件檔>`：對案件跑結構檢查＋AI 驗證並寫回 `meta.verification`（`--all` 跑全部精選案件、`--structural-only` 只跑結構檢查不花額度）
 - `npm run check:injection`：拿逼供、囚徒困境、提示詞注入話術實測精選案件的嫌疑人（會花 AI 額度；`--case <id>`、`--only <話術 id,…>`）

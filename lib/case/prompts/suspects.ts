@@ -1,5 +1,6 @@
 import { roleOf, type CaseDraft } from '../pipeline/draft';
 import { outlineDigest, suspectsDigest } from './context';
+import { puzzleSuspectRule } from './puzzle';
 
 /** 範例只放「該填什麼」的說明，避免模型照抄具體內容。 */
 function suspectExample(hasSecret: boolean): string {
@@ -20,6 +21,9 @@ function suspectExample(hasSecret: boolean): string {
       "breaksOnClueIds": ["（能戳破這個謊的證物 id）"],
       "reactionWhenBroken": "（被戳破時的反應：改口或轉移話題，但不認罪）"
     }
+  ],
+  "suspicions": [
+    { "targetId": "<他懷疑的嫌疑人 id>", "reason": "（他為什麼懷疑對方：他真的看到或聽到的事）" }
   ]
 }`;
 }
@@ -80,6 +84,15 @@ export function suspectSystemPrompt(draft: CaseDraft, suspectId: string): string
   }
   if (role === 'innocent' && myContradictions.length === 0 && !hasSecret) {
     rules.push('- 他沒有需要隱瞞的事，lies 填空陣列。');
+  }
+  rules.push(
+    role === 'innocent'
+      ? '- suspicions：0～2 個他懷疑的人（targetId 用嫌疑人 id）與根據；根據必須是他真的看到、聽到的事（可以是誤會），沒有就填空陣列。'
+      : `- suspicions：0～2 個他「懷疑」的無辜者與根據（可以是故意誤導），不可以是自己${role === 'culprit' && outline.truth.accompliceId ? '或共犯' : role === 'accomplice' ? '或兇手' : ''}；沒有就填空陣列。`,
+  );
+  if (draft.spec) {
+    const rule = puzzleSuspectRule(draft.spec, role, suspectId === outline.redHerringTargetId);
+    if (rule) rules.push(rule);
   }
 
   const others =

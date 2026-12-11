@@ -18,6 +18,7 @@ import { outlineSystemPrompt } from '@/lib/case/prompts/outline';
 import { cluesSystemPrompt } from '@/lib/case/prompts/clues';
 import { suspectSystemPrompt } from '@/lib/case/prompts/suspects';
 import { CaseFileSchema } from '@/lib/case/schemas';
+import type { PuzzleSpec } from '@/lib/case/puzzleTypes';
 import { easyCase } from './fixtures/easyCase';
 
 /** 由手寫範例案件反推「模型應該輸出的大綱」。 */
@@ -158,7 +159,7 @@ describe('outlineSchemaFor', () => {
   it('easy 不可有共犯', () => {
     const o = easyOutline();
     o.truth.accompliceId = 'maid';
-    expect(messages(o).join()).toContain('此難度沒有共犯');
+    expect(messages(o).join()).toContain('這個案件沒有共犯');
   });
 
   it('誤導目標指到兇手時，由程式改選有秘密的無辜者', () => {
@@ -207,6 +208,113 @@ describe('outlineSchemaFor', () => {
     const r = outlineSchemaFor('hard').safeParse(easyOutline());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => i.message).join()).toContain('必須設定共犯');
+  });
+});
+
+describe('outlineSchemaFor 依推理規格檢查', () => {
+  const messagesFor = (spec: PuzzleSpec, o: Outline) => {
+    const r = outlineSchemaFor('easy', spec).safeParse(o);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+  const easy1: PuzzleSpec = { puzzleType: 'alibi', stars: 1, hasAccomplice: false };
+
+  it('1 星：一項證物、一個要審問的證物就夠', () => {
+    expect(messagesFor(easy1, easyOutline())).toEqual([]);
+  });
+
+  it('2 星：關鍵矛盾要合併 2 項證物', () => {
+    const spec = { ...easy1, stars: 2 };
+    expect(messagesFor(spec, easyOutline()).join()).toContain('2 項以上證物');
+    const o = easyOutline();
+    o.keyClues.push({
+      id: 'c2',
+      name: '廚房的時鐘',
+      gist: '停在 20:50',
+      initiallyAvailable: true,
+      unlockFromId: null,
+      unlockCondition: null,
+    });
+    o.truth.keyContradictions[0].clueIds = ['c1', 'c2'];
+    expect(messagesFor(spec, o)).toEqual([]);
+  });
+
+  it('3 星：至少 2 項關鍵證物要審問才拿得到', () => {
+    const o = easyOutline();
+    o.keyClues.push({
+      id: 'c2',
+      name: '廚房的時鐘',
+      gist: '停在 20:50',
+      initiallyAvailable: true,
+      unlockFromId: null,
+      unlockCondition: null,
+    });
+    o.truth.keyContradictions[0].clueIds = ['c1', 'c2'];
+    expect(messagesFor({ ...easy1, stars: 3 }, o).join()).toContain(
+      '至少要有 2 個關鍵證物 initiallyAvailable=false',
+    );
+  });
+
+  it('死者的留言要是初始公開的關鍵證物', () => {
+    expect(messagesFor({ ...easy1, puzzleType: 'message' }, easyOutline()).join()).toContain(
+      '死者的留言',
+    );
+  });
+
+  it('困難版沒有共犯的規格：填了 accompliceId 會退回，不要求矛盾分散', () => {
+    const spec: PuzzleSpec = { puzzleType: 'route', stars: 7, hasAccomplice: false };
+    const r = outlineSchemaFor('hard', spec).safeParse(easyOutline());
+    const messages = r.success ? [] : r.error.issues.map((i) => i.message);
+    expect(messages.join()).not.toContain('accompliceId');
+    expect(messages.join()).not.toContain('分散');
+    const o = easyOutline();
+    o.truth.accompliceId = 'maid';
+    const r2 = outlineSchemaFor('hard', spec).safeParse(o);
+    expect(r2.error?.issues.map((i) => i.message).join()).toContain(
+      '這個案件沒有共犯，accompliceId 必須是 null',
+    );
+  });
+});
+
+describe('suspicions（懷疑誰）', () => {
+  const withSpec = (spec?: PuzzleSpec): CaseDraft => ({
+    ...easyDraft(),
+    ...(spec ? { spec } : {}),
+  });
+  const messages = (draft: CaseDraft, id: string, detail: SuspectDetail) => {
+    const r = suspectDetailSchemaFor(draft, id).safeParse(detail);
+    return r.success ? [] : r.error.issues.map((i) => i.message);
+  };
+
+  it('targetId 必須存在、不能是自己', () => {
+    const d = detailOf('maid');
+    d.suspicions = [{ targetId: 'ghost', reason: '看到他' }];
+    expect(messages(withSpec(), 'maid', d).join()).toContain('targetId 只能是嫌疑人 id');
+    d.suspicions = [{ targetId: 'maid', reason: '看到他' }];
+    expect(messages(withSpec(), 'maid', d).join()).toContain('不能懷疑自己');
+    d.suspicions = [{ targetId: 'nephew', reason: '聽到他和死者吵架' }];
+    expect(messages(withSpec(), 'maid', d)).toEqual([]);
+  });
+
+  it('互相指控的案件，每個人都要有懷疑的對象', () => {
+    const spec: PuzzleSpec = { puzzleType: 'blame', stars: 4, hasAccomplice: false };
+    expect(messages(withSpec(spec), 'maid', detailOf('maid')).join()).toContain(
+      '每位嫌疑人都要有 1 個 suspicions',
+    );
+  });
+
+  it('mergeSuspect 保留 suspicions，空陣列就省略', () => {
+    const d = detailOf('maid');
+    d.suspicions = [{ targetId: 'nephew', reason: '聽到他和死者吵架' }];
+    expect(mergeSuspect(easyDraft(), 'maid', d).suspicions).toEqual(d.suspicions);
+    d.suspicions = [];
+    expect(mergeSuspect(easyDraft(), 'maid', d)).not.toHaveProperty('suspicions');
+  });
+
+  it('嫌疑人 prompt 帶入推理類型的要求', () => {
+    const spec: PuzzleSpec = { puzzleType: 'blame', stars: 5, hasAccomplice: false };
+    const prompt = suspectSystemPrompt(withSpec(spec), 'butler');
+    expect(prompt).toContain('「互相指控」');
+    expect(prompt).toContain('suspicions 必須指控一位無辜者');
   });
 });
 
@@ -330,6 +438,24 @@ describe('完整組裝流程', () => {
     expect(caseFile.clues[3].unlock?.suspectId).toBe('wife');
   });
 
+  it('草稿有推理規格時，組裝出的 CaseFile 帶推理類型與星等', () => {
+    let draft: CaseDraft = {
+      ...easyDraft(),
+      spec: { puzzleType: 'alibi', stars: 2, hasAccomplice: false },
+    };
+    for (const s of easyCase.suspects) {
+      draft = {
+        ...draft,
+        suspects: [...draft.suspects, mergeSuspect(draft, s.id, detailOf(s.id))],
+      };
+    }
+    const output = easyCluesOutput();
+    draft = { ...draft, clues: buildClues(draft, output), imagePrompts: output.imagePrompts };
+    const caseFile = assembleCaseFile(draft, { big: 'big', small: 'small' });
+    expect(caseFile).toMatchObject({ puzzleType: 'alibi', stars: 2 });
+    expect(checkStructure(caseFile).errors).toEqual([]);
+  });
+
   it('由兇手透露的補充證物會被捨棄，不算錯', () => {
     let draft = easyDraft();
     for (const s of easyCase.suspects) {
@@ -378,10 +504,29 @@ describe('完整組裝流程', () => {
 
 describe('prompts', () => {
   it('outline prompt 帶入難度參數與 feedback', () => {
-    const prompt = outlineSystemPrompt('hard', ['兇手太明顯']);
+    const prompt = outlineSystemPrompt(
+      'hard',
+      { puzzleType: 'division', stars: 9, hasAccomplice: true, motive: '嫉妒' },
+      ['兇手太明顯'],
+    );
     expect(prompt).toContain('剛好 3 個關鍵矛盾');
-    expect(prompt).toContain('共犯');
+    expect(prompt).toContain('共犯（accompliceId）');
     expect(prompt).toContain('兇手太明顯');
+    expect(prompt).toContain('「分工」');
+    expect(prompt).toContain('目標難度 9 星');
+    expect(prompt).toContain('至少 2 個關鍵矛盾要把 2 項以上的證物合起來');
+    expect(prompt).toContain('動機方向：嫉妒');
+  });
+
+  it('沒有共犯的困難規格，prompt 要求 accompliceId 填 null', () => {
+    const prompt = outlineSystemPrompt('hard', {
+      puzzleType: 'route',
+      stars: 7,
+      hasAccomplice: false,
+    });
+    expect(prompt).toContain('accompliceId 填 null');
+    expect(prompt).toContain('「動線與捷徑」');
+    expect(prompt).toContain('每個關鍵矛盾用 1 項證物就能戳破');
   });
 
   it('無辜者的 prompt 要求他不知道兇手、並帶入他能透露的證物', () => {

@@ -38,6 +38,8 @@ export function AccuseScreen() {
 
   if (!publicCase || !sealed) return null;
   const config = DIFFICULTY_CONFIG[publicCase.difficulty];
+  // 舊存檔沒有 hasAccomplice：退回難度設定
+  const hasAccomplice = publicCase.hasAccomplice ?? config.hasAccomplice;
   const needs = (field: 'evidence' | 'motive' | 'method') => config.accuseRequires.includes(field);
   const complete =
     culpritId !== '' &&
@@ -62,7 +64,7 @@ export function AccuseScreen() {
           evidenceClueId: needs('evidence') ? evidenceClueId : undefined,
           motive: needs('motive') ? motive.trim() : undefined,
           method: needs('method') ? method.trim() : undefined,
-          accompliceId: config.hasAccomplice && accompliceId ? accompliceId : undefined,
+          accompliceId: hasAccomplice && accompliceId ? accompliceId : undefined,
           stats: { questionsLeft, hintsUsed },
           progress: buildProgress(conversations, unlockedClues),
         },
@@ -157,7 +159,7 @@ export function AccuseScreen() {
         </label>
       )}
 
-      {config.hasAccomplice && (
+      {hasAccomplice && (
         <label className="flex flex-col gap-2">
           <span className="font-medium">
             共犯是誰？<span className="ml-2 text-sm text-stone-400">（選填，答對 +10 分）</span>

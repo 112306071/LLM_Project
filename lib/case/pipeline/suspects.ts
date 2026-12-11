@@ -29,6 +29,7 @@ export function mergeSuspect(draft: CaseDraft, suspectId: string, detail: Suspec
     knows: detail.knows,
     ...(keepSecret && detail.secret ? { secret: detail.secret } : {}),
     lies: detail.lies,
+    ...(detail.suspicions && detail.suspicions.length > 0 ? { suspicions: detail.suspicions } : {}),
     isCulprit: role === 'culprit',
     isAccomplice: role === 'accomplice',
   };

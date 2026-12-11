@@ -58,6 +58,7 @@ export function toCaseSummary(caseFile: CaseFile): CaseSummary {
     title: caseFile.publicInfo.title,
     setting: caseFile.publicInfo.setting,
     victimName: caseFile.publicInfo.victim.name,
+    ...(caseFile.stars !== undefined ? { stars: caseFile.stars } : {}),
   };
 }
 

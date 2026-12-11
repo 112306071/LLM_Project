@@ -14,6 +14,10 @@ export interface CaseFile {
   imagePrompts: { scene: string; portraits: Record<string, string> };
   /** 調查現場（v1.11）；舊存檔與 M11 之前的 AI 案件沒有 */
   spots?: SceneSpot[];
+  /** 推理類型（精選案件必填；SPEC 6.9） */
+  puzzleType?: PuzzleType;
+  /** 難度星等：簡單 1～3、普通 4～6、困難 7～10（精選案件必填） */
+  stars?: number;
   meta: {
     createdAt: string;
     models: { big: string; small: string };
@@ -95,7 +99,29 @@ export interface Suspect {
   lies: Lie[];
   isCulprit: boolean;
   isAccomplice: boolean;
+  /** 他懷疑誰、根據什麼（他真的看到、聽到的事，可以是誤會；SPEC 6.9） */
+  suspicions?: Suspicion[];
 }
+
+export interface Suspicion {
+  targetId: string;
+  reason: string;
+}
+
+/** 推理類型（SPEC 6.9）：每份精選案件一種，互不相同 */
+export type PuzzleType =
+  | 'slip'
+  | 'alibi'
+  | 'weapon'
+  | 'message'
+  | 'fakeTime'
+  | 'blame'
+  | 'elimination'
+  | 'frame'
+  | 'method'
+  | 'division'
+  | 'route'
+  | 'device';
 
 export interface Clue {
   /** 'c1', 'c2'… */
@@ -151,6 +177,10 @@ export interface PublicCase {
   initialClues: PublicClue[];
   /** 調查點（只有名稱，看不到描述與藏了什麼） */
   spots: PublicSpot[];
+  /** 這個案件有沒有共犯（不透露是誰；困難版共犯選填，SPEC 6.9） */
+  hasAccomplice?: boolean;
+  /** 難度星等（精選案件才有） */
+  stars?: number;
 }
 
 /** 精選案件事先畫好的圖（網站上的路徑，例如 /cases/easy-01/scene.jpg）；portraits 的 key 為 suspectId。 */
@@ -168,6 +198,8 @@ export interface CaseSummary {
   title: string;
   setting: string;
   victimName: string;
+  /** 難度星等（精選案件才有） */
+  stars?: number;
 }
 
 export interface StructuralResult {
@@ -238,6 +270,9 @@ export interface AccuseResult {
   scoreBreakdown: ScoreItem[];
   reveal: {
     truth: Truth;
+    /** 本案推理類型與星等（SPEC 6.9，結案後才給） */
+    puzzleType?: PuzzleType;
+    stars?: number;
     suspectsReveal: { id: string; secret?: string; lies: string[] }[];
   };
   review: CaseReview;

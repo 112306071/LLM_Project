@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { DIFFICULTY_CONFIG, requiredSecretHolders } from '../difficulty';
+import { defaultPuzzleSpec, starRequirements, type PuzzleSpec } from '../puzzleTypes';
 import {
   ClueSchema,
   DifficultySchema,
   KeyContradictionSchema,
   PublicInfoSchema,
+  PuzzleTypeSchema,
   SuspectSchema,
   TimelineEventSchema,
 } from '../schemas';
@@ -89,9 +91,16 @@ export function normalizeOutline(o: Outline): Outline {
   return pick ? { ...o, redHerringTargetId: pick.id } : o;
 }
 
-/** 依難度產生 outline 的 schema，數量與引用錯誤在這一層就擋下（觸發 chatJson 重試）。 */
-export function outlineSchemaFor(difficulty: Difficulty) {
+/**
+ * 依難度與推理規格產生 outline 的 schema，數量與引用錯誤在這一層就擋下（觸發 chatJson 重試）。
+ * spec 省略時用難度的預設規格（舊草稿、測試）。
+ */
+export function outlineSchemaFor(
+  difficulty: Difficulty,
+  spec: PuzzleSpec = defaultPuzzleSpec(difficulty),
+) {
   const config = DIFFICULTY_CONFIG[difficulty];
+  const stars = starRequirements(difficulty, spec.stars);
   return OutlineBaseSchema.transform(normalizeOutline).superRefine((o, ctx) => {
     const issue = (message: string, path: (string | number)[] = []) =>
       ctx.addIssue({ code: 'custom', message, path });
@@ -114,12 +123,12 @@ export function outlineSchemaFor(difficulty: Difficulty) {
 
     if (!exists(o.truth.culpritId)) issue('culpritId 必須是嫌疑人的 id', ['truth', 'culpritId']);
     const accompliceId = o.truth.accompliceId ?? null;
-    if (config.hasAccomplice) {
+    if (spec.hasAccomplice) {
       if (!accompliceId || !exists(accompliceId) || accompliceId === o.truth.culpritId) {
         issue('必須設定共犯 accompliceId，且是兇手以外的嫌疑人', ['truth', 'accompliceId']);
       }
     } else if (accompliceId) {
-      issue('此難度沒有共犯，accompliceId 必須是 null', ['truth', 'accompliceId']);
+      issue('這個案件沒有共犯，accompliceId 必須是 null', ['truth', 'accompliceId']);
     }
     const isInnocent = (id: string) => id !== o.truth.culpritId && id !== accompliceId;
 
@@ -166,7 +175,7 @@ export function outlineSchemaFor(difficulty: Difficulty) {
         ]);
       }
     });
-    if (config.contradictionsSpread) {
+    if (config.contradictionsSpread && spec.hasAccomplice) {
       const liars = new Set(o.truth.keyContradictions.map((k) => k.suspectId));
       if (liars.size < 2) {
         issue('關鍵矛盾要分散在至少 2 位不同嫌疑人', ['truth', 'keyContradictions']);
@@ -175,6 +184,31 @@ export function outlineSchemaFor(difficulty: Difficulty) {
 
     if (o.keyClues.every((c) => c.initiallyAvailable)) {
       issue('至少要有 1 個關鍵證物 initiallyAvailable=false，需審問才能取得', ['keyClues']);
+    }
+    const hidden = o.keyClues.filter((c) => !c.initiallyAvailable).length;
+    if (hidden < stars.hiddenKeyClues) {
+      issue(
+        `這個星等至少要有 ${stars.hiddenKeyClues} 個關鍵證物 initiallyAvailable=false（現在 ${hidden} 個）`,
+        ['keyClues'],
+      );
+    }
+    const usedClueIds = new Set(o.truth.keyContradictions.flatMap((k) => k.clueIds));
+    const free = o.keyClues.filter((c) => c.initiallyAvailable && usedClueIds.has(c.id)).length;
+    if (free < config.freeKeyClues) {
+      issue(
+        `此難度至少要有 ${config.freeKeyClues} 個關鍵矛盾用到的證物 initiallyAvailable=true（現在 ${free} 個）`,
+        ['keyClues'],
+      );
+    }
+    const combined = o.truth.keyContradictions.filter((k) => k.clueIds.length >= 2).length;
+    if (combined < stars.combinedContradictions) {
+      issue(
+        `這個星等至少要有 ${stars.combinedContradictions} 個關鍵矛盾的 clueIds 有 2 項以上證物（現在 ${combined} 個）`,
+        ['truth', 'keyContradictions'],
+      );
+    }
+    if (spec.puzzleType === 'message' && !o.keyClues.some((c) => c.initiallyAvailable)) {
+      issue('死者的留言要是 initiallyAvailable=true 的關鍵證物', ['keyClues']);
     }
     for (const c of o.keyClues) {
       if (!c.initiallyAvailable && o.publicInfo.briefing.includes(c.name)) {
@@ -229,6 +263,11 @@ export const SuspectDetailSchema = z.object({
       reactionWhenBroken: text,
     }),
   ),
+  /** 他懷疑誰、根據什麼（SPEC 6.9）；模型常省略，空陣列等同沒有 */
+  suspicions: z
+    .array(z.object({ targetId: z.string().trim().min(1), reason: text }))
+    .max(2)
+    .optional(),
 });
 export type SuspectDetail = z.infer<typeof SuspectDetailSchema>;
 
@@ -241,10 +280,28 @@ export function suspectDetailSchemaFor(draft: CaseDraft, suspectId: string) {
   const keyClueIds = outline.keyClues.map((c) => c.id);
   const mustHaveSecret = draft.secretHolderIds.includes(suspectId);
   const myContradictions = outline.truth.keyContradictions.filter((k) => k.suspectId === suspectId);
+  const suspectIds = outline.suspects.map((s) => s.id);
+  const puzzleType = draft.spec?.puzzleType;
 
   return SuspectDetailSchema.superRefine((d, ctx) => {
     const issue = (message: string, path: (string | number)[] = []) =>
       ctx.addIssue({ code: 'custom', message, path });
+
+    (d.suspicions ?? []).forEach((suspicion, i) => {
+      if (!suspectIds.includes(suspicion.targetId)) {
+        issue(`suspicions 的 targetId 只能是嫌疑人 id：${suspectIds.join('、')}`, [
+          'suspicions',
+          i,
+        ]);
+      } else if (suspicion.targetId === suspectId) {
+        issue('不能懷疑自己', ['suspicions', i]);
+      } else if (role !== 'innocent' && roleOf(outline, suspicion.targetId) !== 'innocent') {
+        issue('兇手與共犯不會懷疑彼此', ['suspicions', i]);
+      }
+    });
+    if (puzzleType === 'blame' && (d.suspicions ?? []).length === 0) {
+      issue('互相指控的案件，每位嫌疑人都要有 1 個 suspicions', ['suspicions']);
+    }
 
     d.lies.forEach((lie, i) => {
       const unknown = lie.breaksOnClueIds.filter((id) => !keyClueIds.includes(id));
@@ -367,6 +424,15 @@ export const CaseDraftSchema = z.object({
   difficulty: DifficultySchema,
   createdAt: z.string(),
   attempts: z.number().int().nonnegative(),
+  /** 程式抽的推理規格（SPEC 6.9）；舊草稿沒有 */
+  spec: z
+    .object({
+      puzzleType: PuzzleTypeSchema,
+      stars: z.number().int().min(1).max(10),
+      hasAccomplice: z.boolean(),
+      motive: z.string().optional(),
+    })
+    .optional(),
   outline: OutlineBaseSchema,
   secretHolderIds: z.array(z.string()),
   /** 已完成的嫌疑人（依 outline 順序逐一補上） */
@@ -417,6 +483,7 @@ export function assembleCaseFile(
   return {
     id: draft.id,
     difficulty: draft.difficulty,
+    ...(draft.spec ? { puzzleType: draft.spec.puzzleType, stars: draft.spec.stars } : {}),
     theme: outline.theme,
     publicInfo: outline.publicInfo,
     truth: {

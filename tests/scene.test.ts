@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { POST as investigateRoute } from '@/app/api/investigate/route';
-import { loadCase } from '@/lib/case/catalog';
 import { nextHintStep } from '@/lib/case/hint';
 import { investigate } from '@/lib/case/investigate';
 import { checkSpots, checkStructure } from '@/lib/case/pipeline/structural';
@@ -12,10 +11,11 @@ import { isOutdatedCuratedSave } from '@/lib/game/curated';
 import { buildReview, howToGet } from '@/lib/game/review';
 import { applyInvestigation, migrateSave, newCaseState } from '@/lib/game/store';
 import { easyCase } from './fixtures/easyCase';
+import { legacyCase } from './fixtures/legacyCases';
 
 /** 「林家洋樓的那一夜」：s3 抽屜藏私人帳本（c4，也能問太太），s7 字紙簍藏借據（c3，只能在現場找到）；
  *  關鍵證物配電箱紀錄（c1）要問女傭，走廊（s5）是指向她的線頭 */
-const lin = (): CaseFile => loadCase('easy-01');
+const lin = (): CaseFile => legacyCase('easy-01');
 
 describe('調查現場（investigate.ts，SPEC 6.8）', () => {
   it('回傳這個調查點的描述與證物（只有公開欄位）', () => {
@@ -131,7 +131,7 @@ describe('調查點的結構檢查（checkSpots）', () => {
   });
 
   it('普通版：至少 1 項關鍵證物不必審問', () => {
-    const caseFile = loadCase('normal-02');
+    const caseFile = legacyCase('normal-02');
     expect(checkSpots(caseFile)).toEqual([]);
     caseFile.spots = caseFile.spots?.map((s) =>
       s.clueId === 'c2' ? { ...s, clueId: undefined } : s,
@@ -150,7 +150,7 @@ describe('提示與推理回顧指向調查點', () => {
     expect(nextHintStep(lin(), empty).kind).toBe('ask');
     expect(nextHintStep(lin(), empty).text).toMatch(/^試著問問陳秀蘭/);
     // 普通「第三幕的空位」：c1 要問舞台監督、c2 錄音帶在控制室
-    expect(nextHintStep(loadCase('normal-02'), empty, () => 0.99)).toEqual({
+    expect(nextHintStep(legacyCase('normal-02'), empty, () => 0.99)).toEqual({
       kind: 'search',
       text: '去調查現場的「控制室」，仔細看看那裡有什麼。',
     });
@@ -168,7 +168,7 @@ describe('提示與推理回顧指向調查點', () => {
       presentations: [],
     });
     expect(review.idealPath[0]).toMatch(/^問陳秀蘭：.*取得「配電箱紀錄」$/);
-    const normal = loadCase('normal-02');
+    const normal = legacyCase('normal-02');
     const normalPath = buildReview(normal, {
       unlockedClueIds: [],
       questionsBySuspect: {},

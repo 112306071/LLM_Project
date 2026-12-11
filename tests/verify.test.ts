@@ -12,8 +12,8 @@ import {
 } from '@/lib/case/pipeline/verify';
 import { verifySolveSystemPrompt } from '@/lib/case/prompts/verifySolve';
 import { verifyTrivialSystemPrompt } from '@/lib/case/prompts/verifyTrivial';
-import { loadCase } from '@/lib/case/catalog';
 import { easyCase } from './fixtures/easyCase';
+import { legacyCase } from './fixtures/legacyCases';
 
 vi.mock('@/lib/ai/llm', () => ({ llmJson: vi.fn() }));
 const llmMock = vi.mocked(llmJson);
@@ -42,7 +42,7 @@ describe('judgeSolve / judgeTrivial', () => {
   });
 
   it('困難版還要猜中共犯', () => {
-    const hard = loadCase('hard-01');
+    const hard = legacyCase('hard-01');
     const right = { culpritId: 'son', accompliceId: 'chemist' };
     expect(judgeSolve(hard, solve(right)).passed).toBe(true);
     expect(judgeSolve(hard, solve({ ...right, accompliceId: 'butler' })).passed).toBe(false);
@@ -79,6 +79,23 @@ describe('嫌疑人 id 對應', () => {
     const bad = schema.safeParse({ ...solve(), culpritId: 'nobody' });
     expect(bad.success).toBe(false);
     expect(bad.error?.issues[0].message).toContain('butler');
+  });
+
+  it('困難版沒有共犯時，accompliceId 填 null 也通過；有共犯時必須是嫌疑人 id', () => {
+    const withAccomplice = legacyCase('hard-01');
+    const noAccomplice = {
+      ...withAccomplice,
+      truth: { ...withAccomplice.truth, accompliceId: undefined },
+    };
+    const culpritId = withAccomplice.truth.culpritId;
+    expect(
+      solveAnswerSchema(noAccomplice).safeParse({ ...solve(), culpritId, accompliceId: null })
+        .success,
+    ).toBe(true);
+    expect(
+      solveAnswerSchema(withAccomplice).safeParse({ ...solve(), culpritId, accompliceId: null })
+        .success,
+    ).toBe(false);
   });
 
   it('不太簡單檢查的 schema 也一樣檢查 id', () => {
@@ -139,7 +156,7 @@ describe('verifyCase', () => {
 });
 
 describe('驗證 prompt 不洩漏答案', () => {
-  const hard = loadCase('hard-01');
+  const hard = legacyCase('hard-01');
 
   it('有解檢查只給證詞與證物，不給真相欄位', () => {
     const prompt = verifySolveSystemPrompt(hard);

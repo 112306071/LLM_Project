@@ -177,6 +177,10 @@ export async function interrogate(
     speakerName: suspect.name,
     cracked: ctx.betrayal !== undefined,
     privateLines: [...suspect.actualActions, ...suspect.lies.map((l) => l.truth)],
+    suspectedNames: (suspect.suspicions ?? []).flatMap((x) => {
+      const target = caseFile.suspects.find((t) => t.id === x.targetId);
+      return target ? [target.name] : [];
+    }),
   };
   let { data } = await ask();
   const leak = checkLeak(data.reply, leakContext);

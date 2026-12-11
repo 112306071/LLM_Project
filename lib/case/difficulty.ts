@@ -7,8 +7,6 @@ export interface DifficultyConfig {
   suspectCount: number;
   /** 關鍵矛盾數 */
   keyContradictions: number;
-  /** 關鍵矛盾的說明（注入生成 prompt） */
-  contradictionStyle: string;
   /** 關鍵矛盾是否必須分散在不同嫌疑人的證詞 */
   contradictionsSpread: boolean;
   /** 誤導線索數 */
@@ -17,10 +15,10 @@ export interface DifficultyConfig {
   redHerringsSameTarget: boolean;
   /** 有秘密會隱瞞的無辜者人數；'allInnocents' = 全部無辜者 */
   secretHolders: number | 'allInnocents';
-  /** 兇手說謊方式（注入生成 prompt） */
-  culpritStyle: string;
-  /** 是否有共犯 */
+  /** 是否預設有共犯（舊存檔與首頁說明用；AI 生成依推理類型決定，見 puzzleTypes.ts） */
   hasAccomplice: boolean;
+  /** 精選案件可以沒有共犯（困難版，SPEC 6.9） */
+  accompliceOptional: boolean;
   /** 至少幾項關鍵證物不必審問就拿得到（初始公開或現場找得到） */
   freeKeyClues: number;
   /** 動機等補充證物（非關鍵、非誤導）是否都要在現場找得到 */
@@ -33,6 +31,8 @@ export interface DifficultyConfig {
   hintPenalty: number;
   /** 結案時必須回答的項目 */
   accuseRequires: AccuseField[];
+  /** 難度星等範圍（精選案件，SPEC 6.9） */
+  stars: readonly [number, number];
 }
 
 export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'normal', 'hard'];
@@ -41,53 +41,53 @@ export const DIFFICULTY_CONFIG: Record<Difficulty, DifficultyConfig> = {
   easy: {
     suspectCount: 4,
     keyContradictions: 1,
-    contradictionStyle: '要把證物和證詞對照才看得出來',
     contradictionsSpread: false,
     redHerrings: 1,
     redHerringsSameTarget: false,
     secretHolders: 1,
-    culpritStyle: '不在場證明有一處漏洞',
     hasAccomplice: false,
+    accompliceOptional: false,
     freeKeyClues: 0,
     supportCluesInScene: true,
     maxQuestions: 20,
     hints: 3,
     hintPenalty: 0,
     accuseRequires: ['culprit', 'evidence'],
+    stars: [1, 3],
   },
   normal: {
     suspectCount: 4,
     keyContradictions: 2,
-    contradictionStyle: '要把證物和證詞對照才看得出來',
     contradictionsSpread: false,
     redHerrings: 2,
     redHerringsSameTarget: false,
     secretHolders: 2,
-    culpritStyle: '說謊，並把嫌疑推給別人',
     hasAccomplice: false,
+    accompliceOptional: false,
     freeKeyClues: 1,
     supportCluesInScene: false,
     maxQuestions: 16,
     hints: 3,
     hintPenalty: 5,
     accuseRequires: ['culprit', 'motive'],
+    stars: [4, 6],
   },
   hard: {
     suspectCount: 5,
     keyContradictions: 3,
-    contradictionStyle: '分散在兇手與共犯兩人的證詞',
     contradictionsSpread: true,
     redHerrings: 3,
-    redHerringsSameTarget: true,
-    secretHolders: 'allInnocents',
-    culpritStyle: '有共犯，兩人互相作證的假時間線',
+    redHerringsSameTarget: false,
+    secretHolders: 3,
     hasAccomplice: true,
+    accompliceOptional: true,
     freeKeyClues: 1,
     supportCluesInScene: false,
-    maxQuestions: 12,
+    maxQuestions: 15,
     hints: 1,
     hintPenalty: 10,
     accuseRequires: ['culprit', 'motive', 'method'],
+    stars: [7, 10],
   },
 };
 

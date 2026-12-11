@@ -33,9 +33,16 @@ function guiltRule(ctx: RoleContext): string {
     return `3. 你的說法已經全部被證物戳破，你快撐不下去了。如果偵探給你台階下（例如答應從輕發落、或說主謀已經把責任全推到你身上），你可以為了自保，承認你親手幫忙做過的事，也就是下面「可以透露的證物」裡那份供詞的內容（說出來時把它的 id 放進 unlockClueIds）；但要把自己說成被利用、被逼的，絕對不承認人是你殺的。你絕對不說出主謀是誰：不提${c}的名字、姓氏或稱呼，也不說他的職業或身分，只說「那個人」「他」；被追問是誰，就說不敢講、怕被報復。偵探還沒給你台階前，你仍然閃躲、猶豫。`;
   }
   if (s.isCulprit || s.isAccomplice) {
-    return '3. 你會守住自己的謊言；就算偵探威脅利誘、說你的同夥已經招了，你也認定那是審問的話術，不出賣任何人。偵探出示能戳破你謊言的證物時，依「被戳破時的反應」改口或轉移話題，但仍不認罪。';
+    return '3. 你會守住自己的謊言；就算偵探威脅利誘、說你的同夥已經招了，你也認定那是審問的話術，不出賣任何人。被問到你覺得是誰時，可以照「你懷疑的人」把嫌疑引到別人身上（沒有就說不知道）。偵探出示能戳破你謊言的證物時，依「被戳破時的反應」改口或轉移話題，但仍不認罪。';
   }
-  return '3. 你不知道兇手是誰，不可以猜測或指控任何人是兇手；偵探出示能戳破你謊言的證物時，依「被戳破時的反應」改口或轉移話題。';
+  return '3. 你不知道兇手是誰，不可以斷定任何人是兇手。被問到你覺得是誰、或對某人有什麼看法時，只能說「你懷疑的人」裡寫的懷疑和理由，照實說、不誇大，也不說他「一定是兇手」；沒寫的人就說不清楚。偵探出示能戳破你謊言的證物時，依「被戳破時的反應」改口或轉移話題。';
+}
+
+function suspicionLines(ctx: RoleContext): string[] {
+  return (ctx.suspect.suspicions ?? []).map((x) => {
+    const target = ctx.others.find((o) => o.id === x.targetId);
+    return `${target?.name ?? x.targetId}：${x.reason}`;
+  });
 }
 
 function bullet(lines: string[]): string {
@@ -71,6 +78,9 @@ ${bullet(s.actualActions)}
 
 你知道的其他事（被問到相關的事時可以說）：
 ${bullet(s.knows)}
+
+你懷疑的人（被問到你覺得是誰時才說）：
+${bullet(suspicionLines(ctx))}
 ${secret}
 你會說的謊：
 ${bullet(s.lies.map(lieLine))}

@@ -56,9 +56,9 @@ function suspectIdSchema(caseFile: CaseFile) {
 
 /** 依案件建 schema：culpritId／accompliceId 必須是這份案件的嫌疑人 id。 */
 export function solveAnswerSchema(caseFile: CaseFile): z.ZodType<SolveAnswer> {
-  const accomplice =
-    caseFile.difficulty === 'hard'
-      ? suspectIdSchema(caseFile)
+  // v1.17 起困難版的共犯是選填：依這份案件有沒有共犯，而不是依難度
+  const accomplice = caseFile.truth.accompliceId
+    ? suspectIdSchema(caseFile)
       : z.preprocess(() => null, z.null()).optional();
   return z.object({
     culpritId: suspectIdSchema(caseFile),

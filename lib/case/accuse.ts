@@ -96,7 +96,7 @@ export async function accuse(caseFile: CaseFile, input: AccuseRequest): Promise<
       k.clueIds.includes(input.evidenceClueId ?? ''),
     );
   }
-  if (config.hasAccomplice) parts.accomplice = input.accompliceId === truth.accompliceId;
+  if (truth.accompliceId) parts.accomplice = input.accompliceId === truth.accompliceId;
 
   let judgeComment: string;
   const asks = { motive: requires.includes('motive'), method: requires.includes('method') };
@@ -147,6 +147,8 @@ export async function accuse(caseFile: CaseFile, input: AccuseRequest): Promise<
     scoreBreakdown: breakdown,
     reveal: {
       truth,
+      ...(caseFile.puzzleType ? { puzzleType: caseFile.puzzleType } : {}),
+      ...(caseFile.stars !== undefined ? { stars: caseFile.stars } : {}),
       suspectsReveal: caseFile.suspects.map((s) => ({
         id: s.id,
         secret: s.secret?.content,

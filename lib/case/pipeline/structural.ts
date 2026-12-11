@@ -131,7 +131,12 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
   }
 
   const flaggedAccomplices = suspects.filter((s) => s.isAccomplice);
-  if (config.hasAccomplice) {
+  const accompliceOptional = config.accompliceOptional && !truth.accompliceId;
+  if (accompliceOptional) {
+    if (flaggedAccomplices.length > 0) {
+      errors.push('沒有設定 truth.accompliceId，就不應有 isAccomplice=true 的嫌疑人');
+    }
+  } else if (config.hasAccomplice) {
     if (!truth.accompliceId) {
       errors.push('此難度必須設定共犯 truth.accompliceId');
     } else {
@@ -155,6 +160,24 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
   }
 
   const isInnocent = (id: string) => id !== truth.culpritId && id !== truth.accompliceId;
+
+  // --- 星等與懷疑名單（SPEC 6.9） ---
+  if (caseFile.stars !== undefined) {
+    const [min, max] = config.stars;
+    if (caseFile.stars < min || caseFile.stars > max) {
+      errors.push(`此難度的星等要在 ${min}～${max}，現在是 ${caseFile.stars}`);
+    }
+  }
+  for (const s of suspects) {
+    for (const suspicion of s.suspicions ?? []) {
+      if (suspicion.targetId === s.id) errors.push(`${s.id} 不能懷疑自己`);
+      else if (!suspectExists(suspicion.targetId)) {
+        errors.push(`${s.id} 懷疑的「${suspicion.targetId}」不是任何嫌疑人`);
+      } else if (!isInnocent(s.id) && !isInnocent(suspicion.targetId)) {
+        errors.push(`兇手與共犯不能懷疑彼此（${s.id} → ${suspicion.targetId}）`);
+      }
+    }
+  }
 
   // --- 有秘密的無辜者人數 ---
   const secretHolders = suspects.filter((s) => isInnocent(s.id) && s.secret);
@@ -214,7 +237,7 @@ export function checkStructure(caseFile: CaseFile): StructuralResult {
       }
     }
   }
-  if (config.contradictionsSpread) {
+  if (config.contradictionsSpread && truth.accompliceId) {
     const liars = new Set(truth.keyContradictions.map((k) => k.suspectId));
     if (liars.size < 2) {
       errors.push('此難度的關鍵矛盾要分散在至少 2 位不同嫌疑人的證詞');

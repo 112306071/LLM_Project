@@ -121,11 +121,19 @@ describe('難度規則摘要（labels.ts）', () => {
     ]);
     expect(difficultyRules('normal')).toContain('提示 3 次（每次 −5 分）');
     expect(difficultyRules('hard')).toEqual([
-      '5 位嫌疑人（含 1 名共犯）',
-      '提問 12 次',
+      '5 位嫌疑人（可能有 1 名共犯）',
+      '提問 15 次',
       '提示 1 次（每次 −10 分）',
       '結案要答：兇手＋動機＋手法',
       '共犯的謊言全被證物戳破後，可能會為了自保交出供詞',
+    ]);
+    // 簡報時依案件：有共犯／沒有共犯
+    expect(difficultyRules('hard', true)[0]).toBe('5 位嫌疑人（含 1 名共犯）');
+    expect(difficultyRules('hard', false)).toEqual([
+      '5 位嫌疑人',
+      '提問 15 次',
+      '提示 1 次（每次 −10 分）',
+      '結案要答：兇手＋動機＋手法',
     ]);
   });
 });

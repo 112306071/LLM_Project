@@ -68,7 +68,7 @@ describe('精選案件', () => {
     }
   });
 
-  it('困難版：有共犯的不會都擠在高星，簡報不透露有沒有共犯；證物要求依星等與共犯平衡（SPEC 6.9）', () => {
+  it('困難版：有共犯的不會都擠在高星，簡報不透露有沒有共犯（SPEC 6.9）', () => {
     const hard = cases.filter((c) => c.difficulty === 'hard');
     const starsOf = (withAccomplice: boolean) =>
       hard.filter((c) => Boolean(c.truth.accompliceId) === withAccomplice).map((c) => c.stars ?? 0);
@@ -77,9 +77,12 @@ describe('精選案件', () => {
       expect(group.some((s) => s <= 8)).toBe(true);
       expect(group.some((s) => s >= 9)).toBe(true);
     }
-    for (const c of hard) {
-      expect(c.publicInfo.briefing, c.id).not.toContain('共犯');
-      const req = starRequirements('hard', c.stars ?? 0, Boolean(c.truth.accompliceId));
+    for (const c of hard) expect(c.publicInfo.briefing, c.id).not.toContain('共犯');
+  });
+
+  it('每份精選案件的證物結構都達到該星等的要求（和 AI 生成用同一張表，SPEC 6.9）', () => {
+    for (const c of cases) {
+      const req = starRequirements(c.difficulty, c.stars ?? 0, Boolean(c.truth.accompliceId));
       const combined = c.truth.keyContradictions.filter((k) => k.clueIds.length >= 2).length;
       const keyIds = new Set(c.truth.keyContradictions.flatMap((k) => k.clueIds));
       const hidden = c.clues.filter((cl) => keyIds.has(cl.id) && cl.unlock).length;
